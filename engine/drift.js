@@ -1,3 +1,5 @@
+import {school} from './school.js';
+import {launchText,schoolView,readOption,remember} from './launch.js';
 import {pendingRoom} from './seat.js';
 import {paddock,courseTrace} from './paddock.js';
 import {invitationURL,readInvitation,withoutRoom,pastedRoom,raceMessage} from './invitations.js';
@@ -55,7 +57,9 @@ if(lang==='en')document.querySelector('meta[name=description]').content='Race lo
 
 const $=s=>document.querySelector(s),show=(s,b)=>{const el=$(s);if(el.hidden!==!b)el.hidden=!b},write=(s,v)=>{const el=$(s),text=translate(String(v),lang);if(!el)throw Error("missing "+s);if(el.textContent!==text)el.textContent=text};
 const {sin,cos,abs,min,max,atan,PI}=Math;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const copyUI=launchText(language);
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+let reduced=readOption('motion')===null?motionQuery.matches:readOption('motion')==='true';
 const features='noise normals rough ao hdr shadow reflect sss particles shafts blur grade wet rich'.split(' ');
 const preset=i=>Object.fromEntries(features.map(k=>[k,i===2||(i===1?!['blur','shafts','rich'].includes(k):['normals','hdr','shadow','ao','rough','particles'].includes(k))]).map(([k,v])=>[k,v&&!(reduced&&['wet','blur'].includes(k))]));
 const touchScreen=matchMedia('(pointer:coarse)').matches;
@@ -351,6 +355,7 @@ function dockText(){
  write('#hint',duel?'Take turns on this device. Chase the first pilot’s ghost and beat their score.':tips[save.index]);
  $('#go').innerHTML=(course.id==='endless'?'Ride endless':duel?'Pilot 1 · Start':'Start race')+' <svg><use href="#arrow"/></svg>';
  localize($('#go'),lang);
+ $('#jumpRace').textContent=$('#go').textContent.trim()+' ↓';
  write('#courseKey span',save.best[course.id]?'Personal best':'Boat setup');
  write('#courseKey b',save.best[course.id]?.toLocaleString()||hulls[save.build.hull].name+' / '+engines[save.build.engine]);
 }
@@ -404,6 +409,10 @@ $('#nativeCourse').onclick=async()=>{
  try{await navigator.share({title:'MekongDrift',text:$('#ticketName').textContent,url:linkField.value})}
  catch(e){if(e.name!=='AbortError')manualCopy()}
 };
+$('#jumpRace').onclick=event=>{
+ event.preventDefault();
+ $('#go').focus({preventScroll:true});
+};
 const tracks=$('#routes');
 tracks.addEventListener('keydown',event=>{
  if(event.altKey||event.ctrlKey||event.metaKey||!['ArrowLeft','ArrowRight'].includes(event.key))return;
@@ -422,7 +431,18 @@ tracks.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(!$('#settings').hidden&&!e.target.closest('#settings,#fx'))settings(false)});
 function settings(open){show('#settings',open);$('#fx').setAttribute('aria-expanded',open);if(open)$('#presets [aria-pressed=true]')?.focus({preventScroll:true})}
-$('#fx').onclick=()=>settings($('#settings').hidden);$('#closeFx').onclick=()=>{settings(false);$('#fx').focus()};
+function closeSettings(){
+ settings(false);
+ ($('#fx').offsetWidth?$('#fx'):$('#extras')).focus({preventScroll:true});
+}
+$('#fx').onclick=()=>settings($('#settings').hidden);
+$('#closeFx').onclick=closeSettings;
+$('#settings').addEventListener('keydown',e=>{
+ if(e.key!=='Tab')return;
+ const buttons=[...$('#settings').querySelectorAll('button:enabled')];
+ if(e.shiftKey&&e.target===buttons[0]){e.preventDefault();buttons.at(-1).focus()}
+ if(!e.shiftKey&&e.target===buttons.at(-1)){e.preventDefault();buttons[0].focus()}
+});
 function apply(){
  [...$('#presets').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===save.quality));
  write('#presetHint',[t('Fewer effects for slower phones.','Giảm hiệu ứng cho máy cấu hình thấp.'),t('Water reflections with gentler motion.','Mặt nước phản chiếu, chuyển động dịu hơn.'),t('Full lighting and spray. Uses more battery.','Ánh sáng và bọt nước tối đa. Tốn pin hơn.')][save.quality]);
@@ -430,7 +450,8 @@ function apply(){
 }
 [...$('#presets').children].forEach((b,i)=>b.onclick=()=>{adapt=governor();save.quality=i;cap=initialCap();apply()});
 const ride=suspension();
-const sound=motorSound(),camRig=rig(cam,reduced),effects=createEffects(scene);
+const sound=motorSound(),effects=createEffects(scene);
+let camRig=rig(cam,reduced);
 const steering=helm(canvas,()=>mode,dx=>orbit+=dx,sound.wake,dir=>{
  power.turn(dir);
  if(phase==='online')net.kick();
@@ -440,7 +461,43 @@ let lineOut=0,hauling=false,crewAtPier=false;
 const canDrive=()=>!lineOut&&!hauling&&!$('#pedals').hidden;
 const power=pedals(canDrive,()=>{if(phase==='online'&&canDrive())net.kick()},language,steering.input);
 function drive(){return power.encode(steering.input())}
-$('#sound').onclick=()=>$('#sound').setAttribute('aria-pressed',sound.toggle());
+function preference(selector,name,on){
+ const button=$(selector);
+ button.setAttribute('aria-pressed',on);
+ button.querySelector('span').textContent=copyUI(name);
+ button.querySelector('b').textContent=copyUI(on?'on':'off');
+}
+function refreshMotion(value){
+ reduced=value;
+ document.documentElement.dataset.reduced=String(value);
+ preference('#motion','motion',value);
+}
+refreshMotion(reduced);
+function changeMotion(value){
+ refreshMotion(value);
+ camRig=rig(cam,reduced);
+ apply();
+}
+$('#motion').onclick=()=>{
+ remember('motion',!reduced);
+ changeMotion(!reduced);
+};
+motionQuery.addEventListener('change',e=>{
+ if(readOption('motion')===null)changeMotion(e.matches);
+});
+$('#optionsTitle').textContent=copyUI('settings');
+$('#fx').setAttribute('aria-label',copyUI('settings'));
+$('#sound').setAttribute('aria-label',copyUI('sound'));
+preference('#engineAudio','sound',false);
+// Audio stays quiet on page load. Only activate in a user gesture.
+$('#sound').onclick=$('#engineAudio').onclick=()=>{
+ const on=sound.toggle();
+ $('#sound').setAttribute('aria-pressed',on);
+ preference('#engineAudio','sound',on);
+};
+if(!window.AudioContext&&!window.webkitAudioContext){
+ $('#sound').disabled=$('#engineAudio').disabled=true;
+}
 let shot=shots[save.camera]?save.camera:0,shotTimer;
 $('#camera').onclick=()=>{
  shot=(shot+1)%shots.length;save.camera=shot;persist();
@@ -469,7 +526,11 @@ function setMode(s){
  mode=s;document.body.dataset.mode=mode;
  const racing=s==='run'||s==='count';
  for(const id of ['#hud','#racing','#pause'])show(id,racing);
- show('#pedals',(phase!=='online'||room?.driveVersion===3)&&racing&&!film&&phase!=='film'&&phase!=='lesson'&&!course.legacy);
+ show('#pedals',(phase!=='online'||room?.driveVersion===3)&&racing&&!film&&phase!=='film'&&!course.legacy);
+ const practising=racing&&phase==='lesson';
+ document.body.classList.toggle('practising',practising);
+ show('#schoolBar',practising);
+ if(practising)show('#hud',false);
  show('#camera',racing);show('#lobby',s==='lobby');
  show('#tripTools',course.tour&&s==='pause');
  show('#end',s==='pause'&&course.id==='endless');
@@ -479,6 +540,7 @@ function setMode(s){
 }
 function dock(){
  const previous=mode;
+ if(phase==='lesson'&&location.hash==='#lesson')history.replaceState(null,'',location.pathname+location.search);
  together.leave();
  personal=null;focusPilot=undefined;angle=-1;
  clips.cancel();filmId++;film=null;show('#broadcast',false);shot=shots[save.camera]?save.camera:0;
@@ -512,31 +574,33 @@ function dialog(s,tag,h,info,action){
  $('#dialog').scrollTop=0;
  if(s==='pause')$('#again').focus({preventScroll:true});
 }
-write('#learn span',t('Drift school','Tập drift'));
+const tuition=schoolView(copyUI,touchScreen);
+let exercise;
 function lesson(){
- dock();netBuild={...save.build,hull:0,engine:0};boat();choose(0,true);
- phase='lesson';shot=0;count=1.5;sound.wake();setMode('count');hud();
+ dock();
+ netBuild={...save.build,hull:0,engine:0};
+ boat();choose(0,true);
+ exercise=school(course,player);
+ phase='lesson';shot=0;count=0;
+ sound.wake();setMode('run');hud();
 }
 $('#learn').onclick=lesson;
-function coach(p){
- write('#lap',t('Practice','Tập lái'));
- const cue=p.d<39?t('Coast to the flags','Thả tay đến gần cờ'):p.d<45?t('◀ Hold left','◀ Giữ bên trái'):t('Release to straighten','Thả tay để trả lái');
- write('#lead',t('Drift school','Tập drift')+' · '+(p.d<39?1:p.d<45?2:3)+'/3');
- write('#guide',cue);
- write('#message',p.d>=39&&p.d<45&&!steering.input()?'◀':p.d>=45&&p.exit?t('Release','Thả tay'):'');
+function leaveSchool(){
+ if(phase!=='lesson')return;
+ dock();
+ $('#go').click();
 }
+$('#skipSchool').onclick=leaveSchool;
 function lessonStep(input){
- if(player.d>=39&&!player.startedTurn&&input!==-1)return false;
- simulate(course,player,player.d<39?0:input);
- if(input===-1&&player.d>=39)player.startedTurn=true;
- if(player.exits||player.d>60||player.gate&&!player.drifts){
-  const ok=player.exits>0;
-  dialog('done',t('Drift school','Tập drift'),ok?t('Clean exit!','Trả lái đẹp!'):t('Try that bend again','Thử lại khúc cua'),
-    ok?t('180 for the drift. 40 for the exit. Try it at full speed.','180 điểm drift và 40 điểm trả lái. Thử ở tốc độ thật.'):t('Hold left until you pass the flags. Then let go.','Giữ trái đến khi qua cờ rồi thả tay.'),
-    ok?t('Start race','Bắt đầu đua'):t('Try again','Thử lại'));
-  return false;
- }
- return true;
+ const moving=exercise.step(input,power.holding());
+ if(exercise.cue!=='done')return moving;
+ if(!sandbox)remember('practice',4);
+ tuition.refresh();
+ dialog('done',copyUI('school')+'  ·  4 / 4',copyUI('ready'),
+   '✓ '+copyUI('moves')+'   ·   '+translate(courses[save.index].name,lang),
+   $('#go').textContent.trim());
+ $('#again').focus({preventScroll:true});
+ return false;
 }
 
 const noonLight=new T.Color(0xfff4de),noonMist=new T.Color(0xc9e7f4);
@@ -669,7 +733,7 @@ function pause(){
  const lines=[
    ['← →', t('Steer with A / D, the arrow keys or either thumb.','Dùng A / D, phím mũi tên hoặc hai ngón cái để lái.')]
  ];
- if(phase!=='lesson'&&!course.legacy){
+ if(!course.legacy){
    lines.push(['Ⅱ',t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp')]);
    lines.push(['»',t('Slow / Fast change speed. Hold Brake and turn to drift.','Chậm / Nhanh để đổi tốc độ. Giữ Phanh và rẽ để drift.')]);
  }
@@ -787,7 +851,7 @@ $('#advance').onclick=()=>{
    return;
  }
  if(mode!=='done'||phase!=='solo'||save.index===4)return;choose(save.index+1);start()};
-$('#end').onclick=finish;$('#go').onclick=()=>{if(!guest&&save.index===4)choose(4);start()};$('#again').onclick=()=>phase==='lesson'&&mode==='done'?(player.exits?(dock(),duel=false,choose(0),start()):lesson()):mode==='done'&&course.tour?atlas.open():mode==='pause'?setMode(beforePause):mode==='done'&&course.id==='endless'?$('#go').click():start(mode==='pass');
+$('#end').onclick=finish;$('#go').onclick=()=>{if(!guest&&save.index===4)choose(4);start()};$('#again').onclick=()=>phase==='lesson'&&mode==='done'?leaveSchool():mode==='done'&&course.tour?atlas.open():mode==='pause'?setMode(beforePause):mode==='done'&&course.id==='endless'?$('#go').click():start(mode==='pass');
 $('#home').onclick=$('#back').onclick=dock;
 $('#garage').onclick=()=>{
  orbit=0;setMode('shop');shop();
@@ -815,13 +879,14 @@ window.onkeydown=e=>{
    }
    return;
  }
- if(e.code==='Escape'&&!$('#settings').hidden){settings(false);$('#fx').focus()}
+ if(e.code==='Escape'&&!$('#settings').hidden)closeSettings();
+ else if(!$('#settings').hidden&&e.code!=='KeyF')return;
  else if(e.code==='Escape'||e.code==='KeyP'){
    if(mode==='pause')setMode(beforePause);else if(mode==='shop'||mode==='lobby')dock();else pause();
  }else if(e.code==='KeyB')anchor();
  else if(e.code==='KeyF')settings($('#settings').hidden);
  else if(e.code==='KeyC'&&!$('#camera').hidden)$('#camera').click();
- else if(e.code==='Enter'&&!e.target.closest('button')){if(mode==='dock')$('#go').click();else if(!$('#dialog').hidden)$('#again').click()}
+ else if(e.code==='Enter'&&!e.target.closest('button,a,select,textarea')){if(mode==='dock')$('#go').click();else if(!$('#dialog').hidden)$('#again').click()}
 };
 function hud(){
  const p=player,g=nextGate(course,p),free=course.id==='endless',online=phase==='online';
@@ -901,7 +966,7 @@ function hud(){
    }
  }
  if(fork&&!p.wreck)write('#guide',fork.submerged?L('channel'):course.sign===-1?t('◀ Boost    /    Coins ▶','◀ Tăng tốc    /    Xu ▶'):t('◀ Coins    /    Boost ▶','◀ Xu    /    Tăng tốc ▶'));
- if(phase==='lesson')coach(p);
+ if(phase==='lesson')tuition.render(exercise);
  if(phase==='solo'&&personal&&mode==='count')write('#lead',t('Your ghost · ','Bóng của bạn · ')+personal.points+t(' pts',' điểm'));
  $('#hull').hidden=course.legacy;write('#health','Hull '+p.hp);
  $('#hull i').style.width=p.hp+'%';$('#hull').classList.toggle('low',p.hp<36);
@@ -1487,7 +1552,7 @@ function frame(now){
    lineOut=max(0,lineOut-dt/.48);
    if(!lineOut){hauling=false;clearInputs()}
  }else if(mode==='run'){
-   acc+=dt*(phase==='lesson'&&player.d>=34?.24:1);const input=lineOut?9:drive();
+   acc+=dt;const input=lineOut?9:drive();
    while(acc>=step&&!player.done){
      if(phase==='lesson'){
        if(!lessonStep(input)){acc=0;break}
@@ -1510,7 +1575,7 @@ function frame(now){
      if(player.wreck){lineOut=0;crewAtPier=false}
      else if(lineOut===1&&player.v===0)secure();
    }
-   if(player.done&&phase!=='online')finish();
+   if(player.done&&phase!=='online'&&phase!=='lesson')finish();
  }
  // Keep input, physics, passport triggers and rendering at full cadence.
  if(!film&&course.tour&&(mode==='count'||mode==='run'))atlas.visit(course,player);

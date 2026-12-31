@@ -62,6 +62,7 @@ export function pedals(enabled, changed, language, steering=()=>0) {
   });
   return {
     interrupt,
+    holding:()=>pointer!==undefined,
     turn(direction){
       if(pointer===undefined||corner||!direction)return;
       corner=true;

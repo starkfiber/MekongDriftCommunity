@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Interface 02 · Local review
+
+- Start racing from the dock or take an optional four-move lesson with your steering and brake controls. Race now returns to the selected event. Practice uses a loan boat and awards no race progress.
+- Look for the sunset and long-tail boat across the game and community hub. The same mark now appears on browser tabs.
+- Use F for settings, including engine sound and reduced motion. Steering controls keep their size under a held thumb. Race messages have a darker background over bright water.
+
 ### Interface 01 · Local review
 
 - Pick a course from a numbered grid. Use the left and right keys while the picker has focus. The lobby and dock show the same river line for each fixed race.

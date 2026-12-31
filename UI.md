@@ -29,8 +29,20 @@ Use [system.css](engine/system.css) as the last game stylesheet. The system cons
 
 Desktop shows five courses together from 1000 × 561 CSS pixels. More compact layouts show one selection with previous, next, swipe and focused arrow keys. Short landscape hides secondary copy to protect the view.
 
+## Launch and practice
+
+Use the [wordmark](engine/wordmark.svg) on the dock and the [square mark](engine/mark.svg) for small surfaces. Keep their natural proportions. Both are self-contained paths. The PNG exports are 1455 × 627 and 512 × 512 with a separate 32 × 32 tab icon. Keep the hero clear of the boat, the header and course controls. The game loads vector art for the dock without a custom font or a remote request.
+
+Start race is always available on the dock. Press Enter from the page, or Tab to the skip link and follow it to the primary action. Online opens the lobby and Explore opens the map. Solo and Local duel select a race format.
+
+Drift school runs the stock Village Sprint simulator. It advances only while the requested manoeuvre is in progress, with a guided approach to the right bank. Steer left, release to straighten, brake to a stop and go again. Hold right and Brake together, release both and let the boat approach the bank. When it hits, steer left then release to settle. A premature straight stop needs Go. Race now skips the rest and restores the selected course and boat. The exercise never calls the race reward or finish path.
+
+The optional practice marker and motion preference use separate browser entries named mekong.ui.practice and mekong.ui.motion. The operating system supplies the initial motion choice. The explicit preference persists across reloads. Engine audio starts off on each load and is independent of river music. F opens settings. Tab stays with the controls while the panel is open and Escape returns to the toolbar.
+
 ## Local checks
 
-Start the loopback game with `PORT=8707 node server.mjs`. Run `PORT=8707 node tests/ui-system.cjs` in another terminal with the existing Chrome and Playwright environment. It uses isolated browser storage. Test all five languages, course changes, garage, map, pause and focus. Run `sh check.sh` for deterministic game checks. For the original browser suites see [release checks](RELEASE.md) and use their configured loopback port.
+Start the loopback game with `PORT=8710 node server.mjs`. Run `PORT=8710 node tests/ui-system.cjs` in another terminal with the existing Chrome and Playwright environment. It uses isolated browser storage. Test all five languages, course changes, garage, map, pause and focus. Run `sh check.sh` for deterministic game checks. For the original browser suites see [release checks](RELEASE.md) and use their configured loopback port.
+
+Run `PORT=8710 node tests/first-run.cjs` for the six browser exercises. Run `node tests/school.mjs` for deterministic motion, wrong input, braking and recovery checks.
 
 Before any future promotion review the game bundle paths, the room service and replays together. This pass touches the presentation code inside drift.js. It introduces no new save version, purchase logic, network message or simulation rule.

@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08292a"><meta name="description" content="Đua vỏ lãi cùng bạn bè, lách qua chợ nổi và khám phá 24 tuyến sông qua bốn quốc gia. Chơi MekongDrift miễn phí trên trình duyệt.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23082b2b'/%3E%3Cpath d='M5 22a15 15 0 0 1 30 0' fill='%23ffbe40'/%3E%3Cpath d='M5 28q4 -3 8 0t8 0t8 0t8 0' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="/engine/favicon.png" sizes="32x32"><link rel="icon" href="/engine/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/engine/mark.png">
 <meta property="og:title" content="MekongDrift · Đua vỏ lãi online">
 <meta property="og:description" content="Rủ hội bạn đua thuyền, chinh phục bảng xếp hạng hoặc khám phá 24 tuyến sông. Chơi ngay, không cần tải.">
 <meta property="og:type" content="website">
@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="/engine/instruments.css">
 <link rel="stylesheet" href="/engine/finish.css">
 <link rel="stylesheet" href="/engine/system.css">
+<link rel="stylesheet" href="/engine/launch.css">
 </head><body data-mode="dock">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-<symbol id="sunset" viewBox="0 0 48 40"><path fill="#ffbe40" stroke="none" d="M5 21a19 19 0 0 1 38 0H5Z"/><path stroke-width="3.3" d="M1 26Q7 23 13 26T25 26T37 26T49 26M6 33Q11 30 17 33T29 33T41 33"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></symbol>
 <symbol id="school" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></symbol>
 <symbol id="medal" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.3L5.8 21l1.2-6.5-5-5 7-1z" fill="currentColor" stroke-width="1"/></symbol>
@@ -31,10 +31,17 @@
 <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V3h12"/></symbol>
 </defs></svg>
-<div id="loading">Launching the boat…</div>
+<div id="loading" role="status"><img width="42" height="42" src="/engine/mark.svg" alt="">Launching the boat…</div>
 <div id="veil"></div>
+<a id="jumpRace" href="#go"></a>
 <header>
- <a id="brand" href="/" aria-label="MekongDrift"><svg viewBox="0 0 48 40"><use href="#sunset"/></svg> MekongDrift</a>
+ <a id="brand" href="/" aria-label="MekongDrift"><img width="42" height="42" src="/engine/mark.svg" alt=""> MekongDrift</a>
+ <div id="schoolBar" hidden data-no-translate>
+  <button id="skipSchool"></button>
+  <div id="coach" role="status" aria-atomic="true">
+    <small></small><strong></strong><div aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+ </div>
  <div id="hud" hidden>
   <div><small id="lap">Gate</small><b id="distance"></b></div>
   <div id="meter"><div id="bar"><i></i></div><span id="clock"></span></div>
@@ -45,23 +52,18 @@
  <button class="round" id="camera" aria-label="Change camera" title="Camera · C" hidden><svg><use href="#cameraIcon"/></svg></button>
  <button class="round" id="extras" aria-label="More" aria-expanded="false">•••</button>
  <button class="round" id="sound" aria-label="Engine sound" aria-pressed="false"><svg><use href="#speaker"/></svg></button>
- <button class="round" id="fx" aria-label="Graphics settings" aria-expanded="false"><svg><use href="#sliders"/></svg></button>
+ <button class="round" id="fx" aria-controls="settings" aria-label="Settings" aria-expanded="false"><svg><use href="#sliders"/></svg></button>
  <button class="round" id="pause" aria-label="Pause" hidden><svg><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
  </div>
 </header>
 <main id="dock">
  <div id="title">
  <small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg> Cần Thơ <i></i> Vietnam</small>
- <h1 aria-label="MekongDrift">
- <svg viewBox="0 0 398 172" fill="currentColor" stroke="none" aria-hidden="true">
- <g transform="matrix(1 -.035 -.204 1 36 14)" fill-rule="evenodd">
- <path d="M0 0h25l8 31L42 0h25v76H49V35L39 70H26L17 35v41H0z M72 0h47v16H92v13h23v16H92v15h27v16H72z M124 0h20v29l13-29h22l-19 36 20 40h-23l-13-32v32h-20z M181 10l10-10h34l10 10v56l-10 10h-34l-10-10z M201 17v42h14V17z M240 0h20l16 35V0h18v76h-19l-17-36v36h-18z M299 10l10-10h35l10 10v14h-20v-7h-15v42h15V46h-9V31h29v45h-45l-10-10z"/>
- <path fill="#ffbe40" d="M0 82h42l11 11v53l-11 11H0z M20 99v41h13V99z M58 82h44l9 10v28l-9 8 13 29H93l-11-27h-4v27H58z M78 98v17h13V98z M118 82h20v75h-20z M144 82h47v17h-27v14h23v16h-23v28h-20z M195 82h52v17h-16v58h-20V99h-16z M255 89l98-6v11h-98z M255 101h79v9l-79-4z M255 114l56 7-56-1z"/>
- </g></svg></h1>
- <p id="pitch">Race long-tail boats through floating markets or explore 24 river sections across four countries.</p>
+ <h1><img src="/engine/wordmark.svg" alt="MekongDrift" width="485" height="209" fetchpriority="high"></h1>
+ <p id="pitch" data-no-translate>Race long-tail boats through floating markets or explore 24 river sections across four countries.</p>
  </div>
  <div class="launch">
- <nav aria-label="Race type"><button id="solo" aria-pressed="true"><svg><use href="#person"/></svg>Solo</button><button id="king" aria-pressed="false"><svg><use href="#crown"/></svg>Local duel</button><button id="online" aria-pressed="false"><svg><use href="#world"/></svg>Online</button><button id="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7z"/></svg>Explore</button></nav>
+ <nav aria-label="Race type"><button id="solo" aria-pressed="true"><svg><use href="#person"/></svg>Solo</button><button id="king" aria-pressed="false"><svg><use href="#crown"/></svg>Local duel</button><button id="online" aria-controls="lobby"><svg><use href="#world"/></svg>Online</button><button id="explore" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7z"/></svg>Explore</button></nav>
  <div id="courseKey"><span></span><b></b></div>
  <div class="browse"><button id="prev" aria-label="Previous course"><svg><use href="#chev"/></svg></button><div id="routes" role="group" aria-label="Choose a course"></div><button id="next" aria-label="Next course"><svg><use href="#chev"/></svg></button></div>
  <div id="detail" role="status" aria-atomic="true">
@@ -69,7 +71,7 @@
   <strong id="objective"></strong><span id="hint"></span>
  </div>
  <div class="row">
-  <button id="learn"><svg aria-hidden="true"><use href="#school"/></svg><span></span></button>
+  <button id="learn" data-no-translate><svg aria-hidden="true"><use href="#school"/></svg><span></span><small></small></button>
   <button id="garage"><svg aria-hidden="true"><use href="#tool"/></svg> Garage</button>
   <button class="gold" id="go" aria-describedby="detail">Start race <svg><use href="#arrow"/></svg></button>
  </div>
@@ -128,8 +130,12 @@
 <button id="raceFriend" class="gold"></button><div id="soloLink" class="or"></div>
 <input readonly id="ticketURL"><div class="row"><button class="gold" id="copyCourse"></button><button id="nativeCourse"></button></div>
 <p id="copyStatus" role="status"></p></dialog>
-<aside hidden id="settings" class="panel"><div class="row"><b>Graphics</b><button class="round" id="closeFx" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
+<aside hidden id="settings" aria-labelledby="optionsTitle" class="panel"><div class="row"><b id="optionsTitle" data-no-translate>Settings</b><button class="round" id="closeFx" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
  <nav id="presets" aria-label="Ride quality"><button>Basic</button><button>Comfort</button><button>Cinematic</button></nav><p id="presetHint" aria-live="polite"></p>
+ <div class="preferences" data-no-translate>
+  <button id="engineAudio" aria-pressed="false"><span></span><b aria-hidden="true"></b></button>
+  <button id="motion" aria-pressed="false"><span></span><b aria-hidden="true"></b></button>
+ </div>
 </aside>
 <dialog id="logbook" class="panel" aria-labelledby="recordTitle">
  <div class="row"><small id="xp"></small><button class="round" id="closeLog" aria-label="Close race log"><svg><use href="#close"/></svg></button></div>

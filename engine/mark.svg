@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>MekongDrift</title>
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffe584"/><stop offset=".55" stop-color="#ffae22"/><stop offset="1" stop-color="#ff6132"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="23" fill="#041a2a"/>
+  <path fill="url(#sun)" d="M15 44a33 33 0 0 1 66-3l-14 4-12-10-17 3-6 9-17 2z"/>
+  <path fill="#fff7e3" d="M8 55l33-5 5-8 8-1 7 6 29-6-17 18c-30 14-33-6-65-4Z"/>
+  <path fill="#48e3cd" d="M6 69C38 51 52 82 89 59 63 95 41 62 6 69Z"/>
+</svg>
