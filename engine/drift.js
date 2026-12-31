@@ -1,4 +1,6 @@
-import {invitationURL,readInvitation,withoutRoom} from './invitations.js';
+import {pendingRoom} from './seat.js';
+import {paddock} from './paddock.js';
+import {invitationURL,readInvitation,withoutRoom,pastedRoom} from './invitations.js';
 import {governor} from './adaptive.js';
 import {crewLink} from './crew.js';
 import {readLanguage,phrase} from './languages.js';
@@ -971,8 +973,15 @@ function draw(dt){
 // Shared-clock race. The local simulation hides input latency. Only the server
 // can advance a score, declare a finish or accept a rematch.
 let room=null,startClock=0,sampled=0,rtt=0,adjustX=0,adjustD=0,reward=0,board='';
-const rivals=new Map(),net=client(syncRoom,networkError,()=>mode==='run'||mode==='count'?drive():0);
+const lobby=paddock(language,text=>translate(text,lang));
+const rivals=new Map(),net=client(syncRoom,networkError,()=>mode==='run'||mode==='count'?drive():0,lobby.signal);
+let waitingInvite;
+function cancelInvite(){
+ waitingInvite?.abort();
+ waitingInvite=null;
+}
 function leaveRoom(){
+ cancelInvite();
  net.leave();room=null;reward=0;board='';adjustX=adjustD=0;
  for(const v of rivals.values()){v.userData.tag.remove();removeBoat(v)}
  rivals.clear();show('#inviteFallback',false);
@@ -983,8 +992,8 @@ function updateRoomAddress(url){
 }
 function openRoom(code=''){
  $('#lobby').scrollTop=0;
- setMode('lobby');write('#roomTitle','Online race');show('#joinPanel',true);show('#seats',false);
- write('#roomCourse',(save.index===4?'Village Sprint':course.name)+' · 2–4 pilots · Highest score wins');
+ setMode('lobby');lobby.header(courses[save.index===4?0:save.index],'online');show('#joinPanel',true);show('#seats',false);
+ write('#roomCourse',t('2–4 pilots · Highest score wins','2–4 tay đua · Điểm cao nhất thắng'));
  const offline=location.protocol==='file:';
  write('#netStatus',offline?'Play at MekongDrift Community to race friends.':save.index===4?'Endless River is solo. Create a Village Sprint race or join a friend.':'');
  $('#code').value=code;$('#quick').disabled=$('#watch').disabled=$('#join').disabled=$('#create').disabled=offline;
@@ -997,15 +1006,13 @@ function networkError(msg,fatal){
  write('#netStatus',msg);write('#notice',msg);
  if(fatal)$('#netStatus').scrollIntoView({block:'nearest'});
 }
-$('#quick').onclick=()=>{write('#netStatus',t('Finding pilots…','Đang tìm đối thủ…'));net.action('match',{course:save.index===4?0:save.index,build:save.build})};
+$('#quick').onclick=()=>{cancelInvite();write('#netStatus',t('Finding pilots…','Đang tìm đối thủ…'));net.action('match',{course:save.index===4?0:save.index,build:save.build})};
 $('#online').onclick=()=>openRoom();$('#exitRoom').onclick=dock;
-$('#create').onclick=()=>{write('#netStatus','Creating…');net.action('create',{course:save.index===4?0:save.index,build:save.build})};
+$('#create').onclick=()=>{cancelInvite();write('#netStatus','Creating…');net.action('create',{course:save.index===4?0:save.index,build:save.build})};
 function joinRace(raw){
- let code=raw.trim().toUpperCase();
- if(/^https?:/i.test(raw.trim())){
-   try{code=readInvitation(raw)||''}catch{code=''}
- }
- if(!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)){
+ cancelInvite();
+ const code=pastedRoom(raw);
+ if(!code){
    write('#netStatus','Enter the six characters on the invitation.');
    $('#code').select();return;
  }
@@ -1013,18 +1020,32 @@ function joinRace(raw){
  write('#netStatus','Joining…');
  net.action('join',{code,build:save.build});
 }
+$('#code').addEventListener('paste',e=>{
+ const code=pastedRoom(e.clipboardData?.getData('text')||'');
+ if(code){e.preventDefault();$('#code').value=code}
+});
 $('#joinForm').onsubmit=e=>{e.preventDefault();joinRace($('#code').value)};
 function enterInvitation(code){
  openRoom(code);
  if(!code||$('#join').disabled){if(!code)write('#netStatus','Enter the six characters on the invitation.');return}
- // Keep a background preview from taking a seat before its owner opens it.
+ // A link can open offline or in a background preview. Wait for the
+ // first visible, online visit. Never replay an ambiguous join.
+ cancelInvite();
+ waitingInvite=new AbortController();
+ const options={signal:waitingInvite.signal};
  const join=()=>{
    if(document.hidden)return;
-   document.removeEventListener('visibilitychange',join);
-   if(mode==='lobby'&&!net.active()&&$('#code').value===code)joinRace(code);
+   if(!navigator.onLine){
+     write('#netStatus',t('Offline. Waiting for signal…','Mất mạng. Đang chờ kết nối…'));
+     return;
+   }
+   cancelInvite();
+   if(mode==='lobby'&&!net.active()&&$('#code').value===code&&!net.resume(code))joinRace(code);
  };
- if(document.hidden)document.addEventListener('visibilitychange',join);
- else join();
+ document.addEventListener('visibilitychange',join,options);
+ window.addEventListener('online',join,options);
+ $('#code').addEventListener('input',cancelInvite,options);
+ join();
 }
 const mySeat=r=>r.players.find(p=>p.id===r.you);
 $('#ready').onclick=()=>net.action('ready',{ready:!mySeat(room).ready});
@@ -1038,8 +1059,8 @@ function shareAction(button,url,text){
 }
 $('#invite').onclick=async()=>{
  const url=invitationURL(location.href,room.code);
- try{await navigator.clipboard.writeText(url);write('#invite','Link copied')}
- catch{$('#inviteFallback').value=url;show('#inviteFallback',true);$('#inviteFallback').select()}
+ try{await navigator.clipboard.writeText(url);if(room&&url===invitationURL(location.href,room.code))lobby.copied(true)}
+ catch{if(!room||url!==invitationURL(location.href,room.code))return;$('#inviteFallback').value=url;show('#inviteFallback',true);$('#inviteFallback').select()}
 };
 function drawBoard(r,results){
  const mine=mySeat(r),host=r.host===r.you,seats=r.players.filter(q=>!q.left);
@@ -1050,18 +1071,13 @@ function drawBoard(r,results){
  $('#ready').setAttribute('aria-pressed',String(mine.ready));
  $('#launch').classList.toggle('gold',ready);
  $('#ready').classList.toggle('gold',!mine.ready);
- write('#roomTitle',results?(mine.dnf?'Time is up':mine.rank===1?'You win!':'Race results'):t('Private race','Đua riêng')+' · '+seats.length+'/4');
- write('#roomCourse',course.name+' · '+hulls[mine.build.hull].name+' / '+engines[mine.build.engine]);
+ lobby.header(course,r.public?'quick':'private',results?0:seats.length);
+ if(results)write('#roomTitle',mine.dnf?'Time is up':mine.rank===1?'You win!':'Race results');
+ write('#roomCourse',hulls[mine.build.hull].name+' / '+engines[mine.build.engine]);
  show('#joinPanel',false);show('#seats',true);show('#invitation',!results&&!r.public);
- show('#inviteFallback',false);$('#roomCode').textContent=r.code;write('#invite','Copy invite');
+ show('#inviteFallback',false);$('#roomCode').textContent=r.code;lobby.copied(false);
  shareAction('#sendRoom',invitationURL(location.href,r.code),'Race me on '+course.name+' in MekongDrift. Join room '+r.code+'.');
- $('#names').replaceChildren(...ordered.map(q=>{
-    const line=document.createElement('div'),label=document.createElement('span'),score=document.createElement('b');
-    line.className='row';line.dataset.ready=String(!results&&(q.ready||r.public));label.textContent=(results?q.rank+'.  ':'')+(results&&q.id===r.you&&mine.alias?mine.alias:q.name)+(q.id===r.you?' (you)':'')+(q.id===r.host?' · host':'');
-    score.textContent=results?(q.dnf?'DNF':q.points.toLocaleString()+' pts')+(q.rematch?' ✓':''):q.ready?'Ready':'In room';
-    line.append(label,score);return line;
- }));
- localize($('#names'),lang);
+ $('#names').replaceChildren(...ordered.map(q=>lobby.pilot(q,r,results)));
  show('#launch',host&&!results&&!r.public&&ready);$('#launch').disabled=!ready;
  show('#ready',!results&&!r.public);write('#ready',mine.ready?'Unready':'Ready');
  show('#rematch',results);$('#rematch').disabled=mine.rematch;write('#rematch',mine.rematch?'Waiting for votes…':'Rematch');
@@ -1072,12 +1088,10 @@ function drawBoard(r,results){
  show('#filmNet',false);
  if(results&&mine.done&&mine.turns)offerFilm('#filmNet',invite(r.course,mine.build,mine.turns));
  if(r.public&&!results){
-  write('#roomTitle',t('Quick race','Đua nhanh')+' · '+seats.length+'/4');
   write('#roomRule',seats.length<2?t('Waiting for another pilot…','Đang chờ đối thủ…'):t('Match found · Starting shortly','Đã tìm thấy đối thủ · Sắp xuất phát'));
-  for(const row of $('#names b').parentElement.parentElement.children)row.lastChild.textContent=t('Ready','Sẵn sàng');
  }
 }
-function syncRoom(r,ping){
+function syncRoom(r,ping,restored){
  const old=room,me=mySeat(r);room=r;sampled=performance.now();rtt=min(ping,500);
  write('#netStatus','');write('#notice','');
  if(!old){
@@ -1096,6 +1110,7 @@ function syncRoom(r,ping){
  }
  if(phase!=='online'){
    phase='online';reset();board='';adjustX=adjustD=0;setMode('count');
+   if(restored)power.reset(me.input);
    for(const v of rivals.values()){v.userData.tag.remove();removeBoat(v)}
    rivals.clear();
  }
@@ -1148,13 +1163,6 @@ function drawRivals(dt,view,room){
    if(!tag.hidden)tag.style.transform='translate('+Math.round((projection.x+1)*innerWidth/2-14)+'px,'+Math.round((1-projection.y)*innerHeight/2-22)+'px)';
  }
 }
-window.addEventListener('pageshow',e=>{
- if(e.persisted&&room){
-   const code=room.public?'':room.code;
-   dock();openRoom(code);
-   if(code)write('#netStatus',t('Tap Join to reconnect.','Nhấn Vào để kết nối lại.'));
- }
-});
 let last,frames=0,since=0;
 let film=null,filmId=0;
 function offerFilm(id,frag){
@@ -1242,6 +1250,7 @@ function playFilm(frag){
  };
 }
 $('#watch').onclick=()=>{
+ cancelInvite();
  const id=++filmId;let code,checkedStart=false;
  show('#joinPanel',false);write('#netStatus',t('Finding a live race…','Đang tìm trận…'));
  async function follow(){
@@ -1374,6 +1383,10 @@ function courseLink(){
  history.replaceState(null,'',location.pathname+location.search);
  save.index=index;return true;
 }
+// Some messaging apps return to a bare game URL. Only a handoff in
+// this tab can restore a room without a code. Respect other deep links.
+const initialRoom=readInvitation(location.href) ??
+ (!location.hash&&!location.search ? pendingRoom() : null);
 courseLink();
 apply();boat();
 window.addEventListener('hashchange',()=>{
@@ -1388,8 +1401,7 @@ if(location.hash.startsWith('#film=')&&challenge(location.hash.replace('#film=',
 }else{
  choose(save.index);
  setMode('dock');
- const code=readInvitation(location.href);
- if(code!==null)enterInvitation(code);
+ if(initialRoom!==null)enterInvitation(initialRoom);
 }
 localize(document,lang);$('#loading').hidden=true;requestAnimationFrame(frame);
-if(readInvitation(location.href)===null)arrive(atlas);
+if(initialRoom===null)arrive(atlas);

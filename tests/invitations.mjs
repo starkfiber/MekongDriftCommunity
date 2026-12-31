@@ -35,3 +35,30 @@ assert.equal(action(a,'start',host).phase,'countdown');
 now+=4200;
 assert.equal(race({op:'poll',code,token:b.token,input:0,seq:1},guest).phase,'racing');
 console.log('PASS invite round-trip, code isolation and private race with distinct client addresses');
+
+import {pastedRoom} from '../engine/invitations.js';
+import {forgetSeat,parkSeat,takeSeat,pendingRoom} from '../engine/seat.js';
+assert.equal(pastedRoom('Join room ABC234.\n'+link+'.'),'ABC234');
+assert.equal(pastedRoom('Vào phòng abc234.'),'ABC234');
+assert.equal(pastedRoom('Room ABC235. '+link),'');
+assert.equal(pastedRoom('room ABC234. '+page+'?room=ABC234#room=ABC235'),'');
+assert.equal(pastedRoom('https://example.com/#course=market'),'');
+assert.equal(pastedRoom('  ab\u200bc234 '),'ABC234');
+const slots=new Map();
+Object.defineProperty(globalThis,'sessionStorage',{value:{
+ setItem:(k,v)=>slots.set(k,v),getItem:k=>slots.get(k),removeItem:k=>slots.delete(k)
+}});
+const seat={code:a.code,token:a.token};
+assert.equal(parkSeat(seat,{phase:'lobby',public:true},Date.now()),false);
+assert.equal(parkSeat(seat,{phase:'results'},Date.now()),false);
+assert.equal(parkSeat(seat,{phase:'racing'},Date.now()-16000),false);
+assert(parkSeat(seat,{phase:'lobby'},Date.now()-16000));
+assert.equal(pendingRoom(),a.code);
+assert.equal(takeSeat('different'),null);
+assert.equal(pendingRoom(),null);
+assert(parkSeat(seat,{phase:'racing'},Date.now()));
+assert.deepEqual(takeSeat(a.code),seat);
+assert.equal(takeSeat(a.code),null);
+forgetSeat();
+assert.equal(slots.size,0);
+console.log('PASS chat paste, conflicting invites, expiring one-use seat and release');

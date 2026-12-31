@@ -20,7 +20,9 @@
 
 On the [public game](https://starkfiber.my/mekongdrift), choose **Online → Create room**. Send **Copy invite** and keep the room open. Your friend can use a different network. Both pilots tap **Ready**, then the host taps **Start race**. If your chat app loses the link, choose **Online**, enter the six-character code and tap **Join**. **Find race** is public matchmaking. A solo course link opens practice.
 
-**Đua cùng bạn bè.** Chọn **Online → Tạo phòng**, gửi lời mời và giữ phòng mở. Cả hai nhấn **Sẵn sàng**, rồi chủ phòng nhấn **Vào đua**. Nếu liên kết bị mất, nhập mã phòng gồm sáu ký tự và nhấn **Vào**.
+**Coming back from chat?** Return to the same tab. A brief interruption or refresh can recover your private seat while the server still holds it. If the invite opens in another browser, paste the message into **Online → Room code or invite**. Wait for your name and **Ready**. Bars show your connection to the race server. The race keeps moving during a dropout.
+
+**Đua cùng bạn bè.** Chọn **Online → Tạo phòng**, gửi lời mời và giữ phòng mở. Cả hai nhấn **Sẵn sàng**, rồi chủ phòng nhấn **Vào đua**. Nếu liên kết bị mất, nhập mã phòng gồm sáu ký tự và nhấn **Vào**. Khi quay lại từ ứng dụng nhắn tin, hãy mở lại thẻ cũ để khôi phục chỗ nếu còn hạn. Bạn cũng có thể dán cả tin nhắn mời vào ô mã phòng.
 
 ## At the helm
 

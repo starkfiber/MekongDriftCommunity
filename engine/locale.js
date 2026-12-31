@@ -15,6 +15,7 @@ const words=new Map(Object.entries({
  'Race type':'Kiểu đua','Solo':'Đơn','Local duel':'Đấu đôi','Online':'Online',
  'Previous course':'Chặng trước','Choose a course':'Chọn chặng đua','Next course':'Chặng sau',
  'Start race':'Vào đua','Ride endless':'Chạy vô tận','Pilot 1 · Start':'Tay lái 1 · Đua','Start duel':'Đấu đôi',
+ 'Room code or invite':'Mã hoặc lời mời','Connection lost. Try joining again.':'Mất kết nối. Hãy vào lại phòng.',
  'Garage':'Xưởng','Boat setup':'Thuyền đang dùng','Personal best':'Kỷ lục cá nhân',
  'King of the Mekong':'Vua sông Mekong','Leave room':'Rời phòng','Online race':'Đua online',
  'Create room':'Tạo phòng','or join a friend':'hoặc vào phòng bạn bè',

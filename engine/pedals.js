@@ -71,6 +71,9 @@ export function pedals(enabled, changed, language, steering=()=>0) {
       if(!enabled())return direction;
       return direction+power;
     },
-    reset(){clearTimeout(timer);pointer=undefined;set(0)}
+    reset(input=0){
+      clearTimeout(timer);pointer=undefined;corner=false;
+      set(input>=5?6:input>=2?3:0);
+    }
   };
 }

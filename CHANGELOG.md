@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- See the course shape, pilots, host, Ready status and your connection in the race lobby.
+- Recover a private seat on a short return from chat or a refresh. Paste a whole invitation message if needed.
+- Retry interrupted race updates with increasing delays. Resume from the server’s controls without repeating a start, join or vote.
+
+## 0.1.0-alpha.5 · 2026-12-31 · Race a friend
+
 - Start a private race from Share. Open an invitation to join, then tap Ready. Paste a room link or code into Online if needed.
 - Tap a saved pier through the position marker to start fresh.
 - Comfort reduces reflection work under sustained load. Touchscreen racing instruments update at up to 30 Hz independently of physics and input.
