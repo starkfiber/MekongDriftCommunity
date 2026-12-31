@@ -22,3 +22,14 @@ Run `node tests/desktop-race.cjs` with the local game on port 8696 and Chrome av
 Qualify the matching room service before shipping the client. Route private `recover` requests to the same room as `join`, with the same admission limits. Keep the per-attempt proof out of logs, analytics, storage and shared links. A lookup must never allocate a seat. Acknowledged seats reject stale attempts. Check a lost Join response, loss of both replies and a deliberate retry. Old clients without a proof can still join. An older service cannot recover an interrupted Join.
 
 With the local game running on port 8696, run `node tests/friends.cjs` and `node tests/recovery.cjs`. A private race can hand off its seat to the same tab through session storage during navigation. It is consumed once, scoped to the room and limited by the server’s idle window (60 seconds while waiting, 15 seconds during a countdown or race). Explicit Leave clears it. Keep membership data out of links, analytics, reports and screenshots. Public matches use in-memory reconnect only.
+
+### Alpha 7 local qualification
+
+Run the following checks individually against the local game on port 8696. Use two independent Chrome processes and a fresh save per pilot.
+
+- `node tests/public-race.cjs` matches a flexible and fixed course, delays 50 guest replies, resizes mid-race, checks both final standings and verifies one stamp after reloading.
+- `node tests/pace.cjs` samples 30 seconds of animation frames during a private race. Use `ENDURANCE=1 node tests/pace.cjs` for 90 seconds at slow throttle on Monsoon Madness. Record browser version, graphics device, viewport, slow intervals and frame rate in each window. Repeat on the same hardware at the comparison revision. Reject runs interrupted by sleep or a return to the lobby.
+- `node tests/responsive.cjs` checks dock, entry, private lobby and driving controls. Also inspect the public countdown, results and River circuit card.
+- `node tests/circuit.cjs` checks older saves, licence thresholds, the narrow card in five languages and the optional weekly tab against a fixture.
+
+Before any release, qualify the matching service with mixed clients. Missing `any` means selected course only. A wider search can only change an opted-in solo pilot’s course, and never admits private rooms. Verify the course lock, lobby timestamps and current in the intended referee. Preserve the existing physics and input format. Keep active races with their current room owner. The River circuit reward belongs to the browser save and carries no purchase or championship rights.

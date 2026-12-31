@@ -438,7 +438,7 @@ export function river(renderer,scene,cam,touch=false){
    // Reuse the projected texture and its matching matrix between mirror passes.
    const mobile=touch&&!fx.rich;
    if(fx.reflect&&(mirrorTime<0||dt===0||shot!==lastMirrorShot||
-      time-mirrorTime>=(mobile?(fx.conserve?1/9:fx.economy?1/12:1/22):fx.economy?1/23:!live?1/31:1/65))){
+      time-mirrorTime>=(mobile?(fx.conserve?1/9:fx.economy?1/12:1/22):fx.conserve?1/16:fx.economy?1/23:!live?1/31:1/32))){
      mirrorTime=time;lastMirrorShot=shot;
      // Bound the reflected pixel budget on tall phones too.
      const w=Math.max(1,Math.min(fx.rich?704:544,Math.round(size.x*(mobile?(fx.conserve?.30:.36):.52)),Math.floor(Math.sqrt((fx.rich?320000:152000)*cam.aspect))));
@@ -455,7 +455,7 @@ export function river(renderer,scene,cam,touch=false){
      if(u.night.value)screenSun.value.set(.078,.225,-1.);else screenSun.value.copy(u.sunlight.value);
      screenSun.value.multiplyScalar(138).add(cam.position).project(cam);
      screenSun.value.x=.5+.5*screenSun.value.x;screenSun.value.y=.5+.5*screenSun.value.y;
-     const samples=mobile?0:2;
+     const samples=mobile||fx.conserve?0:2;
      if(surface.samples!==samples){surface.dispose();surface.samples=samples}
      surface.setSize(size.x,size.y);
    }

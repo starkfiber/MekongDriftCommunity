@@ -67,6 +67,8 @@ Choose a stop, select **Free roam**, then **Cast off**. To try co-op, open the s
 
 ## Chạy trên máy · Play locally
 
+**Alpha 7 local review** · Open two browser profiles. In one, select Floating Market and choose **Online → Any course → Find race**. In the other, choose Village Sprint and **Online → Find race**. Both should enter Village Sprint. Finish to earn a stamp, then open **Trophies → River circuit** to pick the next course. All four stamps earn 200 credits once per local save.
+
 For the optional moderation demo, stop the regular server and run `node server.mjs --review` from this directory. No npm install, SFE account, production server or build step is required. The source modules run directly. The optional review console is for a single trusted local operator only.
 
 | Local page | What to try |

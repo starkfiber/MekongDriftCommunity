@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Alpha 7 · Local review
+
+- Choose **Any course** to look beyond your selected course when there is no exact public match. A pair locks the course. Private rooms stay separate.
+- See the public search time and the countdown to the grid. A cancelled start or a rematch gets a fresh timer.
+- Rival boats ease through delayed race updates and stop predicting movement during a long gap. The referee still decides every result.
+- Finish all four River circuit races in any order for a one-time 200-credit bonus. The race log remembers earlier finishes on this browser. Pick a missing course straight from the card.
+- See progress towards the next rank after a finish and the correct star count for the next licence.
+- Show the weekly cup tab only when the race service supplies weekly standings.
+- Spend less time drawing reflections, distant banks and instruments when frames slow down. Steering and physics keep their usual timing.
+
+### Private race recovery
+
 - Reclaim the same boat if the first Join reply gets lost. If the connection stays down, keep the room code ready for a manual retry.
 - Keep a stopped boat stopped in the online race menu. Press W or Go to move again. The race clock keeps running.
 - Navigate private rooms by keyboard, copy a link manually when clipboard access is blocked, and paste grouped room codes. Invitations now use all five game languages.

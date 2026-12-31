@@ -38,7 +38,7 @@ for(const touch of [false,true]){
   }
  }
  await check('dock',['online','explore','garage','go','learn','king','solo']);
- await p.click('#online');await check('entry',['code','join','quick','exitRoom','watch','create']);
+ await p.click('#online');await check('entry',['code','join','quick','anyCourse','exitRoom','watch','create']);
  await p.click('#create');await p.waitForSelector('#ready');
  await check('room',['ready','exitRoom','invite']);
  await p.click('#exitRoom');await p.click('#go');

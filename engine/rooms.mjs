@@ -62,7 +62,8 @@ function depart(r,s){
 // elected to play again. Departures cannot block the next round.
 function checkRematch(r){
  if(r.phase!=='results'||r.host<0||!active(r).every(s=>s.rematch))return;
- r.round++;r.phase='lobby';r.tick=0;r.startAt=0;
+ r.round++;r.phase='lobby';r.tick=0;r.startAt=0;r.wait=0;
+ r.flexible=false;r.searchAt=null;
  for(const s of r.seats)if(s){
    if(s.left)r.seats[s.id]=null;
    else{ s.turns=[];s.overflow=false;s.p=pilot(r.track,s.p.build);s.ready=s.rematch=s.dnf=false;s.seq=-1;s.input=0;s.steered=0 }
@@ -71,7 +72,8 @@ function checkRematch(r){
 function autoStart(r,now){
  if(!r.public||r.phase!=='lobby')return;
  const n=active(r).length;
- if(n<2){r.wait=0;return}
+ if(n<2){r.wait=0;r.searchAt??=now;return}
+ r.flexible=false;r.searchAt=null;
  r.wait ||= now+4500;
  if(n===members||now>=r.wait){r.wait=0;r.phase='countdown';r.startAt=now+countdown}
 }
@@ -82,7 +84,7 @@ function advance(r,now){
  }
  if(!live||r.host<0){checkRematch(r);return}
  if(r.phase==='countdown'&&active(r).length<2){
-   r.phase='lobby';r.startAt=0;
+   r.phase='lobby';r.startAt=0;r.wait=0;
    for(const s of r.seats)if(s){if(s.left)r.seats[s.id]=null;else{s.ready=false;s.input=0}}
    return;
  }
@@ -114,7 +116,7 @@ function motionSummary(p){
  const short=n=>Math.round(n*1000)/1000;
  return {build,points,hp,gate,passed,drifts,hits,wrecks,bonus,done,
    x:short(p.x),d:short(p.d),v:short(p.v),vel:short(p.vel),time:short(p.time),
-   steer:short(p.steer),pitch:short(p.pitch),yaw:short(p.yaw),roll:short(p.roll),
+   current:short(p.current||0),steer:short(p.steer),pitch:short(p.pitch),yaw:short(p.yaw),roll:short(p.roll),
    heave:short(p.heave),wreck:short(p.wreck)};
 }
 function snapshot(r,me,now,issue=false,watch=false){
@@ -130,6 +132,7 @@ function snapshot(r,me,now,issue=false,watch=false){
      dnf:s.dnf,rank:order.indexOf(s)+1};
  });
  return {ok:true,status:200,driveVersion:3,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
+   ...(r.public&&r.phase==='lobby'?{flexible:!!r.flexible,searchAt:r.searchAt??now,launchAt:r.wait||0}:{}),
    course:r.course,round:r.round,phase:r.phase,rev:++r.revision,now,startAt:r.startAt,tick:r.tick,players};
 }
 
@@ -217,13 +220,26 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
    const identity=typeof payload.driverKey==='string'&&/^[a-f0-9]{32}$/.test(payload.driverKey)?payload.driverKey:null;
    if((op==='match'||op==='create'||op==='join')&&!validBuild(b))return invalid();
    if(op==='match'){
-     if(!between(payload.course,3))return invalid();
+     if(!between(payload.course,3)||('any' in payload&&typeof payload.any!=='boolean'))return invalid();
+     // First available on the requested course, then the oldest compatible
+     // public lobby. Only a solo pilot who opted in can change course.
+     let candidate;
      for(const r of rooms.values()){
-       if(!r.public||r.course!==payload.course||r.phase!=='lobby')continue;
+       if(!r.public||r.phase!=='lobby')continue;
+       if(r.course!==payload.course&&!payload.any&&!r.flexible)continue;
        settle(r,now);
        if(r.host<0){rooms.delete(r.code);continue}
-       const id=r.seats.indexOf(null);
-       if(id<0||r.phase!=='lobby')continue;
+       autoStart(r,now);
+       if(r.phase!=='lobby'||!r.seats.includes(null))continue;
+       if(r.course===payload.course){candidate=r;break}
+       candidate??=r;
+     }
+     if(candidate){
+       const r=candidate,id=r.seats.indexOf(null);
+       if(!payload.any&&r.course!==payload.course){
+         r.course=payload.course;r.track=makeCourse(r.course);
+         for(const s of active(r))s.p=pilot(r.track,s.p.build);
+       }
        const me=seat(r,id,b,now,identity);r.seats[id]=me;r.last=now;
        autoStart(r,now);return snapshot(r,me,now,true);
      }
@@ -233,7 +249,8 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
      if(!between(payload.course,3))return invalid();
      if(rooms.size>=maxRooms)return fail(503,'All docks busy. Try again shortly.');
      const code=codeFor(rooms,prefix);
-     const room={public:op==="match",code,course:payload.course,track:makeCourse(payload.course),spec:{hull:b.hull,engine:b.engine},
+     const room={public:op==="match",flexible:op==='match'&&payload.any===true,searchAt:now,
+       code,course:payload.course,track:makeCourse(payload.course),spec:{hull:b.hull,engine:b.engine},
        created:now,last:now,startAt:0,tick:0,round:1,revision:0,phase:'lobby',host:0,seats:Array(members).fill(null)};
      room.seats[0]=seat(room,0,b,now,identity);rooms.set(code,room);
      return snapshot(room,room.seats[0],now,true);

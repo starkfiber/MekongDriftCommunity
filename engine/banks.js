@@ -1116,10 +1116,10 @@ export function createBanks(scene,course,traders=[]){
       group.visible=start+REACH>d-24&&start<d+horizon;
       if(!group.visible)continue;
       for(const {face,stop} of signs)face.visible=stop.d-d<=55&&stop.d-d>=-6;
-      const detailed=start<d+(fx.rich?58:fx.economy?21:32);
+      const detailed=start<d+(fx.economy?21:fx.rich?58:32);
       // The far edge is already obscured by mist. Use silhouettes in the
       // mirror there and reserve reed tips for the direct camera only.
-      const distant=start>d+(fx.rich?105:fx.economy?58:73);
+      const distant=start>d+(fx.economy?58:fx.rich?105:73);
       for(const part of lod){
         part.mesh.count=detailed?part.full:part.coarse;
         part.mesh.visible=part.mesh.count>0;

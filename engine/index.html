@@ -80,6 +80,7 @@
    <form id="joinForm" class="row"><input id="code" aria-label="Room code or invite" aria-describedby="netStatus" enterkeyhint="go" maxlength="512" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Room code or invite"><button id="join">Join</button></form>
    <div id="publicRace">
     <div class="row"><button id="quick"></button><button id="watch"></button></div>
+    <button id="anyCourse" aria-pressed="false"><span></span><i aria-hidden="true"></i></button>
     <p id="publicHint"></p>
    </div>
  </div>
@@ -87,6 +88,8 @@
   <div class="row" id="invitation"><div><small id="codeLabel" data-no-translate></small><strong id="roomCode"></strong></div><button id="invite"><svg><use href="#copy"/></svg><span id="inviteLabel" data-no-translate></span></button><button hidden id="sendRoom" aria-label="Share room"><svg><use href="#send"/></svg></button></div>
   <input id="inviteFallback" aria-label="Invitation link" readonly hidden>
   <div id="names"></div>
+  <div id="searchRace" hidden><span></span><time></time></div>
+  <div id="raceGain" hidden class="riverGain"></div>
   <p id="roomRule" role="status"></p><button id="filmNet" hidden></button>
   <div class="row"><button id="ready" class="gold">Ready</button><button id="launch" hidden>Start race</button><button id="rematch" hidden>Rematch</button></div>
  </div>
@@ -99,6 +102,7 @@
 </section>
 <section id="dialog" hidden>
  <small id="tag"></small><h2 id="headline"></h2><p id="info"></p>
+ <div id="soloGain" hidden class="riverGain"></div>
  <button id="film" hidden></button><div id="challenge" hidden><div class="row"><button id="share">Copy ghost challenge link</button><button hidden id="sendGhost" aria-label="Share your challenge"><svg><use href="#send"/></svg></button></div><input aria-label="Challenge link" id="link" readonly hidden></div>
  <div id="tripTools" hidden><button id="pace"></button><button id="turnAround"></button><button id="map"></button></div>
  <button id="advance" hidden></button><button id="end" hidden>Finish cruise &amp; collect credits</button><div class="row"><button id="again" class="gold"></button><button id="home">Dock</button></div>
@@ -120,10 +124,11 @@
 <dialog id="logbook" aria-labelledby="recordTitle">
  <div class="row"><small id="xp"></small><button class="round" id="closeLog" aria-label="Close race log"><svg><use href="#close"/></svg></button></div>
  <h2 id="recordTitle"></h2><div id="best"></div>
+ <div id="circuit"><div class="row"><b id="circuitLabel"></b><strong id="circuitPrize"></strong></div><div id="circuitRoutes"></div></div>
  <button id="personal" hidden></button><div id="cups"></div>
  <ol id="tasks"></ol>
  <p id="tip"></p>
- <div id="season"></div><div id="licence"></div><div id="leaders"><div class="row"><button id="day"></button><button id="week"></button><button id="ever"></button></div><div id="target"></div><div id="ladder" role="status"></div><div class="hint" id="resetNote"></div></div>
+ <div id="season"></div><div id="licence"></div><div id="leaders"><div class="row"><button id="day"></button><button id="week" hidden></button><button id="ever"></button></div><div id="target"></div><div id="ladder" role="status"></div><div class="hint" id="resetNote"></div></div>
  <button id="boardRace" class="gold">Race online</button><button class="gold" id="logGo">Start race <svg><use href="#arrow"/></svg></button>
 </dialog>
 <script type="module" src="/engine/drift.js"></script></body></html>

@@ -2,6 +2,7 @@ import {pendingRoom} from './seat.js';
 import {paddock} from './paddock.js';
 import {invitationURL,readInvitation,withoutRoom,pastedRoom,raceMessage} from './invitations.js';
 import {governor} from './adaptive.js';
+import {pursuit} from './pursuit.js';
 import {crewLink} from './crew.js';
 import {readLanguage,phrase} from './languages.js';
 import {weather,rescuePoint,rescueStep,homes} from './life.js';
@@ -32,7 +33,7 @@ import {rig,shots} from './camera.js';
 import {motorSound} from './sound.js';
 import {helm} from './controls.js';
 import {client} from './race-net.js';
-import {collect,earned,goals,nextMission,rank} from './journey.js';
+import {circuit,collect,earned,goals,nextMission,rank} from './journey.js';
 import {nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
 import {pedals} from './pedals.js';
 import {challenge,invite,logTurn} from './ghost.js';
@@ -213,9 +214,47 @@ const ladderCache=new Map(),pendingBoards=new Map();
 let ladderRequest=0,scope='day';
 write('#week',t('Weekly cup','Cúp tuần'));
 function season(){
+ paintCircuit();
  const alias=save.pilot7||t('Race online to get a call sign','Đua online để nhận tên đua');
  const n=save.season7?.month===new Date().toISOString().slice(0,7)?save.season7.n:0;
  write('#season',alias+'  /  '+t('Season','Mùa')+' '+new Date().toISOString().slice(0,7)+' · '+n+t(' public finishes',' lần về đích công khai')+'\n'+t('1 / 3 / 7 finishes earn 50 / 150 / 350 credits','Về đích 1 / 3 / 7 lần nhận 50 / 150 / 350 xu'));
+}
+function paintCircuit(){
+ const {mask,count}=circuit(save);
+ write('#circuitLabel',t('River circuit','Vòng đua sông')+' · '+count+'/4');
+ write('#circuitPrize',save.circuit?.paid?'✓ 200 '+t('credits','xu'):
+   (count===4?t('Next finish','Lần về đích tiếp theo'):t('Finish all four','Hoàn thành cả 4 chặng'))+' · +200 '+t('credits','xu'));
+ const panel=$('#circuitRoutes');
+ panel.replaceChildren(...courses.slice(0,4).map((route,i)=>{
+   const button=document.createElement('button');
+   button.type='button';
+   const won=!!(mask&1<<i);
+   button.textContent=(won?'✓ ':'0'+(i+1)+'  ')+translate(route.name,lang);
+   button.classList.toggle('stamped',won);
+   button.onclick=()=>{
+     $('#logbook').close();duel=false;choose(i);$('#go').focus({preventScroll:true});
+   };
+   return button;
+ }));
+}
+function gains(id,win){
+ const panel=$(id);
+ panel.hidden=!win;
+ if(!win)return;
+ const {first,count}=circuit(save);
+ const rankLine=document.createElement('div'),amount=document.createElement('strong');
+ rankLine.textContent=(win.rankUp?'↑ ':'')+t('Rank','Hạng')+' '+rank(save.xp)+'   ·   '+save.xp%500+'/500 XP';
+ amount.textContent='+'+win.gain+' XP'+(win.stars?'   ★ +'+win.stars:'');
+ rankLine.append(amount);
+ const meter=document.createElement('progress');
+ meter.max=500;meter.value=save.xp%500;
+ meter.setAttribute('aria-label',t('Rank','Hạng'));
+ const hint=document.createElement('small');
+ const tour=t('River circuit','Vòng đua sông')+' '+count+'/4';
+ hint.textContent=win.tourBonus?'✓ '+tour+' · +200 '+t('credits','xu'):
+   (win.record?t('Personal best','Kỷ lục cá nhân')+' · ':'')+
+   (first<0?'✓ '+tour:tour+' → '+translate(courses[first].name,lang));
+ panel.replaceChildren(rankLine,meter,hint);
 }
 function seasonal(){
  const month=new Date().toISOString().slice(0,7);
@@ -249,7 +288,15 @@ async function rankings(i){
      data=await pendingBoards.get(i);
    }
    if(id!==ladderRequest)return;
-   data={...data,board:scope==='ever'?data.best:scope==='week'?data.weekly:data.board};board.replaceChildren();if(scope==='week'&&data.last?.length)$('#resetNote').append(t(' · Last winner ',' · Quán quân tuần trước ')+data.last[0].alias);const cutoff=data.board.length===10?data.board[9].points+1:null;
+   // The standalone referee has no official cup. Never offer a cup entry
+   // or present the daily scores under a weekly heading in that case.
+   const hasCup=Array.isArray(data.weekly);
+   show('#week',hasCup);
+   if(scope==='week'&&!hasCup){scope='day';return rankings(i)}
+   data={...data,board:scope==='ever'?data.best:scope==='week'?data.weekly:data.board};
+   board.replaceChildren();
+   if(scope==='week'&&data.last?.length)$('#resetNote').append(t(' · Last winner ',' · Quán quân tuần trước ')+data.last[0].alias);
+   const cutoff=data.board.length===10?data.board[9].points+1:null;
    write('#target',cutoff?t('Beat the cut · ','Vào top 10 · ')+cutoff.toLocaleString()+' '+t('pts','điểm'):t('Finish online to claim a spot','Về đích online để ghi tên'));
    board.textContent=data.board.length?'':'Finish an online race to set the first score.';
    data.board.forEach(({points,alias},j)=>{
@@ -272,7 +319,7 @@ $('#rank').onclick=()=>{
  const bits=earned(save,course),xp=save.xp||0;
  const stars=courses.reduce((a,c)=>a+[1,2,4].filter(b=>earned(save,c)&b).length,0);
  const tier=[0,3,7,12].filter(n=>stars>=n).length-1;
- write('#licence',t('Pilot licence','Bằng lái')+'   /   '+[t('Rookie','Tân binh'),t('Navigator','Hoa tiêu'),t('Captain','Thuyền trưởng'),t('River ace','Cao thủ')][tier]+'   ·   '+stars+' ★'+(tier<3?'   /   '+([3,7,12][tier+1]-stars)+t(' to next',' sao để lên hạng'):''));
+ write('#licence',t('Pilot licence','Bằng lái')+'   /   '+[t('Rookie','Tân binh'),t('Navigator','Hoa tiêu'),t('Captain','Thuyền trưởng'),t('River ace','Cao thủ')][tier]+'   ·   '+stars+' ★'+(tier<3?'   /   '+([3,7,12][tier]-stars)+t(' to next',' sao để lên hạng'):''));
  write('#xp','Rank '+rank(xp)+'   /   '+xp%500+' of 500 XP');
  write('#recordTitle',course.name);
  $('#cups').replaceChildren(...courses.map(c=>{
@@ -447,6 +494,7 @@ function start(secondRun=false){
  phase=guest?'second':duel?(secondRun?'second':'first'):'solo';record=[{x:course.center(0),d:0,steer:0}];count=2.6;reset();settings(false);setMode('count');hud();
 }
 function dialog(s,tag,h,info,action){
+ show('#soloGain',false);
  show('#film',false);show('#advance',false);show('#challenge',false);write('#tag',tag);write('#headline',h);write('#info',info);write('#again',action);setMode(s);
 }
 write('#learn',t('Drift school','Tập drift'));
@@ -664,14 +712,16 @@ function finish(){
  if(course.id==='endless'){
    dialog('done','Endless River · '+Math.floor(p.d).toLocaleString()+' m',p.points.toLocaleString()+' points',quantity(p.clears,'level')+' beaten · +'+p.bonus+' bonus\n'+quantity(p.passed,'gate')+' · '+quantity(p.drifts,'drift')+' · +'+credit+' credits\n'+damage+'\n'+win.line,'New river');return;
  }
- const line=p.passed+' / '+course.n+' gates  ·  '+quantity(p.drifts,'drift')+'  ·  '+p.time.toFixed(2)+' s\n'+p.bonus+' time bonus · +'+credit+' credits\n'+damage+'\n'+win.line;
+ const summary=p.passed+' / '+course.n+' gates  ·  '+quantity(p.drifts,'drift')+'  ·  '+p.time.toFixed(2)+' s\n'+p.bonus+' time bonus · +'+credit+' credits\n'+damage;
+ const line=summary+'\n'+win.line;
  if(phase==='first'){
    dialog('pass','King of the Mekong','Pilot 1 · '+p.points,line+'\nPass the controls to Pilot 2. Chase the blue ghost on the same course. Highest score wins.','Start Pilot 2');
  }else if(phase==='second'){
    if(guest)dialog('done','King of the Mekong',p.points===first.points?'Dead heat':p.points>first.points?'You win!':'Ghost wins','Ghost · '+first.points+'   /   You · '+p.points+'\n'+line,'Race again');
    else dialog('done','King of the Mekong',p.points===first.points?'Dead heat':p.points>first.points?'Pilot 2 wins!':'Pilot 1 wins!','Pilot 1 · '+first.points+'     /     Pilot 2 · '+p.points+'\n'+line,'Rematch');
  }else{
-   dialog('done',course.name+'  /  Best '+best.toLocaleString(),p.points.toLocaleString()+' points',line+'\n'+(earned(save,course)===7?'★ ★ ★   Course mastered':'Next star · '+nextMission(save,course)),'Race again');
+   dialog('done',course.name+'  /  Best '+best.toLocaleString(),p.points.toLocaleString()+' points',summary+'\n'+(earned(save,course)===7?'★ ★ ★   Course mastered':'Next star · '+nextMission(save,course)),'Race again');
+   gains('#soloGain',win);
    if(earned(save,course)&1){
       show('#advance',true);write('#advance','Next   /   '+courses[save.index+1].name+'  →');
    }
@@ -1018,6 +1068,7 @@ function openRoom(code=''){
  write('#roomCourse',t('2–4 pilots · Highest score wins','2–4 tay đua · Điểm cao nhất thắng'));
  const offline=location.protocol==='file:';
  write('#netStatus',offline?'Play at MekongDrift Community to race friends.':save.index===4?'Endless River is solo. Create a Village Sprint race or join a friend.':'');
+ $('#anyCourse').setAttribute('aria-pressed','false');
  $('#code').value=code;$('#quick').disabled=$('#watch').disabled=$('#join').disabled=$('#create').disabled=offline;
  $('#code').removeAttribute('aria-invalid');
  if(!code&&!offline)$('#create').focus({preventScroll:true});
@@ -1033,7 +1084,12 @@ function networkError(msg,fatal){
    $('#netStatus').scrollIntoView({block:'nearest'});
  }
 }
-$('#quick').onclick=()=>{cancelInvite();write('#netStatus',t('Finding pilots…','Đang tìm đối thủ…'));net.action('match',{course:save.index===4?0:save.index,build:save.build})};
+write('#anyCourse span',t('Any course','Mọi chặng'));
+$('#anyCourse').onclick=()=>$('#anyCourse').setAttribute('aria-pressed',$('#anyCourse').getAttribute('aria-pressed')!=='true');
+$('#quick').onclick=()=>{
+ cancelInvite();write('#netStatus',t('Finding pilots…','Đang tìm đối thủ…'));
+ net.action('match',{course:save.index===4?0:save.index,any:$('#anyCourse').getAttribute('aria-pressed')==='true',build:save.build});
+};
 $('#online').onclick=()=>openRoom();$('#exitRoom').onclick=dock;
 $('#create').onclick=()=>{cancelInvite();write('#netStatus','Creating…');net.action('create',{course:save.index===4?0:save.index,build:save.build})};
 function joinRace(raw){
@@ -1100,7 +1156,15 @@ function drawBoard(r,results){
  const mine=mySeat(r),host=r.host===r.you,seats=r.players.filter(q=>!q.left);
  const ordered=results?[...r.players].sort((a,b)=>a.rank-b.rank):seats;
  const ready=seats.length>1&&seats.every(q=>q.ready);
- const key=JSON.stringify([r.phase,r.host,r.you,ordered.map(q=>[q.id,q.ready,q.rematch,q.left,q.points])]);
+ const searching=r.public&&!results;
+ show('#searchRace',searching);
+ if(searching){
+   const waiting=seats.length<2;
+   const seconds=waiting?Math.floor((r.now-r.searchAt)/1000):Math.ceil((r.launchAt-r.now)/1000);
+   write('#searchRace span',waiting?(r.flexible?t('Any course','Mọi chặng'):course.name):t('Countdown in','Đếm ngược sau'));
+   write('#searchRace time',Number.isFinite(seconds)?Math.max(0,seconds)+' s':'…');
+ }
+ const key=JSON.stringify([r.phase,r.course,r.round,r.host,r.you,ordered.map(q=>[q.id,q.ready,q.rematch,q.left,q.points])]);
  if(board===key)return;board=key;
  $('#ready').setAttribute('aria-pressed',String(mine.ready));
  $('#launch').classList.toggle('gold',ready);
@@ -1137,12 +1201,18 @@ function syncRoom(r,ping,restored){
    // Copying the browser address while waiting should invite a friend too.
    if(!r.public)updateRoomAddress(invitationURL(location.href,r.code));
    if(r.driverName){save.pilot7=r.driverName;persist()}netBuild=me.build;boat();choose(r.course,true);
+ }else if(old.course!==r.course){
+   // Only the public queue can move a waiting pilot. Preserve the saved course.
+   choose(r.course,true);
  }
  const end=r.phase==='results';
  if(r.phase==='lobby'||end){
    if(mode!=='lobby'){setMode('lobby');phase='solo';reset()}
+   if(!end||!me.done)show('#raceGain',false);
    if(end&&old?.phase!=='results'&&me.done){
-      reward=collect(save,course,me).credits+(r.public?seasonal():0);ladderCache.delete(r.course);persist();
+      const win=collect(save,course,me);
+      reward=win.credits+(r.public?seasonal():0);ladderCache.delete(r.course);persist();
+      gains('#raceGain',win);
    }
    drawBoard(r,end);
    if(end&&old?.phase!=='results')$('#rematch').focus({preventScroll:true});
@@ -1176,7 +1246,7 @@ function syncRoom(r,ping,restored){
 const projection=new T.Vector3();
 function drawRivals(dt,view,room){
  if(!room)return;
- const time=min(.25,(max(0,performance.now()-sampled)+rtt*.5)/1000);
+ const now=performance.now();
  for(const q of room.players){
    if(q.id===room.you)continue;
    let o=rivals.get(q.id);
@@ -1186,21 +1256,29 @@ function drawRivals(dt,view,room){
    if(!o){
      const livery=q.build.livery===netBuild.livery?(q.build.livery+1+(q.id-room.you+4)%4)%5:q.build.livery;
      o=createBoat({...q.build,livery,hull:hulls[q.build.hull].id});
-     o.traverse(m=>{if(m.isMesh){m.material.transparent=true;m.material.depthWrite=false}});
+     const materials=new Set();
+     o.traverse(m=>{if(m.isMesh){m.material.transparent=true;m.material.depthWrite=false;materials.add(m.material)}});
+     o.userData.fadeMaterials=[...materials];
+     o.userData.follow=pursuit();
      const label=document.createElement('span');label.className='pilotLabel';
      label.textContent='P'+(q.id+1);$('#racing').append(label);o.userData.tag=label;
      scene.add(o);o.visible=false;rivals.set(q.id,o);
    }
-   const d=q.d+(q.done?0:q.v*time),x=q.x+course.center(d)-course.center(q.d)+q.vel*time;
+   const {x,d,pitch,yaw,roll,steer,heave}=o.userData.follow(q,course,now,sampled,rtt);
    const alpha=min(.92,Math.hypot(d-player.d,x-player.x)*.29);
-   const k=o.visible?1-Math.exp(-dt*18):1;
-   o.position.set(o.position.x+(x-o.position.x)*k,q.heave+.03,o.position.z-(d+o.position.z)*k);
-   o.visible=alpha>.05;o.rotation.set(q.pitch,q.yaw,q.roll,'YXZ');
-   o.userData.pose?.(q.steer,q.roll,0,worldTime,q.v);
-   if(o.visible)o.traverse(m=>{if(m.isMesh)m.material.opacity=alpha});
+   o.position.set(x,heave+.03,-d);
+   o.visible=alpha>.05;o.rotation.set(pitch,yaw,roll,'YXZ');
+   if(o.visible){
+     o.userData.pose?.(steer,roll,0,worldTime,q.v);
+     if(alpha!==o.userData.opacity){
+       o.userData.opacity=alpha;
+       for(const mat of o.userData.fadeMaterials)mat.opacity=alpha;
+     }
+   }
    projection.copy(o.position);projection.y+=2.23;projection.project(cam);
    const tag=o.userData.tag;
-   tag.hidden=alpha<.5||projection.z>1||projection.z<0||abs(projection.x)>.87||projection.y<-.47||projection.y>.44;
+   const hide=alpha<.5||projection.z>1||projection.z<0||abs(projection.x)>.87||projection.y<-.47||projection.y>.44;
+   if(tag.hidden!==hide)tag.hidden=hide;
    if(!tag.hidden)tag.style.transform='translate('+Math.round((projection.x+1)*innerWidth/2-14)+'px,'+Math.round((1-projection.y)*innerHeight/2-22)+'px)';
  }
 }
@@ -1395,7 +1473,7 @@ function frame(now){
  // Keep input, physics, passport triggers and rendering at full cadence.
  if(!film&&course.tour&&(mode==='count'||mode==='run'))atlas.visit(course,player);
  if(!film&&(mode==='count'||mode==='run')&&
-    (!touchScreen||mode==='count'||now-lastHud>=32||lineOut)){
+    (mode==='count'||now-lastHud>=32||lineOut)){
    lastHud=now;hud();
  }
  // The still frame stays on screen beneath the menu. Never throttle an
