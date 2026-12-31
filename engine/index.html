@@ -12,10 +12,13 @@
 <link rel="stylesheet" href="/engine/atlas.css">
 <link rel="stylesheet" href="/engine/instruments.css">
 <link rel="stylesheet" href="/engine/finish.css">
+<link rel="stylesheet" href="/engine/system.css">
 </head><body data-mode="dock">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="sunset" viewBox="0 0 48 40"><path fill="#ffbe40" stroke="none" d="M5 21a19 19 0 0 1 38 0H5Z"/><path stroke-width="3.3" d="M1 26Q7 23 13 26T25 26T37 26T49 26M6 33Q11 30 17 33T29 33T41 33"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></symbol>
+<symbol id="school" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></symbol>
+<symbol id="medal" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.3L5.8 21l1.2-6.5-5-5 7-1z" fill="currentColor" stroke-width="1"/></symbol>
 <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></symbol>
 <symbol id="tool" viewBox="0 0 24 24"><path d="M14 4a6 6 0 0 0-3 7l-8 8 2 2 8-8a6 6 0 0 0 7-7l-4 4-4-4 4-4z"/></symbol>
@@ -48,7 +51,7 @@
 </header>
 <main id="dock">
  <div id="title">
- <small><span></span> Cần Thơ &nbsp; / &nbsp; Vietnam</small>
+ <small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg> Cần Thơ <i></i> Vietnam</small>
  <h1 aria-label="MekongDrift">
  <svg viewBox="0 0 398 172" fill="currentColor" stroke="none" aria-hidden="true">
  <g transform="matrix(1 -.035 -.204 1 36 14)" fill-rule="evenodd">
@@ -59,13 +62,20 @@
  </div>
  <div class="launch">
  <nav aria-label="Race type"><button id="solo" aria-pressed="true"><svg><use href="#person"/></svg>Solo</button><button id="king" aria-pressed="false"><svg><use href="#crown"/></svg>Local duel</button><button id="online" aria-pressed="false"><svg><use href="#world"/></svg>Online</button><button id="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7z"/></svg>Explore</button></nav>
- <div class="browse"><button id="prev" aria-label="Previous course"><svg><use href="#chev"/></svg></button><div id="routes" aria-label="Choose a course"></div><button id="next" aria-label="Next course"><svg><use href="#chev"/></svg></button></div>
- <p id="detail"></p>
- <div class="row"><button class="gold" id="go">Start race <svg><use href="#arrow"/></svg></button><button id="garage"><svg><use href="#tool"/></svg> Garage</button><button id="learn"></button></div>
+ <div id="courseKey"><span></span><b></b></div>
+ <div class="browse"><button id="prev" aria-label="Previous course"><svg><use href="#chev"/></svg></button><div id="routes" role="group" aria-label="Choose a course"></div><button id="next" aria-label="Next course"><svg><use href="#chev"/></svg></button></div>
+ <div id="detail" role="status" aria-atomic="true">
+  <svg aria-hidden="true"><use href="#medal"/></svg>
+  <strong id="objective"></strong><span id="hint"></span>
+ </div>
+ <div class="row">
+  <button id="learn"><svg aria-hidden="true"><use href="#school"/></svg><span></span></button>
+  <button id="garage"><svg aria-hidden="true"><use href="#tool"/></svg> Garage</button>
+  <button class="gold" id="go" aria-describedby="detail">Start race <svg><use href="#arrow"/></svg></button>
+ </div>
  </div>
 </main>
-<div id="courseKey"><span></span><b></b></div>
-<section id="lobby" aria-labelledby="roomTitle" hidden>
+<section id="lobby" class="panel" aria-labelledby="roomTitle" hidden>
  <div id="raceHead">
  <div class="row"><small id="raceLabel" data-no-translate></small>
  <span id="linkQuality" role="status" hidden data-no-translate><i></i><span id="linkText"></span></span><button class="round" id="exitRoom" aria-label="Leave room"><svg><use href="#close"/></svg></button></div>
@@ -94,13 +104,13 @@
   <div class="row"><button id="ready" class="gold">Ready</button><button id="launch" hidden>Start race</button><button id="rematch" hidden>Rematch</button></div>
  </div>
 </section>
-<section id="shop" hidden>
+<section id="shop" class="panel" hidden>
  <small>Boat garage &nbsp; / &nbsp; <span id="credits"></span></small>
  <h2>Make it yours.</h2>
  <div id="custom"></div>
  <button class="gold" id="back">Back to dock <svg><use href="#arrow"/></svg></button>
 </section>
-<section id="dialog" hidden>
+<section id="dialog" class="panel" aria-labelledby="headline" hidden>
  <small id="tag"></small><h2 id="headline"></h2><p id="info"></p>
  <div id="soloGain" hidden class="riverGain"></div>
  <button id="film" hidden></button><div id="challenge" hidden><div class="row"><button id="share">Copy ghost challenge link</button><button hidden id="sendGhost" aria-label="Share your challenge"><svg><use href="#send"/></svg></button></div><input aria-label="Challenge link" id="link" readonly hidden></div>
@@ -112,16 +122,16 @@
  <div id="pedals" hidden><button id="brake"></button><button id="gas"></button></div>
  <footer><button id="left" aria-label="Steer left"><svg><use href="#chev"/></svg></button><div><strong id="speed"></strong> km/h<small id="condition"></small><div id="driftGauge" hidden><i></i></div><div id="hull"><span id="health">Hull 100</span><div><i></i></div></div></div><button id="right" aria-label="Steer right"><svg><use href="#chev"/></svg></button></footer>
 </div>
-<dialog id="ticket" aria-labelledby="ticketTitle">
+<dialog id="ticket" class="panel" aria-labelledby="ticketTitle">
 <div class="row"><small>MekongDrift</small><button class="round" id="closeTicket" autofocus><svg><use href="#close"/></svg></button></div>
 <h2 id="ticketTitle"></h2><strong id="ticketName"></strong>
 <button id="raceFriend" class="gold"></button><div id="soloLink" class="or"></div>
 <input readonly id="ticketURL"><div class="row"><button class="gold" id="copyCourse"></button><button id="nativeCourse"></button></div>
 <p id="copyStatus" role="status"></p></dialog>
-<aside hidden id="settings"><div class="row"><b>Graphics</b><button class="round" id="closeFx" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
+<aside hidden id="settings" class="panel"><div class="row"><b>Graphics</b><button class="round" id="closeFx" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
  <nav id="presets" aria-label="Ride quality"><button>Basic</button><button>Comfort</button><button>Cinematic</button></nav><p id="presetHint" aria-live="polite"></p>
 </aside>
-<dialog id="logbook" aria-labelledby="recordTitle">
+<dialog id="logbook" class="panel" aria-labelledby="recordTitle">
  <div class="row"><small id="xp"></small><button class="round" id="closeLog" aria-label="Close race log"><svg><use href="#close"/></svg></button></div>
  <h2 id="recordTitle"></h2><div id="best"></div>
  <div id="circuit"><div class="row"><b id="circuitLabel"></b><strong id="circuitPrize"></strong></div><div id="circuitRoutes"></div></div>

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Interface 01 · Local review
+
+- Pick a course from a numbered grid. Use the left and right keys while the picker has focus. The lobby and dock show the same river line for each fixed race.
+- See the next goal above its driving tip. Start a race from the right edge of the action row.
+- Keep Back to dock, Cast off and Resume in reach while scrolling on short screens.
+- Read the solo controls one move at a time in five languages. Garage and pause now place keyboard focus on a useful action.
+- Follow the [shared interface guide](UI.md) for future game screens.
+
 ### Alpha 7 · Local review
 
 - Choose **Any course** to look beyond your selected course when there is no exact public match. A pair locks the course. Private rooms stay separate.

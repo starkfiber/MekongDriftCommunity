@@ -15,13 +15,13 @@ export function languagePicker(button,code){
  picker.addEventListener('keydown',event=>event.stopPropagation());
  const title={en:'Language',vi:'Ngôn ngữ',km:'ភាសា',lo:'ພາສາ',th:'ภาษา'}[code];
  picker.setAttribute('aria-label',title);
- picker.style.cssText='width:min(340px,92vw);max-height:90dvh;overflow:auto;touch-action:pan-y;color:#fffbec;background:#082d33;border:1px solid #7fcbb977;border-radius:22px;padding:18px;box-shadow:0 14px 60px #001721bb;margin:auto';
+ picker.style.cssText='width:min(340px,92vw);max-height:90dvh;overflow:auto;touch-action:pan-y;color:#fffbec;background:var(--panel,#082d33);border:1px solid var(--line,#7fcbb977);border-radius:20px;padding:18px;box-shadow:0 14px 60px #001721bb;margin:auto';
  const style=document.createElement('style');
  style.textContent=`
  html:is(:lang(km),:lang(lo),:lang(th)) :is(h1,h2,h3){letter-spacing:normal;line-height:1.3;overflow-wrap:anywhere}
  #languageSheet::backdrop{background:#031a21a8}
- #languageSheet button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:47px;border:1px solid #85ccb440;border-radius:13px;background:#0a383c;color:#fcfaec;font:650 16px/1.55 system-ui;padding:7px 16px;margin:6px 0;cursor:pointer}
- #languageSheet button[aria-pressed=true]{background:#ffca59;color:#072830}
+ #languageSheet button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:47px;border:1px solid #85ccb440;border-radius:var(--corner,13px);background:var(--plate,#0a383c);color:#fcfaec;font:650 16px/1.55 system-ui;padding:7px 16px;margin:6px 0;cursor:pointer}
+ #languageSheet button[aria-pressed=true]{background:var(--action,#ffca59);color:var(--deep,#072830)}
  #languageSheet button:focus-visible{outline:2px solid #91ffdc;outline-offset:2px}
  #languageSheet form{padding:0;border:none;background:none;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:700 19px/1.5 system-ui}
  #languageSheet form button{width:44px;min-height:44px;margin:0;justify-content:center}
@@ -259,6 +259,10 @@ Pause to turn back or change speed|ផ្អាកដើម្បីបត់ក
 Next|បន្ទាប់|ຕໍ່ໄປ|ถัดไป
 Transfer|ប្ដូរផ្លូវ|ປ່ຽນເສັ້ນທາງ|เปลี่ยนเส้นทาง
 Pause|ផ្អាក|ຢຸດ|พัก
+Steer with A / D, the arrow keys or either thumb.|បញ្ជាទូកដោយប្រើ A / D គ្រាប់ចុចព្រួញ ឬមេដៃ។|ບັງຄັບເຮືອດ້ວຍ A / D, ປຸ່ມລູກສອນ ຫຼື ນິ້ວໂປ້.|บังคับด้วย A / D ปุ่มลูกศร หรือนิ้วโป้ง
+Slow / Fast change speed. Hold Brake and turn to drift.|យឺត / លឿន ដើម្បីប្ដូរល្បឿន។ ចុចហ្វ្រាំងជាប់ ហើយបត់ដើម្បីអូសទូក។|ຊ້າ / ໄວ ປ່ຽນຄວາມໄວ. ກົດເບຣກຄ້າງໄວ້ແລ້ວລ້ຽວເພື່ອດຣິຟ.|แตะช้า / เร็วเพื่อปรับความเร็ว กดเบรกค้างแล้วเลี้ยวเพื่อดริฟต์
+Chain three gates for a boost. Hits cost points and damage the hull.|ឆ្លងច្រកបីជាប់គ្នាដើម្បីបង្កើនល្បឿន។ បុកនឹងបាត់ពិន្ទុ និងខូចតួទូក។|ຜ່ານສາມປະຕູຕິດກັນເພື່ອເພີ່ມຄວາມໄວ. ການຕຳເຮັດໃຫ້ເສຍຄະແນນ ແລະ ລຳເຮືອເສຍຫາຍ.|ผ่านสามประตูติดกันเพื่อเร่งความเร็ว การชนทำให้เสียคะแนนและตัวเรือเสียหาย
+Gold coins earn 25 points and 1 credit. Blue arrows give a boost.|កាក់មាសមួយផ្ដល់ 25 ពិន្ទុ និង 1 ក្រេឌីត។ ព្រួញខៀវបង្កើនល្បឿន។|ຫຼຽນຄຳໃຫ້ 25 ຄະແນນ ແລະ 1 ເຄຣດິດ. ລູກສອນສີຟ້າຊ່ວຍເລັ່ງຄວາມໄວ.|เหรียญทองให้ 25 คะแนนและ 1 เครดิต ลูกศรสีฟ้าช่วยเร่งความเร็ว
 Paused|បានផ្អាក|ຢຸດຊົ່ວຄາວ|หยุดชั่วคราว
 Resume|បន្ត|ຫຼິ້ນຕໍ່|เล่นต่อ
 Dock|កំពង់ផែ|ທ່າເຮືອ|ท่าเรือ

@@ -97,14 +97,15 @@ export function explorer({save,lang,persist,launch}){
  const atlas=document.createElement('dialog');
  atlas.id='atlas';atlas.setAttribute('aria-labelledby','chartName');
  atlas.innerHTML=`<div class="row"><small>${t('Free ride','Du ngoạn')} &nbsp; / &nbsp; <span id="found"></span></small><button id="pageRivers" aria-label="${t('More rivers','Các sông khác')}"></button><button id="closeChart" class="round" aria-label="${t('Close map','Đóng bản đồ')}"><svg><use href="#close"/></svg></button></div>
- <div id="rivers"></div><div id="routeGrid"><div>
+ <div id="charts"><div id="rivers"></div><div id="routeGrid"><div>
  <h2 id="chartName"></h2><div id="routeChart"></div></div>
  <div id="plan"><label for="pier">${t('Cast off from','Điểm xuất phát')}</label>
  <select id="pier"></select><div class="row" id="way"><button data-sign="1">↓ ${t('Downriver','Xuôi dòng')}</button><button data-sign="-1">↑ ${t('Upriver','Ngược dòng')}</button></div>
  <select id="job" aria-label="${t('Pier job','Việc ở bến')}"></select>
  <label id="through"><input id="voyage" type="checkbox" checked> ${t('Keep sailing across regions','Tự đi tiếp qua các vùng')}</label>
- <p id="destination"></p><button id="sail" class="gold">${t('Cast off','Khởi hành')} <svg><use href="#arrow"/></svg></button></div></div>
- <a class="worldLink" href="/world">${t("River Passport","Hộ chiếu sông nước")} ↗</a><p class="fine">${t('Real river bends, shorter rides. Scenery is imagined.','Theo dòng sông thật. Lộ trình rút gọn, cảnh vật hư cấu.')}<br><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · ${t('Places adapted from','Địa danh theo')} <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">(CC BY 4.0)</a></p>`;
+ <p id="destination"></p></div></div>
+ <a class="worldLink" href="/world">${t("River Passport","Hộ chiếu sông nước")} ↗</a><p class="fine">${t('Real river bends, shorter rides. Scenery is imagined.','Theo dòng sông thật. Lộ trình rút gọn, cảnh vật hư cấu.')}<br><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · ${t('Places adapted from','Địa danh theo')} <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">(CC BY 4.0)</a></p></div>
+ <button id="sail" class="gold">${t('Cast off','Khởi hành')} <svg><use href="#arrow"/></svg></button>`;
  document.body.append(atlas);
  const options=$('#rivers'),pier=$('#pier'),chart=$('#routeChart');
  save.charts??={};save.found??=[];
@@ -212,7 +213,7 @@ export function explorer({save,lang,persist,launch}){
      sign=-1;selectStop(stop);
    }
    draftVillage=village;
-   atlas.showModal();atlas.scrollTop=0;
+   atlas.showModal();$('#charts').scrollTop=0;
  }
  function mark(c,p){
    if(!c?.tour||c.rapids)return;

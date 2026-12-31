@@ -2,24 +2,7 @@
 body:not([data-mode=dock]) #passCourse{display:none}
 body[data-mode=dock] header{right:max(var(--pad),env(safe-area-inset-right))}
 body[data-mode=dock] .tools{gap:8px}
-body[data-mode=dock] .tools button,#settings button,#ticket button,#lobby button,#logbook button,#dialog button,#shop button,.launch .row button,.launch nav button{
- border-radius:11px;min-height:44px;transition:background-color .16s,border-color .16s,transform .16s,box-shadow .16s
-}
-body[data-mode=dock] .tools button{min-width:44px;height:44px;background:#062428e6;border-color:#cfede74a;box-shadow:0 3px 9px #00141930}
-body[data-mode=dock] #sound[aria-pressed=true]{color:#76ffdc;border-color:#76ffdc}
 #fx[aria-expanded=true]{color:var(--gold);outline:2px solid}
-.launch nav,#presets{border-radius:15px;padding:4px;gap:4px;background:#031f23f5;box-shadow:0 5px 16px #001b1f36}
-.launch nav button[aria-pressed=true],#presets button[aria-pressed=true]{color:#052729;background:#ffca62;box-shadow:inset 0 1px #ffefb3,0 2px 4px #00171e55}
-.launch .row #go,#ticket .gold{background:linear-gradient(177deg,#ffcf65,#ffb334);color:#062629;box-shadow:inset 0 1px #ffe49c,0 3px #b96717,0 6px 15px #00171861;justify-content:center;padding-inline:20px;gap:20px}
-.launch .row :is(#garage,#learn){background:#082c30ed;border-color:#a3cdc762}
-.launch .row #go svg{transition:transform .18s}
-#routes{touch-action:none}
-#routes button[data-scene]{border-radius:12px;transition:transform .18s,border-color .18s;isolation:isolate}
-#routes button[data-scene] b{letter-spacing:-.02em;text-shadow:0 1px 4px #041315}
-#routes button[data-scene] svg{display:block;color:white;opacity:.88;filter:drop-shadow(0 1px 2px #00191c);pointer-events:none}
-#routes button[data-scene][aria-pressed=true] svg{color:var(--gold);opacity:1}
-#routes button[data-scene][aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--gold),0 4px 12px #00171966;border-color:var(--gold)}
-#detail{color:#f2f3df}
 #ticket,#settings,#lobby,#dialog,#logbook{background:linear-gradient(145deg,#103d3f,#041e23 75%);border:1px solid #c6e6dc4d;border-radius:20px;box-shadow:0 16px 65px #00131699}
 #settings{top:calc(max(3.5vh,env(safe-area-inset-top),16px) + 53px);max-height:calc(100dvh - 100px);overflow:auto;touch-action:pan-y;padding:16px}
 #presets{width:100%}#presets button{flex:1;padding:0 3px}
@@ -31,14 +14,9 @@ body[data-mode=dock] #sound[aria-pressed=true]{color:#76ffdc;border-color:#76ffd
 #ticketURL{width:100%;margin:16px 0;padding:12px;font-size:16px;user-select:text;-webkit-user-select:text;border-radius:9px;color:#d6fff2;background:#021a1d;border:1px solid #85c4b777}
 #copyCourse,#nativeCourse{flex:1;min-width:0;font-size:15px}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(hover:hover){
- #routes button[data-scene]:hover,.launch .row button:hover,body[data-mode=dock] .tools button:hover{transform:translateY(-3px);border-color:#ffdc87}
- .launch .row #go:hover svg{transform:translateX(5px)}
-}
-body[data-mode=dock] .tools button:active,.launch button:active,.launch .row #go:active,#ticket button:active{transform:translateY(2px) scale(.98)}
 @media(prefers-reduced-motion:no-preference){
  @keyframes rise{from{opacity:.25;transform:translateY(9px)}}
- #ticket[open],#settings:not([hidden]),.launch,#routes button[aria-pressed=true] b{animation:rise .21s ease-out}
+ #ticket[open],#settings:not([hidden]){animation:rise .21s ease-out}
 }
 @media(prefers-reduced-motion:reduce){
  button:is(:hover,:active),.launch .row #go:hover svg{transform:none!important}
@@ -48,39 +26,12 @@ body[data-mode=dock] .tools button:active,.launch button:active,.launch .row #go
  body[data-mode=dock] #brand{font-size:0;gap:0}
  body[data-mode=dock] #brand svg{width:37px}
  body[data-mode=dock] #rank{padding-inline:11px}
- .launch nav button{padding:0 3px}
- .launch .row #go{padding-inline:6px;gap:6px}
- .launch .row{gap:7px}
- .browse{gap:8px}
- #prev,#next{border-radius:11px}
 }
 @media(max-width:390px){
  body[data-mode=dock] #rank span{display:none}
  body[data-mode=dock] #rank svg{display:block;width:21px}
  body[data-mode=dock] #rank{padding:0;width:44px}
  body[data-mode=dock] .tools{gap:6px}
-}
-@media(max-width:365px),(max-height:560px){
- #routes button[data-scene] svg{display:none}
- .launch nav{gap:1px}
-}
-@media(max-height:560px) and (orientation:landscape){
- body[data-mode=dock] header{top:max(7px,env(safe-area-inset-top))}
- .launch nav button{padding-inline:4px}
- .launch .row #go{padding-inline:4px}
- .launch .row button{height:44px}
- #title{top:17vh}
-}
-#presets button,.launch nav button{transition:transform .16s}
-body[data-mode=dock] #rank{border-radius:11px}
-@media(max-height:360px) and (orientation:landscape){
- .launch .row button,.launch .row #go{font-size:12px}
- .launch nav button{font-size:11px}
-}
-@media(max-width:360px) and (orientation:portrait){#title{top:73px}}
-@media(max-width:480px) and (min-width:360px) and (orientation:portrait){
- .launch .row #go svg{display:block;width:17px}
- .launch .row #go{gap:8px}
 }
 #brand{color:inherit;text-decoration:none;min-height:44px}
 

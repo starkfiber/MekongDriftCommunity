@@ -25,7 +25,7 @@ export function garage(save,lang,onBuild,onDriver){
  function select(driver){
    pilot=driver;
    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===+driver));
-   onDriver(driver);render();root.parentNode.scrollTop=0;
+   onDriver(driver);render();root.scrollTop=0;
  }
  function render(){
    credits.textContent=save.credits+t(' credits',' xu');

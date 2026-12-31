@@ -1,4 +1,12 @@
 // The miniature trace is sampled from the same centreline the boats follow.
+export function courseTrace(course){
+  // Endless has no fixed finish. Preview one kilometre of the sample river.
+  const length=Number.isFinite(course.length)?course.length:1000;
+  const values=Array.from({length:100},(_,i)=>course.center(length*i/99));
+  const min=Math.min(...values),range=Math.max(...values)-min;
+  return values.map((v,i)=>i+','+(range?4+22*(v-min)/range:15).toFixed(1)).join(' ');
+}
+
 export function paddock(language,translate){
   const el=id=>document.getElementById(id);
   const labels={
@@ -28,9 +36,7 @@ export function paddock(language,translate){
     if (lobby.dataset.track===course.id) return;
     el('raceLabel').textContent=translate(course.name)+'  ·  '+course.length+' m';
     lobby.dataset.track=course.id;
-    const values=Array.from({length:100},(_,i)=>course.center(course.length*i/99));
-    const max=Math.max(...values),min=Math.min(...values);
-    el('riverLine').setAttribute('points',values.map((v,i)=>i+','+(4+22*(v-min)/(max-min)).toFixed(1)).join(' '));
+    el('riverLine').setAttribute('points',courseTrace(course));
   }
   function pilot(p,room,results){
     const row=document.createElement('div'), name=document.createElement('span');

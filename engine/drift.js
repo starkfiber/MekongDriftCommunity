@@ -1,5 +1,5 @@
 import {pendingRoom} from './seat.js';
-import {paddock} from './paddock.js';
+import {paddock,courseTrace} from './paddock.js';
 import {invitationURL,readInvitation,withoutRoom,pastedRoom,raceMessage} from './invitations.js';
 import {governor} from './adaptive.js';
 import {pursuit} from './pursuit.js';
@@ -344,7 +344,11 @@ function dockText(){
  $('#rank i').style.width=((save.xp||0)%500)/5+'%';
  $('#solo').setAttribute('aria-pressed',!duel);$('#king').setAttribute('aria-pressed',duel);
  document.querySelectorAll('#routes button').forEach((b,j)=>b.setAttribute('aria-pressed',save.index===j));
- write('#detail',duel?'Take turns on this device. Chase the first pilot’s ghost and beat their score.':'★ '+nextMission(save,course)+'   ·   '+['Drift through the flags, then straighten up.','Skim past fruit boats without clipping them.','Steer into the current before the bend.','Watch for boats in the shadows.','Eight gates per level. Pause to bank your run.'][save.index]);
+ const tips=['Drift through the flags, then straighten up.','Skim past fruit boats without clipping them.','Steer into the current before the bend.','Watch for boats in the shadows.','Eight gates per level. Pause to bank your run.'];
+ show('#objective',!duel);
+ show('#detail svg',!duel);
+ write('#objective',duel?'':nextMission(save,course));
+ write('#hint',duel?'Take turns on this device. Chase the first pilot’s ghost and beat their score.':tips[save.index]);
  $('#go').innerHTML=(course.id==='endless'?'Ride endless':duel?'Pilot 1 · Start':'Start race')+' <svg><use href="#arrow"/></svg>';
  localize($('#go'),lang);
  write('#courseKey span',save.best[course.id]?'Personal best':'Boat setup');
@@ -352,9 +356,9 @@ function dockText(){
 }
 for(const [i,c] of courses.entries()){
  const route=document.createElement('button');
- const pts=Array.from({length:88},(_,j)=>[j,17+c.center(j*2.05)*.63].join(',')).join(' ');
+ const pts=courseTrace(c);
  route.dataset.scene=c.id;
- route.innerHTML='<small>0'+(i+1)+' / 05</small><svg viewBox="-4 0 96 34"><polyline points="'+pts+'"/></svg><b>'+c.name+'</b><span>'+(i===4?'8 gates per level · Solo':c.length.toLocaleString('en')+' m · '+c.n+' gates')+'</span>';
+ route.innerHTML='<small>0'+(i+1)+'<i> / 05</i></small><svg aria-hidden="true" viewBox="-4 -2 107 34"><polyline points="'+pts+'"/></svg><b>'+c.name+'</b><span>'+(i===4?'8 gates per level · Solo':c.length.toLocaleString('en')+' m · '+c.n+' gates')+'</span>';
  route.onclick=()=>{if(i===4)duel=false;if(i!==save.index)choose(i)};$('#routes').append(route);
 }
 for(const [i,id] of [[-1,'#prev'],[1,'#next']])$(id).onclick=()=>$('#routes').children[(save.index+i+courses.length)%courses.length].click();
@@ -401,7 +405,13 @@ $('#nativeCourse').onclick=async()=>{
  catch(e){if(e.name!=='AbortError')manualCopy()}
 };
 const tracks=$('#routes');
-tracks.setAttribute('aria-live','polite');
+tracks.addEventListener('keydown',event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+ event.preventDefault();
+ if(event.repeat)return;
+ $(event.key==='ArrowLeft'?'#prev':'#next').click();
+ tracks.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+});
 let touch;
 tracks.addEventListener('pointerdown',e=>{if(e.isPrimary)touch=[e.pointerId,e.clientX,e.clientY]});
 tracks.addEventListener('pointercancel',()=>touch=null);
@@ -468,7 +478,7 @@ function setMode(s){
  if(!racing){clearInputs();settings(false)}
 }
 function dock(){
- const fromLobby=mode==='lobby';
+ const previous=mode;
  together.leave();
  personal=null;focusPilot=undefined;angle=-1;
  clips.cancel();filmId++;film=null;show('#broadcast',false);shot=shots[save.camera]?save.camera:0;
@@ -485,7 +495,9 @@ function dock(){
  }
  if(course.legacy||course.v2||course.v3||course.id!==courses[save.index].id)choose(save.index);else reset();
  setMode('dock');dockText();
- if(fromLobby)$('#online').focus({preventScroll:true});
+ if(previous==='lobby')$('#online').focus({preventScroll:true});
+ if(previous==='shop')$('#garage').focus({preventScroll:true});
+ if(['pause','done','pass'].includes(previous))$('#go').focus({preventScroll:true});
 }
 function start(secondRun=false){
  personal=!guest&&!duel?personalRun(save.index):null;
@@ -494,10 +506,13 @@ function start(secondRun=false){
  phase=guest?'second':duel?(secondRun?'second':'first'):'solo';record=[{x:course.center(0),d:0,steer:0}];count=2.6;reset();settings(false);setMode('count');hud();
 }
 function dialog(s,tag,h,info,action){
+ $('#info').classList.remove('controlsGuide');
  show('#soloGain',false);
  show('#film',false);show('#advance',false);show('#challenge',false);write('#tag',tag);write('#headline',h);write('#info',info);write('#again',action);setMode(s);
+ $('#dialog').scrollTop=0;
+ if(s==='pause')$('#again').focus({preventScroll:true});
 }
-write('#learn',t('Drift school','Tập drift'));
+write('#learn span',t('Drift school','Tập drift'));
 function lesson(){
  dock();netBuild={...save.build,hull:0,engine:0};boat();choose(0,true);
  phase='lesson';shot=0;count=1.5;sound.wake();setMode('count');hud();
@@ -649,8 +664,31 @@ function pause(){
      'Your boat will coast while the race continues. Returning to the dock gives up your seat.','Keep racing');
    return;
  }
- dialog('pause',course.name,'Paused','Steer with A / D, ← / → or hold either side. Brake to stop, Go to resume. Slow and Fast change speed. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.','Resume');
- if(!course.legacy&&!course.v2&&!course.v3)$('#info').append(t(' Gold coins earn 25 points and 1 credit. Blue arrows give a boost.',' Mỗi đồng vàng được 25 điểm và 1 xu. Mũi tên xanh giúp tăng tốc.'));
+ dialog('pause',course.name,'Paused','','Resume');
+ // Keep online, tour and legacy messages specific to their controls.
+ const lines=[
+   ['← →', t('Steer with A / D, the arrow keys or either thumb.','Dùng A / D, phím mũi tên hoặc hai ngón cái để lái.')]
+ ];
+ if(phase!=='lesson'&&!course.legacy){
+   lines.push(['Ⅱ',t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp')]);
+   lines.push(['»',t('Slow / Fast change speed. Hold Brake and turn to drift.','Chậm / Nhanh để đổi tốc độ. Giữ Phanh và rẽ để drift.')]);
+ }
+ lines.push(['★',t('Drift through the flags, then straighten up.','Drift qua cờ rồi trả lái.')]);
+ if(phase!=='lesson'){
+   lines.push(['×3',t('Chain three gates for a boost. Hits cost points and damage the hull.','Qua ba cổng liền để tăng tốc. Va chạm mất điểm và hỏng thuyền.')]);
+   if(!course.legacy&&!course.v2&&!course.v3)
+     lines.push(['+',t('Gold coins earn 25 points and 1 credit. Blue arrows give a boost.','Mỗi đồng vàng được 25 điểm và 1 xu. Mũi tên xanh giúp tăng tốc.')]);
+ }
+ const guide=$('#info');
+ guide.scrollTop=0;
+ guide.classList.add('controlsGuide');
+ for(const [symbol,caption] of lines){
+   const line=document.createElement('span'),key=document.createElement('b');
+   key.setAttribute('aria-hidden','true');
+   key.textContent=symbol;
+   line.append(key,caption);
+   guide.append(line);
+ }
 }
 const quantity=(n,unit)=>n+' '+unit+(n===1?'':'s');
 // Manual alternative for players who disable through travel.
@@ -751,7 +789,11 @@ $('#advance').onclick=()=>{
  if(mode!=='done'||phase!=='solo'||save.index===4)return;choose(save.index+1);start()};
 $('#end').onclick=finish;$('#go').onclick=()=>{if(!guest&&save.index===4)choose(4);start()};$('#again').onclick=()=>phase==='lesson'&&mode==='done'?(player.exits?(dock(),duel=false,choose(0),start()):lesson()):mode==='done'&&course.tour?atlas.open():mode==='pause'?setMode(beforePause):mode==='done'&&course.id==='endless'?$('#go').click():start(mode==='pass');
 $('#home').onclick=$('#back').onclick=dock;
-$('#garage').onclick=()=>{orbit=0;setMode('shop');shop()};
+$('#garage').onclick=()=>{
+ orbit=0;setMode('shop');shop();
+ $('#shop').scrollTop=0;
+ $('#garageTabs [aria-pressed=true]').focus({preventScroll:true});
+};
 $('#pause').onclick=pause;function interrupted(){clearInputs();if(film){
  if(!film.live&&!film.end&&!film.paused&&!clips.holding())toggleFilm();
  }else if(phase!=='online')pause();sound.silence()}
