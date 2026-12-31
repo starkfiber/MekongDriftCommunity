@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-for test in tests/adaptive.mjs tests/helm.mjs tests/community.mjs tests/crew-route.mjs tests/drops.mjs tests/exchange.mjs tests/regatta.mjs tests/river-life.mjs studio/rivers.mjs studio/check.mjs engine/test-wake.mjs; do
+for test in tests/adaptive.mjs tests/invitations.mjs tests/helm.mjs tests/community.mjs tests/crew-route.mjs tests/drops.mjs tests/exchange.mjs tests/regatta.mjs tests/river-life.mjs studio/rivers.mjs studio/check.mjs engine/test-wake.mjs; do
   echo "$test"
   node "$test"
 done

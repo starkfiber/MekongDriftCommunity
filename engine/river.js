@@ -438,10 +438,10 @@ export function river(renderer,scene,cam,touch=false){
    // Reuse the projected texture and its matching matrix between mirror passes.
    const mobile=touch&&!fx.rich;
    if(fx.reflect&&(mirrorTime<0||dt===0||shot!==lastMirrorShot||
-      time-mirrorTime>=(mobile?(fx.economy?1/12:1/22):fx.economy?1/23:!live?1/31:1/65))){
+      time-mirrorTime>=(mobile?(fx.conserve?1/9:fx.economy?1/12:1/22):fx.economy?1/23:!live?1/31:1/65))){
      mirrorTime=time;lastMirrorShot=shot;
      // Bound the reflected pixel budget on tall phones too.
-     const w=Math.max(1,Math.min(fx.rich?704:544,Math.round(size.x*(mobile?.40:.52)),Math.floor(Math.sqrt((fx.rich?320000:152000)*cam.aspect))));
+     const w=Math.max(1,Math.min(fx.rich?704:544,Math.round(size.x*(mobile?(fx.conserve?.30:.36):.52)),Math.floor(Math.sqrt((fx.rich?320000:152000)*cam.aspect))));
      mirror.setSize(w,Math.max(1,Math.round(w/cam.aspect)));
      mirrorCam.copy(cam);mirrorCam.layers.disable(1);mirrorCam.position.y*=-1;
      cam.getWorldDirection(dir);dir.y*=-1;mirrorCam.up.set(0,1,0).applyQuaternion(cam.quaternion);mirrorCam.up.y*=-1;

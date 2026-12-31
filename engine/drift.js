@@ -1,3 +1,4 @@
+import {invitationURL,readInvitation,withoutRoom} from './invitations.js';
 import {governor} from './adaptive.js';
 import {crewLink} from './crew.js';
 import {readLanguage,phrase} from './languages.js';
@@ -312,13 +313,21 @@ $('#king').onclick=()=>{duel=true;if(save.index===4)choose(0);dockText()};$('#so
 let driverView=false;
 const shop=garage(save,lang,()=>{persist();boat()},v=>{driverView=v;orbit=0});
 const ticket=$('#ticket'),linkField=$('#ticketURL');
-const shareLabel=t('Share course','Chia sẻ đường đua');
+const shareLabel=t('Invite or share','Mời hoặc chia sẻ');
+write('#soloLink',t('Share solo course','Chia sẻ chặng chơi đơn'));
+write('#raceFriend',t('Race a friend','Đua cùng bạn'));
+$('#raceFriend').onclick=()=>{
+ ticket.close();
+ openRoom();
+ $('#create').click();
+};
 $('#passCourse').title=shareLabel;
 $('#passCourse').setAttribute('aria-label',shareLabel);
 $('#closeTicket').setAttribute('aria-label',t('Close','Đóng'));
 linkField.setAttribute('aria-label',t('Course link','Liên kết đường đua'));
 $('#passCourse').onclick=()=>{
  settings(false);
+ show('#raceFriend',save.index!==4&&location.protocol!=='file:');
  const url=new URL(location.href);url.search='';url.hash='course='+courses[save.index].id;
  linkField.value=url.href;
  write('#ticketTitle',shareLabel);
@@ -358,7 +367,7 @@ $('#fx').onclick=()=>settings($('#settings').hidden);$('#closeFx').onclick=()=>{
 function apply(){
  [...$('#presets').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===save.quality));
  write('#presetHint',[t('Fewer effects for slower phones.','Giảm hiệu ứng cho máy cấu hình thấp.'),t('Water reflections with gentler motion.','Mặt nước phản chiếu, chuyển động dịu hơn.'),t('Full lighting and spray. Uses more battery.','Ánh sáng và bọt nước tối đa. Tốn pin hơn.')][save.quality]);
- fx=preset(save.quality);persist();resize();
+ fx=preset(save.quality);fx.economy=touchScreen&&save.quality===1;persist();resize();
 }
 [...$('#presets').children].forEach((b,i)=>b.onclick=()=>{adapt=governor();save.quality=i;cap=initialCap();apply()});
 const ride=suspension();
@@ -415,6 +424,7 @@ function dock(){
  clips.cancel();filmId++;film=null;show('#broadcast',false);shot=shots[save.camera]?save.camera:0;
  if(location.hash.startsWith('#film='))history.replaceState(null,'',location.pathname+location.search);
  first=null;phase='solo';
+ if(readInvitation(location.href)!==null)updateRoomAddress(withoutRoom(location.href));
  if(guest||netBuild||mode==='lobby'){
    guest=null;netBuild=null;leaveRoom();boat();
    if(/^#(room|duel)=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
@@ -967,7 +977,12 @@ function leaveRoom(){
  for(const v of rivals.values()){v.userData.tag.remove();removeBoat(v)}
  rivals.clear();show('#inviteFallback',false);
 }
+function updateRoomAddress(url){
+ // In embedded browsers, the address bar may be read-only. Keep the lobby usable.
+ try{history.replaceState(history.state,'',url)}catch{}
+}
 function openRoom(code=''){
+ $('#lobby').scrollTop=0;
  setMode('lobby');write('#roomTitle','Online race');show('#joinPanel',true);show('#seats',false);
  write('#roomCourse',(save.index===4?'Village Sprint':course.name)+' · 2–4 pilots · Highest score wins');
  const offline=location.protocol==='file:';
@@ -975,17 +990,42 @@ function openRoom(code=''){
  $('#code').value=code;$('#quick').disabled=$('#watch').disabled=$('#join').disabled=$('#create').disabled=offline;
 }
 function networkError(msg,fatal){
- if(fatal){dock();openRoom()}
+ if(fatal){
+   const code=room?.public?'':room?.code||$('#code').value;
+   dock();openRoom(code);
+ }
  write('#netStatus',msg);write('#notice',msg);
+ if(fatal)$('#netStatus').scrollIntoView({block:'nearest'});
 }
 $('#quick').onclick=()=>{write('#netStatus',t('Finding pilots…','Đang tìm đối thủ…'));net.action('match',{course:save.index===4?0:save.index,build:save.build})};
 $('#online').onclick=()=>openRoom();$('#exitRoom').onclick=dock;
 $('#create').onclick=()=>{write('#netStatus','Creating…');net.action('create',{course:save.index===4?0:save.index,build:save.build})};
-$('#joinForm').onsubmit=e=>{
- e.preventDefault();const code=$('#code').value.trim().toUpperCase();
- if(!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)){write('#netStatus','Enter the six characters on the invitation.');return}
- $('#code').blur();write('#netStatus','Joining…');net.action('join',{code,build:save.build})
-};
+function joinRace(raw){
+ let code=raw.trim().toUpperCase();
+ if(/^https?:/i.test(raw.trim())){
+   try{code=readInvitation(raw)||''}catch{code=''}
+ }
+ if(!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)){
+   write('#netStatus','Enter the six characters on the invitation.');
+   $('#code').select();return;
+ }
+ $('#code').value=code;$('#code').blur();
+ write('#netStatus','Joining…');
+ net.action('join',{code,build:save.build});
+}
+$('#joinForm').onsubmit=e=>{e.preventDefault();joinRace($('#code').value)};
+function enterInvitation(code){
+ openRoom(code);
+ if(!code||$('#join').disabled){if(!code)write('#netStatus','Enter the six characters on the invitation.');return}
+ // Keep a background preview from taking a seat before its owner opens it.
+ const join=()=>{
+   if(document.hidden)return;
+   document.removeEventListener('visibilitychange',join);
+   if(mode==='lobby'&&!net.active()&&$('#code').value===code)joinRace(code);
+ };
+ if(document.hidden)document.addEventListener('visibilitychange',join);
+ else join();
+}
 const mySeat=r=>r.players.find(p=>p.id===r.you);
 $('#ready').onclick=()=>net.action('ready',{ready:!mySeat(room).ready});
 $('#launch').onclick=()=>net.action('start');$('#rematch').onclick=()=>net.action('rematch');
@@ -997,7 +1037,7 @@ function shareAction(button,url,text){
  };
 }
 $('#invite').onclick=async()=>{
- const url=location.origin+location.pathname+'#room='+room.code;
+ const url=invitationURL(location.href,room.code);
  try{await navigator.clipboard.writeText(url);write('#invite','Link copied')}
  catch{$('#inviteFallback').value=url;show('#inviteFallback',true);$('#inviteFallback').select()}
 };
@@ -1007,23 +1047,28 @@ function drawBoard(r,results){
  const ready=seats.length>1&&seats.every(q=>q.ready);
  const key=JSON.stringify([r.phase,r.host,r.you,ordered.map(q=>[q.id,q.ready,q.rematch,q.left,q.points])]);
  if(board===key)return;board=key;
- write('#roomTitle',results?(mine.dnf?'Time is up':mine.rank===1?'You win!':'Race results'):'Crew · '+seats.length+' / 4');
+ $('#ready').setAttribute('aria-pressed',String(mine.ready));
+ $('#launch').classList.toggle('gold',ready);
+ $('#ready').classList.toggle('gold',!mine.ready);
+ write('#roomTitle',results?(mine.dnf?'Time is up':mine.rank===1?'You win!':'Race results'):t('Private race','Đua riêng')+' · '+seats.length+'/4');
  write('#roomCourse',course.name+' · '+hulls[mine.build.hull].name+' / '+engines[mine.build.engine]);
  show('#joinPanel',false);show('#seats',true);show('#invitation',!results&&!r.public);
  show('#inviteFallback',false);$('#roomCode').textContent=r.code;write('#invite','Copy invite');
- shareAction('#sendRoom',location.origin+location.pathname+'#room='+r.code,'Race me on '+course.name+' in MekongDrift. Join room '+r.code+'.');
+ shareAction('#sendRoom',invitationURL(location.href,r.code),'Race me on '+course.name+' in MekongDrift. Join room '+r.code+'.');
  $('#names').replaceChildren(...ordered.map(q=>{
     const line=document.createElement('div'),label=document.createElement('span'),score=document.createElement('b');
-    line.className='row';label.textContent=(results?q.rank+'.  ':'')+(results&&q.id===r.you&&mine.alias?mine.alias:q.name)+(q.id===r.you?' (you)':'')+(q.id===r.host?' · host':'');
+    line.className='row';line.dataset.ready=String(!results&&(q.ready||r.public));label.textContent=(results?q.rank+'.  ':'')+(results&&q.id===r.you&&mine.alias?mine.alias:q.name)+(q.id===r.you?' (you)':'')+(q.id===r.host?' · host':'');
     score.textContent=results?(q.dnf?'DNF':q.points.toLocaleString()+' pts')+(q.rematch?' ✓':''):q.ready?'Ready':'In room';
     line.append(label,score);return line;
  }));
  localize($('#names'),lang);
- show('#launch',host&&!results&&!r.public);$('#launch').disabled=!ready;
+ show('#launch',host&&!results&&!r.public&&ready);$('#launch').disabled=!ready;
  show('#ready',!results&&!r.public);write('#ready',mine.ready?'Unready':'Ready');
  show('#rematch',results);$('#rematch').disabled=mine.rematch;write('#rematch',mine.rematch?'Waiting for votes…':'Rematch');
  write('#roomRule',results?(mine.done?(mine.alias||'You')+' · '+mine.time.toFixed(2)+' s · +'+reward+' credits. ':'')+'Everyone still here must vote for a rematch.':
-   (seats.length<2?'Send the invite to a friend. ':ready?(host?'Your crew is ready. ':'Waiting for the host. '):'Each pilot must tap Ready. ')+'Same hull and engine. Rivals pass through you. Highest score wins.');
+   (seats.length<2?t('Send the invite and keep this room open.','Gửi lời mời và giữ phòng này mở.'):
+   ready?(host?'Your crew is ready.':'Waiting for the host.'):
+   mine.ready?t('Waiting for other pilots…','Đang chờ tay đua khác…'):'Each pilot must tap Ready.'));
  show('#filmNet',false);
  if(results&&mine.done&&mine.turns)offerFilm('#filmNet',invite(r.course,mine.build,mine.turns));
  if(r.public&&!results){
@@ -1036,6 +1081,9 @@ function syncRoom(r,ping){
  const old=room,me=mySeat(r);room=r;sampled=performance.now();rtt=min(ping,500);
  write('#netStatus','');write('#notice','');
  if(!old){
+   $('#lobby').scrollTop=0;
+   // Copying the browser address while waiting should invite a friend too.
+   if(!r.public)updateRoomAddress(invitationURL(location.href,r.code));
    if(r.driverName){save.pilot7=r.driverName;persist()}netBuild=me.build;boat();choose(r.course,true);
  }
  const end=r.phase==='results';
@@ -1100,7 +1148,13 @@ function drawRivals(dt,view,room){
    if(!tag.hidden)tag.style.transform='translate('+Math.round((projection.x+1)*innerWidth/2-14)+'px,'+Math.round((1-projection.y)*innerHeight/2-22)+'px)';
  }
 }
-window.addEventListener('pageshow',e=>{if(e.persisted&&room)dock()});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted&&room){
+   const code=room.public?'':room.code;
+   dock();openRoom(code);
+   if(code)write('#netStatus',t('Tap Join to reconnect.','Nhấn Vào để kết nối lại.'));
+ }
+});
 let last,frames=0,since=0;
 let film=null,filmId=0;
 function offerFilm(id,frag){
@@ -1291,7 +1345,7 @@ function frame(now){
  // Keep input, physics, passport triggers and rendering at full cadence.
  if(!film&&course.tour&&(mode==='count'||mode==='run'))atlas.visit(course,player);
  if(!film&&(mode==='count'||mode==='run')&&
-    (!touchScreen||!course.tour||mode==='count'||now-lastHud>=32||lineOut)){
+    (!touchScreen||mode==='count'||now-lastHud>=32||lineOut)){
    lastHud=now;hud();
  }
  // The still frame stays on screen beneath the menu. Never throttle an
@@ -1300,13 +1354,14 @@ function frame(now){
  if(still&&!dirty){adapt(0,0,false);since=frames=0;requestAnimationFrame(frame);return}
  dirty=false;draw(dt);if(film&&!film.live)clips.draw(player,translate(course.name,lang));
  if(!since)since=now;
- frames++;
+ else frames++;
  if(now-since>=950){
    const fps=1000*frames/(now-since);
    const sample=adapt(fps,renderer.getPixelRatio(),mode==='run'&&!document.hidden&&now-since<1500,touchScreen&&save.quality===1);
    frames=0;since=now;
    if(sample){
      fx.economy=sample.mirrors;
+     fx.conserve=sample.conserve===true;
      if(sample.cap!==undefined&&sample.cap!==cap){cap=sample.cap;resize()}
    }
  }
@@ -1330,6 +1385,11 @@ if(location.hash.startsWith('#film=')&&challenge(location.hash.replace('#film=',
 }else if(guest){
  first=guest;choose(guest.index,true);
  dialog('pass','King of the Mekong','Beat the ghost',course.name+' · '+guest.points+' points to beat.\nRace with the same boat and conditions. Your own garage stays unchanged.','Start race');
-}else{choose(save.index);setMode('dock');if(/^#room=[a-z0-9]{6}$/i.test(location.hash))openRoom(location.hash.slice(6))}
+}else{
+ choose(save.index);
+ setMode('dock');
+ const code=readInvitation(location.href);
+ if(code!==null)enterInvitation(code);
+}
 localize(document,lang);$('#loading').hidden=true;requestAnimationFrame(frame);
-arrive(atlas);
+if(readInvitation(location.href)===null)arrive(atlas);

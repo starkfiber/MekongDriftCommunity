@@ -211,3 +211,6 @@ body:has(#crewBadge:not([hidden])) #lead{top:calc(max(19vh,140px) + 58px)}
 @media(max-height:520px){
  #racing:has(:is(#trade,#wave):not([hidden])) #message{bottom:calc(30% + 46px);font-size:14px}
 }
+
+/* Chart labels and the bookmark sit over tappable pier dots. */
+#routeChart circle:not([data-point]), #routeChart text { pointer-events:none }
