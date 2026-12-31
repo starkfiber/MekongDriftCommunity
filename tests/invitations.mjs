@@ -62,3 +62,46 @@ assert.equal(takeSeat(a.code),null);
 forgetSeat();
 assert.equal(slots.size,0);
 console.log('PASS chat paste, conflicting invites, expiring one-use seat and release');
+
+import {raceMessage} from '../engine/invitations.js';
+for(const language of ['en','vi','km','lo','th']){
+ const message=raceMessage(language,'Village Sprint','RACE23');
+ assert.equal(pastedRoom(message),'RACE23');
+ assert.equal(pastedRoom(message+'\n'+link),'');
+}
+assert.equal(pastedRoom('abc-234'),'ABC234');
+assert.equal(pastedRoom('abc 234'),'ABC234');
+assert.equal(pastedRoom('abc 2345'),'');
+console.log('PASS five invitation languages and grouped codes');
+
+// Simulate a Join that reached the room but whose response was lost.
+// Restoring the same seat cannot depend on IP address or driver identity.
+const privateRoom=race({op:'create',course:1,build},host);
+const proof='z'.repeat(32);
+const join={op:'join',build,code:privateRoom.code,joinProof:proof};
+const recover={op:'recover',code:privateRoom.code,joinProof:proof};
+assert.equal(race(recover).status,404);
+assert.equal(race({...recover,joinProof:undefined}).status,400);
+assert.equal(race({...join,joinProof:'short'}).status,400);
+const first=race(join,guest);
+const back=race(recover,{client:'203.0.113.7'});
+assert.equal(back.you,first.you);
+assert(back.token===first.token);
+assert(race(join).token===first.token);
+assert.equal(back.players.length,2);
+assert(!JSON.stringify(back).includes(proof));
+assert.equal(race({...recover,joinProof:'a'.repeat(32)}).status,404);
+const other=race({op:'create',course:1,build});
+assert.equal(race({...recover,code:other.code}).status,404);
+const roomState=race({op:'poll',code:privateRoom.code,token:privateRoom.token});
+assert(!JSON.stringify(roomState).includes(first.token));
+assert(!JSON.stringify(roomState).includes(proof));
+assert.equal(roomState.players.length,2);
+assert(race({op:'ready',code:back.code,token:back.token,ready:true}).ok);
+assert.equal(race(recover).status,404);
+assert.equal(race(join).status,404);
+assert.equal(race({op:'poll',code:privateRoom.code,token:privateRoom.token}).players.length,2);
+assert.equal(race({op:'recover',code:race({op:'match',course:1,build}).code,joinProof:proof}).status,404);
+now+=61000;
+assert(!race(recover).ok);
+console.log('PASS lost Join, duplicate retry, proof isolation, acknowledgement and expiry');

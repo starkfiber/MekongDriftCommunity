@@ -171,7 +171,7 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
  const watches=bucket(clock(),32,20),reads=bucket(clock(),120,50),burst=bucket(clock(),760,620),opens=bucket(clock(),32,2),joins=bucket(clock(),128,40);
  function admit(context,now,op){
    if(op==="watch"&&!allow(watches,now))return false;
-   if(op==="match")op="join";
+   if(op==="match"||op==="recover")op="join";
    if(!allow(op==='board'?reads:burst,now))return false;
    const client=context?.client;
    // Keep only a process-local keyed digest for the short-lived rate bucket.
@@ -212,7 +212,7 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
      const focus=active(r).find(s=>s.id===payload.focus&&!s.p.done);
      return snapshot(r,focus||leader,now,false,true);
    }
-   if(!['match','create','join' ,'poll','ready','start','leave','rematch'].includes(op))return invalid();
+   if(!['match','create','join','recover','poll','ready','start','leave','rematch'].includes(op))return invalid();
    const b=payload.build;
    const identity=typeof payload.driverKey==='string'&&/^[a-f0-9]{32}$/.test(payload.driverKey)?payload.driverKey:null;
    if((op==='match'||op==='create'||op==='join')&&!validBuild(b))return invalid();
@@ -244,14 +244,30 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
    const r=rooms.get(code);
    if(!r)return missing();
    if(now-r.last>idleTTL||now-r.created>sessionTTL){rooms.delete(code);return expired()}
-   if(r.public&&op==='join')return missing();
-   if(op==='join'){
+   if(op==='join'||op==='recover'){
+     if(r.public)return missing();
+     // A random proof belongs only to one pending join in one private lobby.
+     // Never identify a returning seat by its alias, address or public code.
+     const proof=payload.joinProof;
+     if(proof!==undefined&&(typeof proof!=='string'||!tokenRE.test(proof)))return invalid();
+     if(op==='recover'&&!proof)return invalid();
      if(r.phase!=='lobby')return fail(409,'This race has already started.');
      settle(r,now);
      if(r.host<0){rooms.delete(code);return expired()}
+     const proofDigest=proof&&createHash('sha256').update(proof).digest('hex');
+     if(proofDigest){
+       const existing=active(r).find(s=>s.joinDigest===proofDigest);
+       if(existing){
+         if(existing.joinConfirmed)return missing();
+         existing.last=r.last=now;
+         return snapshot(r,existing,now,true);
+       }
+       if(op==='recover')return missing();
+     }
      const n=r.seats.indexOf(null);
      if(n===-1)return fail(409,'All four boats are taken.');
      const me=seat(r,n,b,now,identity);r.seats[n]=me;r.last=now;
+     if(proofDigest)me.joinDigest=proofDigest;
      return snapshot(r,me,now,true);
    }
    const token=payload.token;
@@ -266,6 +282,9 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
    settle(r,now);
    if(me.left){if(r.host<0)rooms.delete(code);return expired()}
    r.last=me.last=now;
+   // Acknowledge once. Keep the digest to reject delayed duplicate Joins
+   // without disclosing the seat token or allocating a second boat.
+   if(me.joinDigest)me.joinConfirmed=true;
    if(op==='leave'){
      depart(r,me);
      if(r.host<0)rooms.delete(code);else settle(r,now);

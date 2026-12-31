@@ -17,4 +17,8 @@ Keep active matches on their original referee until they finish. Confirm a singl
 
 ### Race recovery
 
+Run `node tests/desktop-race.cjs` with the local game on port 8696 and Chrome available. Two separate browsers exercise an interrupted Join, missing Ready reply, keyboard controls, blocked clipboard, a disconnect during the race and a manual retry. Set `FULL_RACE=1` to compare results and start a rematch. Run `node tests/responsive.cjs` for mouse and simulated touch layouts, with reduced motion. Both checks accept an optional existing directory in `CAPTURE` for local screenshots.
+
+Qualify the matching room service before shipping the client. Route private `recover` requests to the same room as `join`, with the same admission limits. Keep the per-attempt proof out of logs, analytics, storage and shared links. A lookup must never allocate a seat. Acknowledged seats reject stale attempts. Check a lost Join response, loss of both replies and a deliberate retry. Old clients without a proof can still join. An older service cannot recover an interrupted Join.
+
 With the local game running on port 8696, run `node tests/friends.cjs` and `node tests/recovery.cjs`. A private race can hand off its seat to the same tab through session storage during navigation. It is consumed once, scoped to the room and limited by the server’s idle window (60 seconds while waiting, 15 seconds during a countdown or race). Explicit Leave clears it. Keep membership data out of links, analytics, reports and screenshots. Public matches use in-memory reconnect only.

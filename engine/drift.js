@@ -1,6 +1,6 @@
 import {pendingRoom} from './seat.js';
 import {paddock} from './paddock.js';
-import {invitationURL,readInvitation,withoutRoom,pastedRoom} from './invitations.js';
+import {invitationURL,readInvitation,withoutRoom,pastedRoom,raceMessage} from './invitations.js';
 import {governor} from './adaptive.js';
 import {crewLink} from './crew.js';
 import {readLanguage,phrase} from './languages.js';
@@ -421,6 +421,7 @@ function setMode(s){
  if(!racing){clearInputs();settings(false)}
 }
 function dock(){
+ const fromLobby=mode==='lobby';
  together.leave();
  personal=null;focusPilot=undefined;angle=-1;
  clips.cancel();filmId++;film=null;show('#broadcast',false);shot=shots[save.camera]?save.camera:0;
@@ -437,6 +438,7 @@ function dock(){
  }
  if(course.legacy||course.v2||course.v3||course.id!==courses[save.index].id)choose(save.index);else reset();
  setMode('dock');dockText();
+ if(fromLobby)$('#online').focus({preventScroll:true});
 }
 function start(secondRun=false){
  personal=!guest&&!duel?personalRun(save.index):null;
@@ -592,7 +594,13 @@ function pause(){
    dialog('pause',course.name,course.sign===1?t('Downriver','Xuôi dòng'):t('Upriver','Ngược dòng'),
      course.slalom?t('Finish first and clear 60% in time. Win every stage in a country for its trophy.','Về nhất và qua 60% cổng đúng giờ. Thắng mọi chặng trong một nước để nhận cúp.') : t('Reach a new stop for 20 credits. Tap the speed to change pace.','Đến điểm mới để nhận 20 xu. Chạm vào tốc độ để điều chỉnh.')+'\n'+atlas.count(course.river)+' / '+course.stops.length+t(' places',' địa điểm'),'Resume');return
  }
- if(phase==='online'){dialog('pause','Online · clock running','Leave the race?','Your boat will coast while the race continues. Returning to the dock gives up your seat.','Keep racing');return}
+ if(phase==='online'){
+   if(room?.driveVersion===3)power.reset(6);
+   dialog('pause','Online · clock running','Leave the race?',room?.driveVersion===3?
+     'Braking. The race continues. Tap Go after returning to move again.':
+     'Your boat will coast while the race continues. Returning to the dock gives up your seat.','Keep racing');
+   return;
+ }
  dialog('pause',course.name,'Paused','Steer with A / D, ← / → or hold either side. Brake to stop, Go to resume. Slow and Fast change speed. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.','Resume');
  if(!course.legacy&&!course.v2&&!course.v3)$('#info').append(t(' Gold coins earn 25 points and 1 credit. Blue arrows give a boost.',' Mỗi đồng vàng được 25 điểm và 1 xu. Mũi tên xanh giúp tăng tốc.'));
 }
@@ -672,7 +680,7 @@ function finish(){
      offerFilm('#film',fragment);
      const url=location.href.split('#')[0]+fragment;
      show('#challenge',true);show('#link',false);write('#share','Copy ghost challenge link');
-     shareAction('#sendGhost',url,'Beat my '+p.points.toLocaleString()+' on '+course.name+' in MekongDrift!');
+     shareAction('#sendGhost',url,translate('Beat my '+p.points.toLocaleString()+' on '+course.name+' in MekongDrift!',lang));
      $('#share').onclick=async()=>{
        try{await navigator.clipboard.writeText(url);write('#share','Copied · send to a friend')}
        catch{$('#link').value=url;show('#link',true);$('#link').select();write('#share','Select and copy below')}
@@ -704,7 +712,17 @@ window.onkeydown=e=>{
  if(document.querySelector('#crewDialog[open]'))return;
  if(mode==='moored'&&!$('#atlas').open){if(e.code==='Escape'||e.code==='KeyP')stopover.cancel();return}
  if(film&&e.code==='KeyP'){if(!film.live)toggleFilm();return}
- if($('#atlas').open||$('#logbook').open||e.repeat||e.target.tagName==='INPUT')return;
+ if($('#atlas').open||$('#logbook').open||e.repeat||e.isComposing)return;
+ if(e.target.tagName==='INPUT'){
+   if(e.code==='Escape'&&mode==='lobby'){
+     e.preventDefault();
+     if(e.target.id==='inviteFallback'){
+       show('#inviteFallback',false);
+       $('#invite').focus({preventScroll:true});
+     }else $('#exitRoom').focus({preventScroll:true});
+   }
+   return;
+ }
  if(e.code==='Escape'&&!$('#settings').hidden){settings(false);$('#fx').focus()}
  else if(e.code==='Escape'||e.code==='KeyP'){
    if(mode==='pause')setMode(beforePause);else if(mode==='shop'||mode==='lobby')dock();else pause();
@@ -974,7 +992,11 @@ function draw(dt){
 // can advance a score, declare a finish or accept a rematch.
 let room=null,startClock=0,sampled=0,rtt=0,adjustX=0,adjustD=0,reward=0,board='';
 const lobby=paddock(language,text=>translate(text,lang));
-const rivals=new Map(),net=client(syncRoom,networkError,()=>mode==='run'||mode==='count'?drive():0,lobby.signal);
+function onlineInput(){
+ if(mode==='pause'&&room?.driveVersion===3)return 6;
+ return mode==='run'||mode==='count'?drive():0;
+}
+const rivals=new Map(),net=client(syncRoom,networkError,onlineInput,lobby.signal);
 let waitingInvite;
 function cancelInvite(){
  waitingInvite?.abort();
@@ -997,6 +1019,8 @@ function openRoom(code=''){
  const offline=location.protocol==='file:';
  write('#netStatus',offline?'Play at MekongDrift Community to race friends.':save.index===4?'Endless River is solo. Create a Village Sprint race or join a friend.':'');
  $('#code').value=code;$('#quick').disabled=$('#watch').disabled=$('#join').disabled=$('#create').disabled=offline;
+ $('#code').removeAttribute('aria-invalid');
+ if(!code&&!offline)$('#create').focus({preventScroll:true});
 }
 function networkError(msg,fatal){
  if(fatal){
@@ -1004,7 +1028,10 @@ function networkError(msg,fatal){
    dock();openRoom(code);
  }
  write('#netStatus',msg);write('#notice',msg);
- if(fatal)$('#netStatus').scrollIntoView({block:'nearest'});
+ if(fatal){
+   if($('#code').value)$('#join').focus({preventScroll:true});
+   $('#netStatus').scrollIntoView({block:'nearest'});
+ }
 }
 $('#quick').onclick=()=>{cancelInvite();write('#netStatus',t('Finding pilots…','Đang tìm đối thủ…'));net.action('match',{course:save.index===4?0:save.index,build:save.build})};
 $('#online').onclick=()=>openRoom();$('#exitRoom').onclick=dock;
@@ -1014,15 +1041,23 @@ function joinRace(raw){
  const code=pastedRoom(raw);
  if(!code){
    write('#netStatus','Enter the six characters on the invitation.');
+   $('#code').setAttribute('aria-invalid','true');
    $('#code').select();return;
  }
+ $('#code').removeAttribute('aria-invalid');
  $('#code').value=code;$('#code').blur();
  write('#netStatus','Joining…');
  net.action('join',{code,build:save.build});
 }
+function editInvitation(){
+ cancelInvite();
+ $('#code').removeAttribute('aria-invalid');
+ write('#netStatus','');
+}
+$('#code').addEventListener('input',editInvitation);
 $('#code').addEventListener('paste',e=>{
  const code=pastedRoom(e.clipboardData?.getData('text')||'');
- if(code){e.preventDefault();$('#code').value=code}
+ if(code){e.preventDefault();editInvitation();$('#code').value=code}
 });
 $('#joinForm').onsubmit=e=>{e.preventDefault();joinRace($('#code').value)};
 function enterInvitation(code){
@@ -1044,7 +1079,6 @@ function enterInvitation(code){
  };
  document.addEventListener('visibilitychange',join,options);
  window.addEventListener('online',join,options);
- $('#code').addEventListener('input',cancelInvite,options);
  join();
 }
 const mySeat=r=>r.players.find(p=>p.id===r.you);
@@ -1053,7 +1087,7 @@ $('#launch').onclick=()=>net.action('start');$('#rematch').onclick=()=>net.actio
 function shareAction(button,url,text){
  const share=$(button);share.hidden=!navigator.share||!/^https?:/.test(location.protocol);
  share.onclick=async()=>{
-   try{await navigator.share({title:'MekongDrift',text:translate(text,lang),url})}
+   try{await navigator.share({title:'MekongDrift',text,url})}
    catch(e){if(e.name!=='AbortError')$(button==='#sendGhost'?'#share':'#invite').click()}
  };
 }
@@ -1075,13 +1109,17 @@ function drawBoard(r,results){
  if(results)write('#roomTitle',mine.dnf?'Time is up':mine.rank===1?'You win!':'Race results');
  write('#roomCourse',hulls[mine.build.hull].name+' / '+engines[mine.build.engine]);
  show('#joinPanel',false);show('#seats',true);show('#invitation',!results&&!r.public);
- show('#inviteFallback',false);$('#roomCode').textContent=r.code;lobby.copied(false);
- shareAction('#sendRoom',invitationURL(location.href,r.code),'Race me on '+course.name+' in MekongDrift. Join room '+r.code+'.');
+ if(results||r.public||$('#roomCode').textContent!==r.code||$('#seats').dataset.round!==String(r.round)){
+   show('#inviteFallback',false);lobby.copied(false);
+ }
+ $('#seats').dataset.round=String(r.round);
+ $('#roomCode').textContent=r.code;
+ shareAction('#sendRoom',invitationURL(location.href,r.code),raceMessage(language,translate(course.name,lang),r.code));
  $('#names').replaceChildren(...ordered.map(q=>lobby.pilot(q,r,results)));
  show('#launch',host&&!results&&!r.public&&ready);$('#launch').disabled=!ready;
  show('#ready',!results&&!r.public);write('#ready',mine.ready?'Unready':'Ready');
  show('#rematch',results);$('#rematch').disabled=mine.rematch;write('#rematch',mine.rematch?'Waiting for votes…':'Rematch');
- write('#roomRule',results?(mine.done?(mine.alias||'You')+' · '+mine.time.toFixed(2)+' s · +'+reward+' credits. ':'')+'Everyone still here must vote for a rematch.':
+ write('#roomRule',results?(mine.done?mine.time.toFixed(2)+' s · +'+reward+' '+translate('credits',lang)+'. ':'')+translate('Everyone still here must vote for a rematch.',lang):
    (seats.length<2?t('Send the invite and keep this room open.','Gửi lời mời và giữ phòng này mở.'):
    ready?(host?'Your crew is ready.':'Waiting for the host.'):
    mine.ready?t('Waiting for other pilots…','Đang chờ tay đua khác…'):'Each pilot must tap Ready.'));
@@ -1106,7 +1144,10 @@ function syncRoom(r,ping,restored){
    if(end&&old?.phase!=='results'&&me.done){
       reward=collect(save,course,me).credits+(r.public?seasonal():0);ladderCache.delete(r.course);persist();
    }
-   drawBoard(r,end);return;
+   drawBoard(r,end);
+   if(end&&old?.phase!=='results')$('#rematch').focus({preventScroll:true});
+   if(!end&&!r.public&&(!old||old.round!==r.round))$('#ready').focus({preventScroll:true});
+   return;
  }
  if(phase!=='online'){
    phase='online';reset();board='';adjustX=adjustD=0;setMode('count');
@@ -1117,7 +1158,7 @@ function syncRoom(r,ping,restored){
  startClock=sampled+(r.startAt-r.now)-rtt*.5;
  if(r.phase==='racing'){
    const next={...me,visited:new Set(me.visited.map(i=>course.traffic[i]))};
-   for(let i=0;i<Math.round(min(160,rtt*.5)/1000/step)&&!next.done;i++)simulate(course,next,drive());
+   for(let i=0;i<Math.round(min(160,rtt*.5)/1000/step)&&!next.done;i++)simulate(course,next,onlineInput());
    adjustX=T.MathUtils.clamp(player.x+adjustX-next.x,-1.6,1.6);
    adjustD=T.MathUtils.clamp(player.d+adjustD-next.d,-2,2);
    if(next.wreck||next.hits!==player.hits||next.done)adjustX=adjustD=0;

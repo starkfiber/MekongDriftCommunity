@@ -40,7 +40,10 @@ body[data-mode=dock] .tools button:active,.launch button:active,.launch .row #go
  @keyframes rise{from{opacity:.25;transform:translateY(9px)}}
  #ticket[open],#settings:not([hidden]),.launch,#routes button[aria-pressed=true] b{animation:rise .21s ease-out}
 }
-@media(prefers-reduced-motion:reduce){button:is(:hover,:active),button svg{transform:none!important;transition:none!important}#prev svg{transform:rotate(180deg)!important}}
+@media(prefers-reduced-motion:reduce){
+ button:is(:hover,:active),.launch .row #go:hover svg{transform:none!important}
+ button,button svg{transition:none!important}
+}
 @media(max-width:620px){
  body[data-mode=dock] #brand{font-size:0;gap:0}
  body[data-mode=dock] #brand svg{width:37px}
@@ -131,6 +134,13 @@ body[data-mode=dock] #rank{border-radius:11px}
 #lobby #joinForm input{min-width:0;font:700 16px ui-monospace,monospace;background:#031e23}
 #lobby #joinForm input::placeholder{font:500 15px system-ui}
 #lobby #join{background:#b4f8de;border:none;color:#08292a;flex-basis:26%}
+#lobby input:focus-visible{outline:2px solid #82f5d8;outline-offset:2px}
+#lobby #inviteFallback{margin-top:8px;letter-spacing:0;font-weight:500}
+#lobby #code[aria-invalid=true]{border-color:#ffb782}
+#lobby #code::selection,#lobby #inviteFallback::selection{background:#94f4dc;color:#021f23}
+@media(hover:hover){
+ #lobby button:not(:disabled):hover{border-color:var(--accent);filter:brightness(1.12)}
+}
 #lobby #invitation{padding:10px 12px;background:#031b20;border:1px solid #86e3ce38;gap:6px}
 #lobby #roomCode{display:block;line-height:1.35;font-size:clamp(18px,5.4vw,25px);user-select:all;-webkit-user-select:all}
 #codeLabel{font-size:9px;letter-spacing:.13em;color:#b3d5cc}

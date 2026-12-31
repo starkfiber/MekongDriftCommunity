@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Reclaim the same boat if the first Join reply gets lost. If the connection stays down, keep the room code ready for a manual retry.
+- Keep a stopped boat stopped in the online race menu. Press W or Go to move again. The race clock keeps running.
+- Navigate private rooms by keyboard, copy a link manually when clipboard access is blocked, and paste grouped room codes. Invitations now use all five game languages.
+- Keep the steering arrows pointing in opposite directions when reduced motion is enabled.
+
+## 0.1.0-alpha.6 · 2027-01-01 · Stay in the race
+
 - See the course shape, pilots, host, Ready status and your connection in the race lobby.
 - Recover a private seat on a short return from chat or a refresh. Paste a whole invitation message if needed.
 - Retry interrupted race updates with increasing delays. Resume from the server’s controls without repeating a start, join or vote.
