@@ -4,13 +4,23 @@
 
 **Long-tail racing on the Mekong　·　Đua vỏ lãi trên sông**
 
-[**PLAY NOW**](https://starkfiber.my/mekongdrift)　 /　 [RIVER PASSPORT](https://starkfiber.my/mekongdrift/world)　 /　 [GET THE ALPHA](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.1)
+[**PLAY NOW**](https://starkfiber.my/mekongdrift)　 /　 [RIVER PASSPORT](https://starkfiber.my/mekongdrift/world)　 /　 [GET THE ALPHA](https://github.com/starkfiber/MekongDriftCommunity/releases)
 
 [![Four boats racing past the lanterns](media/local-four-pilot0.jpg)](https://starkfiber.my/mekongdrift)
 
 **24 river sections　 /　 4 countries　 /　 5 languages　 /　 1 shared river**
 
 </div>
+
+## First across the line
+
+**[@Rishhhhh](https://github.com/Rishhhhh)** was our first community code contributor. Their [four Alpha 4 fixes](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.4) made pier selection more reliable, kept River Cup rewards fair, caught oversized replays and helped Windows contributors check the river map.
+
+## Race a friend
+
+On the [public game](https://starkfiber.my/mekongdrift), choose **Online → Create room**. Send **Copy invite** and keep the room open. Your friend can use a different network. Both pilots tap **Ready**, then the host taps **Start race**. If your chat app loses the link, choose **Online**, enter the six-character code and tap **Join**. **Find race** is public matchmaking. A solo course link opens practice.
+
+**Đua cùng bạn bè.** Chọn **Online → Tạo phòng**, gửi lời mời và giữ phòng mở. Cả hai nhấn **Sẵn sàng**, rồi chủ phòng nhấn **Vào đua**. Nếu liên kết bị mất, nhập mã phòng gồm sáu ký tự và nhấn **Vào**.
 
 ## At the helm
 
@@ -27,14 +37,14 @@ Pick the same pier and direction as a friend. Cast off, drop anchor and open **C
 | Race at dusk | Wait out the rain | Call it home |
 |:---:|:---:|:---:|
 | ![Race replay](media/replay.jpg) | ![River weather](media/weather-20.jpg) | ![Houseboat](media/cabin1280.jpg) |
-| [Watch gameplay](media/example.mp4) | [Explore the rivers](https://starkfiber.my/mekongdrift/world) | [Build a boat](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.1) |
+| [Watch gameplay](media/example.mp4) | [Explore the rivers](https://starkfiber.my/mekongdrift/world) | [Build a boat](https://github.com/starkfiber/MekongDriftCommunity/releases) |
 
 ## Build your stretch of the river
 
 **Bạn biết một khúc sông mà chúng tôi chưa vẽ đúng?** Kể cho chúng tôi nghe về chuyến phà, hàng quán hoặc khúc cua ấy. Chỉ cần hai địa danh gần nhất và hướng nhìn từ thuyền.
 
 - **River stewards** · [Find your section](https://github.com/starkfiber/MekongDriftCommunity/blob/v0.1.0-alpha.1/RIVERS.md) and sketch a landing from both directions.
-- **Boat builders** · [Download the alpha](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.1) for hull profiles, bow height, trim and paint. The instructions below use the alpha tag.
+- **Boat builders** · [Download the alpha](https://github.com/starkfiber/MekongDriftCommunity/releases) for hull profiles, bow height, trim and paint. The instructions below use the alpha tag.
 - **Pilots** · [Report a handling issue](https://github.com/starkfiber/MekongDriftCommunity/issues/new?template=playtest.md) with a route, device and a short clip.
 - **Developers** · [Pick a first task](https://github.com/starkfiber/MekongDriftCommunity/issues) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Release process](RELEASE.md)
 

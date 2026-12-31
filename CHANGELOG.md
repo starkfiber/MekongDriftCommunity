@@ -2,22 +2,31 @@
 
 ## Unreleased
 
+- Start a private race from Share. Open an invitation to join, then tap Ready. Paste a room link or code into Online if needed.
+- Tap a saved pier through the position marker to start fresh.
+- Comfort reduces reflection work under sustained load. Touchscreen racing instruments update at up to 30 Hz independently of physics and input.
+
+## 0.1.0-alpha.4 · 2026-12-31 · First community contribution
+
+Thank you [@Rishhhhh](https://github.com/Rishhhhh) for all four fixes.
+
+- Selecting a pier on the chart or from the River Passport starts a fresh trip even when a bookmark is saved at the same pier.
+- River Cup stage stars, personal bests and first-win credits require a first-place finish, the gate target and a finish within par.
+- Races longer than the replay duration limit no longer offer a replay link that cannot be opened.
 - The generated river index passes offline checks on Windows Git checkouts with CRLF line endings.
+
+## 0.1.0-alpha.3 · 2026-12-30 · Two-thumb helm
 
 - Hold Brake and the right arrow to drift. Slide your steering thumb inward to turn left, then back to turn right. A teal Drift indicator confirms the turn.
 - On phones, Comfort spends less time on distant foliage, water reflections and dashboard redraws. The steering, physics and multiplayer update rate stay the same.
 
-- Selecting a pier on the chart or from the River Passport starts a fresh trip even when a bookmark is saved at the same pier.
+## 0.1.0-alpha.2 · 2026-12-30 · Compact helm
 
 - Steer at either screen edge. Tap Brake to stop, hold for stronger braking or steer while holding to slide. Go resumes propulsion. In free roam, lower the anchor beside the chart and raise it from the pier.
 - Crew partners share a finish deadline. A short receipt protects the last update if a partner leaves immediately.
-- River Cup stage stars, personal bests and first-win credits require a first-place finish, the gate target and a finish within par.
 - Open … for sound, graphics and nearby interactions.
 - Reflections and scene resolution adapt during play. The speedometer stays sharp. A late steering update no longer releases the brake.
-
 - Brake to a stop, tap Go to resume, or alternate Slow and Fast. Keyboard controls are Space, W and X. The community referee and replay decoder now accept the same drive controls.
-- Races longer than the replay duration limit no longer offer a replay link that cannot be opened.
-
 - Added a contributor release checklist and automated candidate preparation. Production remains a separate SFE decision.
 
 ## 0.1.0-alpha.1 · 2026-12-30 · Community prerelease

@@ -6,7 +6,9 @@ export function client(notify,disconnected,steer){
  const url='/mekongdrift/rooms';
  const live=()=>latest?.phase==='racing'||latest?.phase==='countdown';
  async function request(data){
-   const abort=new AbortController(),deadline=setTimeout(()=>abort.abort(),4300);
+   // A cold mobile connection can take longer than a race update.
+   const opening=['create','join','match'].includes(data.op);
+   const abort=new AbortController(),deadline=setTimeout(()=>abort.abort(),opening?9000:4300);
    try{
      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',signal:abort.signal,body:JSON.stringify(data)});
      const value=await res.json();
@@ -87,6 +89,10 @@ export function client(notify,disconnected,steer){
     tap=null;lastPoll=-Infinity;
     retire(session);session=null;
  }
+ // Refresh stale lobby state promptly after visiting a messaging app.
+ document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&session&&!inflight&&!control)action('poll');
+ });
  window.addEventListener('pagehide',leave);
  return {action,leave,kick,active:()=>!!session};
 }

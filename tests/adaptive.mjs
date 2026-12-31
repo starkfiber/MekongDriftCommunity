@@ -19,3 +19,10 @@ for(let i=0;i<19;i++)assert.equal(phone(60,.88,true,true).cap,undefined);
 assert.equal(phone(60,.88,true,true).cap,.98);
 assert.equal(phone(15,.82,true,true).cap,undefined);
 console.log('PASS phone budget, floor and delayed recovery');
+
+const warm=governor();
+warm(57,1,true,true);
+assert(warm(56,1,true,true).conserve);
+for(let i=0;i<11;i++)assert(warm(60,.88,true,true).conserve);
+assert(!warm(60,.88,true,true).conserve);
+console.log('PASS sustained slowdown trims reflections and steady recovery restores them');

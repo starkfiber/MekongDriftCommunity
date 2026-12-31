@@ -66,14 +66,17 @@
 </main>
 <div id="courseKey"><span></span><b></b></div>
 <section id="lobby" hidden>
- <div class="row"><small>King of the Mekong</small><button class="round" id="exitRoom" aria-label="Leave room"><svg><use href="#close"/></svg></button></div>
+ <div class="row"><small id="raceLabel">MekongDrift</small><button class="round" id="exitRoom" aria-label="Leave room"><svg><use href="#close"/></svg></button></div>
  <h2 id="roomTitle">Online race</h2>
  <p id="roomCourse"></p>
  <div id="joinPanel">
-   <div class="row"><button id="quick" class="gold"></button><button id="watch"></button></div>
-   <p id="publicHint"></p><button id="create">Create room <svg><use href="#arrow"/></svg></button>
+   <button class="gold" id="create">Create room <svg><use href="#arrow"/></svg></button>
    <div class="or">or join a friend</div>
-   <form id="joinForm" class="row"><input id="code" aria-label="Six-character room code" maxlength="6" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Room code"><button id="join">Join</button></form>
+   <form id="joinForm" class="row"><input id="code" aria-label="Six-character room code" maxlength="512" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Room code"><button id="join">Join</button></form>
+   <div id="publicRace">
+    <div class="row"><button id="quick"></button><button id="watch"></button></div>
+    <p id="publicHint"></p>
+   </div>
  </div>
  <div id="seats" hidden>
   <div class="row" id="invitation"><strong id="roomCode"></strong><button id="invite"><svg><use href="#copy"/></svg>Copy invite</button><button hidden id="sendRoom" aria-label="Share room"><svg><use href="#send"/></svg></button></div>
@@ -104,6 +107,7 @@
 <dialog id="ticket" aria-labelledby="ticketTitle">
 <div class="row"><small>MekongDrift</small><button class="round" id="closeTicket" autofocus><svg><use href="#close"/></svg></button></div>
 <h2 id="ticketTitle"></h2><strong id="ticketName"></strong>
+<button id="raceFriend" class="gold"></button><div id="soloLink" class="or"></div>
 <input readonly id="ticketURL"><div class="row"><button class="gold" id="copyCourse"></button><button id="nativeCourse"></button></div>
 <p id="copyStatus" role="status"></p></dialog>
 <aside hidden id="settings"><div class="row"><b>Graphics</b><button class="round" id="closeFx" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
