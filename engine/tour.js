@@ -109,6 +109,10 @@ export function explorer({save,lang,persist,launch}){
  const options=$('#rivers'),pier=$('#pier'),chart=$('#routeChart');
  save.charts??={};save.found??=[];
  let r,f,sign;
+ function selectStop(index){
+   pier.selectedIndex=pier.options.length-r.stops.length+index;
+   pier.onchange();
+ }
  const key=(r,s)=>s.name;
  const places=new Set(rivers.flatMap(r=>r.stops.map(s=>s.name)));
  save.found=[...new Set(save.found.map(x=>x.split('/').pop()).filter(x=>places.has(x)))];
@@ -157,7 +161,7 @@ export function explorer({save,lang,persist,launch}){
    chart.innerHTML=`<svg viewBox="0 0 332 170" aria-hidden="true"><polyline points="${path}" stroke="#123c3a" stroke-width="16"/><polyline points="${path}" stroke="#4a7475" stroke-width="5"/><polyline points="${route.map(p=>px(p)+','+py(p)).join(' ')}" stroke="#60ebc8" stroke-width="4"/>
     ${r.stops.map((s,i)=>'<circle data-point="'+i+'" cx="'+px(m.at(s.f))+'" cy="'+py(m.at(s.f))+'" r="4.3" fill="'+(seen(r,s)?'#ffbe40':'#fffaea')+'" stroke="#06292d" stroke-width="2"/>').join('')}
     <circle cx="${px(here)}" cy="${py(here)}" r="8" fill="#ffbe40" stroke="#132522" stroke-width="3"/>${tag(here,pier.selectedOptions[0].text.replace('✓ ',''),py(here)>py(there)?17:-11,'#ffcf69')}${tag(there,dest.name,py(here)>py(there)?-10:17,'#f9fff5')}</svg>`;
-   chart.querySelectorAll('[data-point]').forEach(el=>el.onclick=()=>{pier.value=String(r.stops[+el.dataset.point].f);pier.onchange()});
+   chart.querySelectorAll('[data-point]').forEach(el=>el.onclick=()=>selectStop(+el.dataset.point));
  }
  let draftVillage;
  function choose(river){
@@ -205,7 +209,7 @@ export function explorer({save,lang,persist,launch}){
    }
    choose(rivers.find(a=>a.id===initial)||rivers.find(a=>a.id===save.river)||rivers[0]);
    if(Number.isInteger(stop)&&r.stops[stop]){
-     pier.value=String(r.stops[stop].f);sign=-1;pier.onchange();
+     sign=-1;selectStop(stop);
    }
    draftVillage=village;
    atlas.showModal();atlas.scrollTop=0;
