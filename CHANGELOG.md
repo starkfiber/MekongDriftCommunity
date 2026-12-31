@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The generated river index passes offline checks on Windows Git checkouts with CRLF line endings.
+
 - Hold Brake and the right arrow to drift. Slide your steering thumb inward to turn left, then back to turn right. A teal Drift indicator confirms the turn.
 - On phones, Comfort spends less time on distant foliage, water reflections and dashboard redraws. The steering, physics and multiplayer update rate stay the same.
 

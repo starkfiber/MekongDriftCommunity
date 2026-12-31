@@ -22,5 +22,5 @@ for (const [country,label] of Object.entries({vn:'Việt Nam',kh:'Cambodia',la:'
 if(ids.size!==rivers.length) throw Error('Missing region');
 const path=new URL('../RIVERS.md',import.meta.url), text=rows.join('\n')+'\n';
 if(process.argv.includes('--write')) writeFileSync(path,text);
-else if(readFileSync(path,'utf8')!==text) throw Error('Run node studio/rivers.mjs --write');
+else if(readFileSync(path,'utf8').replace(/\r\n/g,'\n')!==text) throw Error('Run node studio/rivers.mjs --write');
 console.log('PASS',ids.size,'river entries');
