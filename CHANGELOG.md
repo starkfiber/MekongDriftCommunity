@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Interface 04 · Local review
+
+- Follow the next gate, clock and score on one strip. Gate results and damage warnings leave the space over your boat clear. Race positions stay visible online.
+- Get a prompt to use W or Go after stopping. Steering and brake positions stay the same. The drift indicator changes when you hold the brake and turn.
+- Pause to check your gate, score and hull. Open Controls for keyboard or touch tips. Online, the clock keeps running and the menu explains what happens to your boat.
+- Added race cues in Khmer, Lao and Thai and a browser check for all five languages. No changes to race rules, saved progress or room messages.
+
 ### Interface 03 · Local review
 
 - Choose a river before creating a room or finding opponents. Search just that course or all four. Cancel to change your choice.

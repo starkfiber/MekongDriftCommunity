@@ -38,6 +38,7 @@ import {client} from './race-net.js';
 import {circuit,collect,earned,goals,nextMission,rank} from './journey.js';
 import {nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
 import {pedals} from './pedals.js';
+import {raceUI} from './race-ui.js';
 import {challenge,invite,logTurn} from './ghost.js';
 import {river} from './river.js';
 
@@ -63,6 +64,7 @@ let reduced=readOption('motion')===null?motionQuery.matches:readOption('motion')
 const features='noise normals rough ao hdr shadow reflect sss particles shafts blur grade wet rich'.split(' ');
 const preset=i=>Object.fromEntries(features.map(k=>[k,i===2||(i===1?!['blur','shafts','rich'].includes(k):['normals','hdr','shadow','ao','rough','particles'].includes(k))]).map(([k,v])=>[k,v&&!(reduced&&['wet','blur'].includes(k))]));
 const touchScreen=matchMedia('(pointer:coarse)').matches;
+const raceView=raceUI(language,touchScreen,t('Score','Điểm'));
 const standard=innerWidth<760||touchScreen||reduced?1:2;
 let save={index:0,build:{hull:0,livery:0,engine:0,helmet:2},engine:0,credits:0,best:{}};
 if(!sandbox)try{const rec=JSON.parse(localStorage.getItem('mekong.drift.v2'));if(rec&&courses[rec.index]&&hulls[rec.build.hull]&&engines[rec.build.engine])save={...save,...rec}}catch{}
@@ -528,6 +530,9 @@ function setMode(s){
  for(const id of ['#hud','#racing','#pause'])show(id,racing);
  show('#pedals',(phase!=='online'||room?.driveVersion===3)&&racing&&!film&&phase!=='film'&&!course.legacy);
  const practising=racing&&phase==='lesson';
+ const timed=racing&&!practising&&!course.tour&&!film&&phase!=='film';
+ document.body.classList.toggle('racingHud',timed);
+ document.body.classList.toggle('onlineHud',timed&&phase==='online');
  document.body.classList.toggle('practising',practising);
  show('#schoolBar',practising);
  if(practising)show('#hud',false);
@@ -568,6 +573,7 @@ function start(secondRun=false){
  phase=guest?'second':duel?(secondRun?'second':'first'):'solo';record=[{x:course.center(0),d:0,steer:0}];count=2.6;reset();settings(false);setMode('count');hud();
 }
 function dialog(s,tag,h,info,action){
+ raceView.dialog(s==='pause'&&!course.tour&&phase!=='lesson',phase==='online',course);
  $('#info').classList.remove('controlsGuide');
  show('#soloGain',false);
  show('#film',false);show('#advance',false);show('#challenge',false);write('#tag',tag);write('#headline',h);write('#info',info);write('#again',action);setMode(s);
@@ -731,11 +737,11 @@ function pause(){
  dialog('pause',course.name,'Paused','','Resume');
  // Keep online, tour and legacy messages specific to their controls.
  const lines=[
-   ['← →', t('Steer with A / D, the arrow keys or either thumb.','Dùng A / D, phím mũi tên hoặc hai ngón cái để lái.')]
+   ['← →',course.legacy?t('Steer with A / D, the arrow keys or either thumb.','Dùng A / D, phím mũi tên hoặc hai ngón cái để lái.'):raceView.turn]
  ];
  if(!course.legacy){
-   lines.push(['Ⅱ',t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp')]);
-   lines.push(['»',t('Slow / Fast change speed. Hold Brake and turn to drift.','Chậm / Nhanh để đổi tốc độ. Giữ Phanh và rẽ để drift.')]);
+   lines.push(['Ⅱ',touchScreen?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):raceView.stop]);
+   lines.push(['»',touchScreen?t('Slow / Fast change speed. Hold Brake and turn to drift.','Chậm / Nhanh để đổi tốc độ. Giữ Phanh và rẽ để drift.'):raceView.drift]);
  }
  lines.push(['★',t('Drift through the flags, then straighten up.','Drift qua cờ rồi trả lái.')]);
  if(phase!=='lesson'){
@@ -890,6 +896,7 @@ window.onkeydown=e=>{
 };
 function hud(){
  const p=player,g=nextGate(course,p),free=course.id==='endless',online=phase==='online';
+ const stopped=!course.tour&&mode==='run'&&!p.wreck&&!p.done&&p.v<1&&power.encode(0)===6;
  if(course.tour){
    course.near??=0;
    while(course.items[course.near]?.d<p.d-32)course.near++;
@@ -951,12 +958,16 @@ function hud(){
  const err=g?g.x-p.x-.77*(course.center(g.d)-course.center(p.d))
     -p.vel/hulls[p.build.hull].grip-.125*p.steer*hulls[p.build.hull].turn
     -p.current*min(.48,(g.d-p.d)/max(p.v,12)):0;
- write('#guide',p.done?'Waiting for other pilots':mode==='count'||p.time<2?(matchMedia('(pointer:coarse)').matches?t('Auto throttle · Hold left or right','Tự tăng tốc · Giữ bên trái hoặc phải'):t('A / D steer · Space brake · W go · X slow','A / D lái · Space phanh · W đi · X chậm')):p.wreck?'Relaunching…':(err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line')+(phase==='second'?'   /   Beat '+first.points:''));
+ const turn=err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line';
+ write('#guide',p.done?'Waiting for other pilots':p.wreck?'Relaunching…':stopped?raceView.resume:
+   mode==='count'||p.time<2?raceView.start:turn+(phase==='second'?'   /   Beat '+first.points:''));
  const goal=free?levelGoal(p.level):null;
  const objective=free?p.marks+'/'+goal.gates+' gates'+(goal.drifts?'  ·  '+p.slides+'/'+goal.drifts+' drifts':'')+'   +'+goal.bonus:
    !online&&phase==='solo'&&earned(save,course)!==7?'★  '+nextMission(save,course,p):'';
  write('#lead',phase==='second'?'Ghost  ·  '+(first.record[Math.floor(tick/4)]?Math.round(p.d-first.record[Math.floor(tick/4)].d)+' m':'Finished'):objective);
- write('#message',mode==='count'?String(max(1,Math.ceil(count))):p.done?'Finish!':p.time<.72?'GO!':p.flash>0?p.msg:'');
+ const event=mode==='count'?String(max(1,Math.ceil(count))):p.done?'Finish!':p.time<.72?'GO!':p.flash>0?p.msg:'';
+ raceView.feedback(event);
+ write('#message',event);
  }
  let fork;
  if(course.items){
@@ -965,7 +976,7 @@ function hud(){
      if(o.kind==='island'&&o.d>p.d+2){fork=o;break}
    }
  }
- if(fork&&!p.wreck)write('#guide',fork.submerged?L('channel'):course.sign===-1?t('◀ Boost    /    Coins ▶','◀ Tăng tốc    /    Xu ▶'):t('◀ Coins    /    Boost ▶','◀ Xu    /    Tăng tốc ▶'));
+ if(fork&&!p.wreck&&!stopped&&(course.tour||!p.done))write('#guide',fork.submerged?L('channel'):course.sign===-1?t('◀ Boost    /    Coins ▶','◀ Tăng tốc    /    Xu ▶'):t('◀ Coins    /    Boost ▶','◀ Xu    /    Tăng tốc ▶'));
  if(phase==='lesson')tuition.render(exercise);
  if(phase==='solo'&&personal&&mode==='count')write('#lead',t('Your ghost · ','Bóng của bạn · ')+personal.points+t(' pts',' điểm'));
  $('#hull').hidden=course.legacy;write('#health','Hull '+p.hp);

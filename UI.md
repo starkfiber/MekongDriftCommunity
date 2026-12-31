@@ -17,7 +17,7 @@ The boat, the light on the water and the shape of the selected river tell the pl
 
 ## Building another surface
 
-Use [system.css](engine/system.css) as the last game stylesheet. The system consumes the existing gold, safe margins, system typefaces, inline symbols and five course images. No extra font, texture or per-frame effects are required.
+Use [system.css](engine/system.css) as the shared foundation. Scope later styles to the relevant scene. The system consumes the existing gold, safe margins, system typefaces, inline symbols and five course images. No extra font, texture or per-frame effects are required.
 
 - Use a native button for an action, a link for navigation and a labelled dialog for a modal. Use the shared `.panel` class on menu containers. Leave `hidden` intact for inactive modes. Keep action IDs stable for the game and tests.
 - Use `.gold` for a primary action. Use `aria-pressed` for a persistent choice and `aria-expanded` for a disclosure. Keep room eligibility and disabled states tied to the existing game or referee state. Reserve mint for live feedback and keyboard focus.
@@ -47,7 +47,16 @@ Gold marks the primary private action. Mint marks public matchmaking and confirm
 
 On short screens the course stretches across both columns. Invitations and actions sit opposite the roster. Open settings before entering on small layouts or press F. The in-room toolbar is hidden when the panel would overlap it.
 
+## Race view
+
+- Keep the channel clear after the countdown. The upper strip shows the next gate and distance, elapsed time, score and multiplier. Endless shows level progress and distance travelled. The lower gauge keeps speed, drift and hull together between the existing thumb controls.
+- Place a single call in each slot. A connection notice temporarily replaces a camera label or turn cue. A stop on the brake shows how to get moving again. Gate and impact feedback briefly replaces a solo objective. In a room the standings stay visible. Use the event text as well as the colour.
+- Keep local Resume in focus. Controls opens the keyboard or touch guide. Tab enters the scrolling guide on shorter screens. Press Escape or P to resume. The online leave menu always shows the running clock warning. Never present frozen scores as live results.
+- Keep HUD updates on the existing schedule. [Race presentation](engine/race-ui.js) owns caption and pause presentation. It does not simulate a turn, move a gate or award points. Tour, school and replay keep their own displays.
+
 ## Local checks
+
+Use a clean loopback origin with `PORT=8714 node server.mjs` for this pass. Run `PORT=8714 node tests/race-hud.cjs` with the existing Chrome and Playwright setup. This covers five languages, touch and keyboard, pause focus and scrolling, stop, restart, drift and a return to the dock. Set CAPTURE to an existing folder for review frames. Compare frame intervals using tests/pace.cjs in isolation on its configured local port. Use FULL_RACE=1 for the full finish and rematch in tests/desktop-race.cjs.
 
 For this lobby review use an isolated server with `PORT=8712 node server.mjs`. Run `PORT=8712 node tests/lobby.cjs` followed by `PORT=8712 node tests/full-room.cjs`. Both use temporary browser profiles. Keep the public queue empty at the start of the first test. The second checks four seats, a fifth visitor, host transfer and replacement. Set CAPTURE to a local review folder to save screenshots.
 

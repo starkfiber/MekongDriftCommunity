@@ -1,0 +1,228 @@
+/* River Rally • timing strip, course calls and helm. Tour, film and school
+   have their own instruments. Keep the centre free after the start signal. */
+body.racingHud {
+  --edge:max(10px,2.2vw,env(safe-area-inset-left),env(safe-area-inset-right));
+  --top:max(10px,2.6vh,env(safe-area-inset-top));
+  --strip:56px;
+  --below:calc(var(--top) + var(--strip) + 8px);
+  --glass:#051926ed;
+  --map:clamp(84px,8.5vw,118px);
+  --times:clamp(280px,32vw,398px);
+  --cue-x:50%;
+  --cue-y:calc(var(--top) + 7px);
+  --cue-w:27vw;
+}
+body.racingHud header {inset:var(--top) var(--edge) auto;gap:6px}
+.racingHud .tools {gap:6px}
+.racingHud .tools button.round {width:44px;height:44px;background-color:var(--glass);border-radius:12px}
+body.racingHud.moreTools :is(#sound,#fx) {top:var(--below);right:var(--edge)}
+body.racingHud.moreTools #sound {right:calc(var(--edge) + 50px)}
+.racingHud.moreTools #chart {visibility:hidden}
+
+/* Width-stable figures and one uninterrupted progress line. */
+.racingHud #hud {
+  position:relative;display:grid;grid-template-columns:1fr .84fr 1fr;
+  flex:0 1 var(--times);max-width:none;min-height:var(--strip);
+  gap:0;padding:5px 0 7px;background:var(--glass);border-radius:12px;
+  overflow:hidden;text-align:center;line-height:1.15;
+}
+.racingHud #hud>div:last-child {text-align:center}
+.racingHud #hud #meter {
+  display:flex;align-items:center;justify-content:center;width:100%;
+  border-inline:1px solid var(--line);min-height:30px;font-size:15px;color:var(--paper)
+}
+.racingHud #meter:before {
+  content:"";width:12px;height:12px;margin-right:6px;border-radius:50%;
+  border:1.5px solid var(--muted);
+  background:linear-gradient(var(--muted),var(--muted)) 50% 30%/1px 36% no-repeat,
+    linear-gradient(var(--muted),var(--muted)) 70% 52%/30% 1px no-repeat
+}
+.racingHud #hud #bar {position:absolute;inset:auto 0 0;height:3px;border-radius:0;margin:0}
+.racingHud #bar i {background:var(--gold)}
+.racingHud #hud small {font-size:11px;letter-spacing:.07em;line-height:1.35}
+.racingHud #hud>div:is(:first-child,:last-child) :is(#score,#distance) {
+  display:block;font-size:clamp(16px,1.65vw,21px);letter-spacing:-.02em;font-weight:900;font-style:italic
+}
+.racingHud #hud #multi {color:var(--foam)}
+.racingHud #racing #chart {
+  top:var(--below);right:var(--edge);width:var(--map);border-radius:12px;
+  border-color:#b2e5ee77;background:var(--glass);box-shadow:none
+}
+.racingHud #racing #loot {background:#061926;color:var(--paper)}
+.racingHud #racing :is(#guide,#lead,#viewName,#notice,#standings,#message) {
+  margin:0;bottom:auto;right:auto;line-height:1.3;white-space:normal;
+  text-shadow:none;border-radius:9px;background:var(--glass);
+  color:var(--paper);text-wrap:balance;font-size:14px;
+}
+.racingHud #racing :is(#lead,#standings) {
+  top:var(--below);left:var(--edge);max-width:var(--times);transform:none;
+  font-size:13px;padding:7px 11px
+}
+.racingHud #racing #standings {padding:4px;min-width:90px}
+.racingHud #standings .me {background:#ffbe4024;border-radius:5px}
+.racingHud #standings:empty,.racingHud #guide:empty,.racingHud #message:empty {display:none}
+.racingHud #racing :is(#guide,#viewName,#notice) {
+  left:var(--cue-x);top:var(--cue-y);transform:translateX(-50%);max-width:var(--cue-w);
+  width:max-content;padding:8px 16px;font-weight:800;color:var(--gold);
+  border:1px solid #ffcf715c
+}
+.racingHud #racing #viewName {color:var(--foam);border-color:var(--line)}
+.racingHud #racing #notice {color:#ffb097;border-color:currentColor}
+.racingHud #notice:not(:empty)~#guide,
+.racingHud #viewName:not(:empty)~#guide,
+.racingHud #viewName:has(~#notice:not(:empty)) {display:none}
+
+/* Positive and negative feedback uses both words and colour. Reserve the
+   same top-left slot for the objective when no event is showing. */
+body.racingHud[data-mode=run] #racing #message:not(:empty) {
+  top:var(--below);left:var(--edge);transform:none;max-width:var(--times);
+  border-radius:8px;border-left:4px solid currentColor;color:var(--gold);
+  font-size:17px;line-height:1.22;font-weight:900;font-style:italic;
+  padding:6px 12px;background:var(--glass)
+}
+body.racingHud[data-mode=run] #racing #message[data-tone=gain] {color:var(--foam)}
+body.racingHud[data-mode=run] #racing #message[data-tone=loss] {color:#ffaf91}
+.racingHud[data-mode=run] #message:not(:empty)~#lead {display:none}
+body.onlineHud[data-mode=run] #racing #message:not(:empty) {
+  left:calc(var(--edge) + 142px);max-width:calc(100vw - var(--edge)*2 - var(--map) - 154px)
+}
+body.racingHud[data-mode=count] #racing #message {
+  top:45%;transform:translate(-50%,-50%);width:clamp(76px,13vh,116px);aspect-ratio:1;
+  display:grid;place-items:center;border-radius:50%;padding-right:4px;
+  font-size:clamp(42px,8vh,72px);font-style:italic;line-height:1;
+  color:var(--paper);border:3px solid var(--gold);box-shadow:0 0 0 6px #06142069
+}
+
+/* Keep steering targets fixed during contact. */
+.racingHud #racing:has(#pedals:not([hidden])) footer>button {
+  background:var(--glass);border-color:#b0d2e1ad;
+  box-shadow:inset 0 -3px #76cce06b,0 2px 5px #04162645
+}
+.racingHud #racing:has(#pedals:not([hidden])) footer>button.on {
+  background:#0c5363;border-color:var(--foam);box-shadow:inset 0 -3px var(--foam)
+}
+.racingHud #racing #pedals:not([hidden]) #brake {background:#421b26f2;color:#ffe6dc}
+.racingHud #racing #pedals:not([hidden]) #brake[aria-pressed=true] {background:#a32f29}
+.racingHud #racing #pedals:not([hidden]) #brake.drifting {background:#0b4c55;box-shadow:inset 0 -3px var(--foam);border-color:var(--foam);color:white}
+.racingHud #racing #pedals:not([hidden]) #gas:not(.resume) {background:#38270af2}
+.racingHud #racing:has(#pedals:not([hidden])) #cluster {
+  background:var(--glass);border-color:var(--line);box-shadow:none;
+  --dial:clamp(100px,9vw,132px);width:calc(var(--dial) + 122px);
+  flex-direction:row;align-items:center;justify-content:space-around;
+  border-radius:64px 17px 17px 17px;padding:1px 8px 7px 0;bottom:0
+}
+.racingHud #cluster #revDial {width:var(--dial);flex:none}
+.racingHud #cluster #boatVitals {flex:1;gap:5px;padding-top:5px}
+.racingHud #cluster #condition {font-size:11px;white-space:normal;text-align:center;line-height:1.25;max-width:100%}
+.racingHud #cluster #health {font-size:10px}
+.racingHud #cluster #hull {padding:0;gap:4px}
+.racingHud #cluster #driftGauge {width:90%}
+.racingHud #cluster #hull div {max-width:38px}
+.racingHud #cluster.overdrive #revDial {color:var(--foam)}
+@media(max-width:1000px) {
+  body.racingHud {--times:33vw;--strip:48px;--cue-x:55%;--cue-w:32vw;--cue-y:var(--top)}
+  .racingHud #hud small {font-size:10px;letter-spacing:.02em}
+  .racingHud #hud #meter {font-size:13px}
+  .racingHud #meter:before {display:none}
+  .racingHud #racing :is(#guide,#viewName,#notice) {font-size:13px;padding:6px 9px}
+}
+@media(max-width:779px) {
+  body.racingHud {--times:min(360px,calc(100vw - 154px - var(--edge)*2));--cue-x:55%;--cue-y:var(--below);--cue-w:35vw;--strip:46px}
+  .racingHud #racing :is(#lead,#standings) {font-size:12px;max-width:33vw;padding:5px 7px}
+  body.racingHud[data-mode=run] #racing #message:not(:empty) {max-width:33vw;font-size:14px;padding:5px 8px}
+  body.onlineHud[data-mode=run] #racing #message:not(:empty) {left:var(--cue-x);transform:translateX(-50%);top:calc(var(--below) + 50px)}
+  .racingHud #racing #standings {min-width:0}
+}
+@media(max-width:560px) {
+  body.racingHud {--times:100%;--map:clamp(68px,19vw,84px);--cue-x:var(--edge);--cue-w:calc(100vw - 160px - var(--edge)*2);--edge:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  body.racingHud header {display:grid;grid-template-columns:1fr}
+  .racingHud .tools {justify-self:end}
+  .racingHud #racing :is(#guide,#viewName,#notice) {transform:none;max-width:var(--cue-w);font-size:12px;padding:4px 7px;top:calc(var(--below) + 2px)}
+  .racingHud #racing :is(#lead,#standings,#chart),
+  body.racingHud[data-mode=run] #racing #message:not(:empty) {
+    top:calc(var(--below) + 51px);max-width:calc(100vw - var(--map) - 2 * var(--edge) - 8px)
+  }
+  body.onlineHud[data-mode=run] #racing #message:not(:empty) {
+    transform:none;left:calc(var(--edge) + 108px);max-width:calc(100vw - var(--map) - 2 * var(--edge) - 116px)
+  }
+  body.racingHud.moreTools :is(#sound,#fx) {top:calc(var(--below) + 51px)}
+  .racingHud.moreTools :is(#message,#lead) {visibility:hidden}
+  .racingHud #racing:has(#pedals:not([hidden])) #cluster {
+    --dial:clamp(80px,25vw,119px);width:calc(var(--dial) + 6px);padding:1px 2px 6px;
+    flex-direction:column;bottom:-5px;border-radius:65px 65px 15px 15px
+  }
+  .racingHud #cluster #condition,.racingHud #cluster #health {font-size:10px}
+  .racingHud #cluster #boatVitals {width:100%;gap:3px}
+  .racingHud #cluster #hull div {width:20px}
+  .racingHud #cluster #revDial i {font-size:8px}
+}
+/* A near-square window has full-size pedals. Give those the same room as
+   portrait. On shallow screens the horizontal gauge clears the stern. */
+@media(min-width:561px) and (max-width:620px) and (min-height:501px) {
+  .racingHud #racing:has(#pedals:not([hidden])) #cluster {
+    --dial:108px;width:118px;flex-direction:column;padding:1px 3px 6px;border-radius:60px 60px 14px 14px
+  }
+}
+@media(max-height:500px) and (min-width:561px), (max-height:390px) and (min-width:480px) {
+  body.racingHud {--map:clamp(62px,19vh,86px);--top:max(8px,env(safe-area-inset-top));--strip:44px}
+  .racingHud #racing:has(#pedals:not([hidden])) #cluster {
+    --dial:84px;width:min(190px,39vw);padding:1px 5px 5px 0;bottom:-5px;
+    flex-direction:row;border-radius:48px 14px 14px 14px
+  }
+  .racingHud #cluster #condition {font-size:10px}
+  .racingHud #cluster #hull div {width:30px}
+  .racingHud #racing #standings {font-size:11px}
+}
+@media(max-height:500px) and (max-width:560px) {
+  .racingHud #racing #chart {width:60px}
+}
+
+/* Pausing locally freezes the snapshots. A live room keeps its clock and
+   braking warning instead. Both leave the return action first in focus. */
+@media(max-height:880px) {
+  body:has(#dialog.racePause:not([hidden]) #raceHelp[aria-expanded=true]) header {visibility:hidden}
+}
+#dialog.racePause {
+  width:min(448px,92vw);padding:22px;isolation:isolate;overflow:auto;
+  background:#081d2b;border-radius:18px;border-color:#abcad450
+}
+#dialog.racePause:before {
+  content:"";position:absolute;inset:0 0 auto;height:124px;z-index:-1;pointer-events:none;
+  background:linear-gradient(0deg,#081d2b,transparent 90%),
+    linear-gradient(90deg,#04121ef7,#04121ead 36%,#04121e22),var(--course-art,none) center 44%/cover
+}
+#dialog.racePause #headline {margin:8px 0 18px;font-size:clamp(30px,4vw,42px);font-style:italic;line-height:1.12}
+#dialog.racePause #tag {font-size:12px;letter-spacing:.12em;color:#ffd580}
+#raceSummary {
+  display:flex;gap:8px;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--line);font-size:14px;padding-block:14px;
+  font-variant-numeric:tabular-nums;color:var(--muted)
+}
+#raceSummary b {color:var(--foam);text-align:center}
+#raceSummary span:last-child {text-align:right}
+#raceHelp {
+  width:100%;height:46px;justify-content:start;padding-inline:12px;
+  background:var(--plate);font-size:14px;border-radius:10px;margin-bottom:14px
+}
+#raceHelp svg:first-child {color:var(--foam);width:18px}
+#raceHelp svg:last-child {margin-left:auto;transform:rotate(90deg);width:17px}
+#raceHelp[aria-expanded=true] svg:last-child {transform:rotate(-90deg)}
+#raceHelp:hover,#raceHelp[aria-expanded=true] {border-color:var(--foam)}
+#dialog.racePause #info.controlsGuide {min-height:68px;overscroll-behavior:contain;margin:0 0 12px}
+#dialog.racePause #info:focus-visible {outline:2px solid var(--foam);outline-offset:2px}
+#dialog.livePause #info {border-left:3px solid var(--gold);padding-left:12px;line-height:1.5}
+#dialog.racePause #end {width:100%;margin-bottom:8px}
+#dialog.racePause .row {margin:0}
+@media(max-width:500px),(max-height:600px){
+  #dialog.racePause {padding:16px}
+  #dialog.racePause #headline {font-size:30px;margin:6px 0 12px}
+  #raceSummary {font-size:13px;padding-block:12px}
+}
+@media(max-height:475px) {
+  #dialog.racePause {padding:12px;width:min(510px,94vw);max-height:96dvh}
+  #dialog.racePause #headline {font-size:24px;margin:4px 0 6px}
+  #raceHelp,#dialog.racePause #end {height:44px;margin-bottom:6px}
+  #dialog.racePause #info.controlsGuide {margin-bottom:6px;min-height:48px}
+  #dialog.racePause:has(#raceHelp[aria-expanded=true]) #headline {display:none}
+  #dialog.racePause:has(#raceHelp[aria-expanded=true]) #tag {margin-bottom:6px}
+}

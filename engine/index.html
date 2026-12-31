@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/engine/system.css">
 <link rel="stylesheet" href="/engine/launch.css">
 <link rel="stylesheet" href="/engine/lobby.css">
+<link rel="stylesheet" href="/engine/race-ui.css">
 </head><body data-mode="dock">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></symbol>
@@ -132,7 +133,10 @@
  <button class="gold" id="back">Back to dock <svg><use href="#arrow"/></svg></button>
 </section>
 <section id="dialog" class="panel" aria-labelledby="headline" hidden>
- <small id="tag"></small><h2 id="headline"></h2><p id="info"></p>
+ <small id="tag"></small><h2 id="headline"></h2>
+ <div id="raceSummary" data-no-translate hidden><span data-stat="lap"></span><b data-stat="score"></b><span data-stat="health"></span></div>
+ <button id="raceHelp" data-no-translate aria-controls="info" aria-expanded="false" hidden><svg aria-hidden="true"><use href="#sliders"/></svg><span></span><svg aria-hidden="true"><use href="#chev"/></svg></button>
+ <p id="info"></p>
  <div id="soloGain" hidden class="riverGain"></div>
  <button id="film" hidden></button><div id="challenge" hidden><div class="row"><button id="share">Copy ghost challenge link</button><button hidden id="sendGhost" aria-label="Share your challenge"><svg><use href="#send"/></svg></button></div><input aria-label="Challenge link" id="link" readonly hidden></div>
  <div id="tripTools" hidden><button id="pace"></button><button id="turnAround"></button><button id="map"></button></div>
