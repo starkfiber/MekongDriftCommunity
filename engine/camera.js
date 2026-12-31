@@ -18,7 +18,8 @@ export function rig(cam,reduced){
    lastCourse=c;lastD=d;lastX=x;
    if(reset){zoom=push=0;boosting=p.boost>0}
    const yaw=vessel.rotation.y,heading=atan((c.center(d+9)-c.center(d-4))/13);
-   const pace=Math.min(1,p.v/26),wind=reduced?0:pace;
+   const chase=view===0&&!reduced;
+   const pace=Math.min(1,p.v/(chase?34:26)),wind=reduced?0:pace;
    const impact=p.impact,age=impact?p.time-impact.time:9;
    const shock=(reduced||age<0||age>.6)?0:impact.force*exp(-age*7.7);
    if(view!==last){lerp=reduced?0:.34;last=view}
@@ -45,7 +46,9 @@ export function rig(cam,reduced){
      const u=1-push/.62;
      const strength=cinematic||low?1:view===0?.48:0;
      const snap=push>0&&!reduced&&quality===2?sin(2*Math.PI*u)*sin(Math.PI*u)*strength:0;
-     const length=(wide?12.2:low?8.1:cinematic?8.9:portrait?10.6:9.55)-snap*1.65;
+     // Offset some follow lag at speed so the hull stays large in frame.
+     // Leave space for the boost surge and keep the stable view unchanged.
+     const length=(wide?12.2:low?8.1:cinematic?8.9:portrait?10.6:9.55)-(chase?1.6*pace:0)-snap*1.65;
      const arm=low?(portrait?1.6:2.2):cinematic&&!reduced?(portrait?2.1:3.64)*sin(.41*t+.93):0;
      const depth=d-length*cos(heading*.69);
      const rim=c.width(depth)-2.7,mid=c.center(depth);
@@ -53,7 +56,7 @@ export function rig(cam,reduced){
      // most of the frame. Retain some downstream lead through each turn.
      const follow=portrait?.88:.78,lead=portrait?.17:.39;
      const tx=clamp(follow*x+(1-follow)*c.center(d)-sin(heading)*length*.66+arm,mid-rim,mid+rim);
-     const h=low?(reduced?1.95:1.48-.46*pace):wide?(night?4.2:7.25):cinematic?2.9+wind*.75*cos(.61*t):portrait?4.42:3.96;
+     const h=low?(reduced?1.95:1.48-.46*pace):wide?(night?4.2:7.25):cinematic?2.9+wind*.75*cos(.61*t):(portrait?4.42:3.96)-(chase?.74*pace:0);
      goal.set(tx,h,-depth);aim.set(x*(1-lead)+c.center(d+10)*lead,.65,-d-(wide?5.4:6.8));
      if(cinematic){aim.x+=arm*.24;fov-=4;roll=-wind*p.steer*.044}
      if(wide)fov-=6;
@@ -123,7 +126,7 @@ export function rig(cam,reduced){
    cam.position.copy(eye);cam.position.y+=.12*shock*sin(age*89);
    cam.position.x+=.19*shock*cos(age*53);
    zoom=reset?0:zoom+((p.boost>0?3.8:0)-zoom)*(1-exp(-dt*6.5));
-   cam.fov=fov+wind*(5+zoom)+motion*(ride?.slam||0)*1.1;
+   cam.fov=fov+wind*((chase?(quality===1?7:8.5):5)+zoom)+motion*(ride?.slam||0)*1.1;
    cam.near=.11;cam.updateProjectionMatrix();
    if(framing>.001){
      cam.projectionMatrix.elements[9]-=framing;

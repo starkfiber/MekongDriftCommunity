@@ -74,14 +74,14 @@ export function motorSound(){
    if(live&&storm>.73&&t-lastStorm>6){
      lastStorm=t;burst(128,.56,.43,1.06,.61);burst(79,.72,.39,1.04,.93);
    }
-   const speed=live?Math.min(1,p.v/27):0,throttle=p.wreck?0:live?1:.38;
+   const speed=live?Math.min(1,p.v/35):0,throttle=p.wreck?0:live?1:.38;
    const load=Math.min(1,Math.abs(p.vel)*.07);
    const hit=live&&!p.wreck?p.ride?.slam||0:0;
    if(hit>.36&&p.time-landing>.31){
      landing=p.time;
      burst(106,.87,.56*hit,.29);burst(590,.54,.34*hit,.41,.015);burst(2740,.38,.19*hit,.49,.038)
    }
-   const f=.72+.072*hit+speed*2.17+p.build.engine*.05+.21*load+(p.boost?.31:0);
+   const f=.72+.072*hit+speed*2.8+p.build.engine*.05+.21*load+(p.boost?.31:0);
    ease(engine.playbackRate,f*(1+.016*Math.sin(t*21)+.008*Math.sin(t*39)),.046);
    ease(tone.frequency,350+speed*680+load*430);
    ease(rumble.gain,throttle*(.23+.074*speed));

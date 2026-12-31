@@ -31,7 +31,7 @@ async function run(){
    await click('logGo');
    await view('done');
    const first=await save();
-   assert.equal(first.best.village,1942);
+   assert.equal(first.best.village,2035);
    assert.equal(first.best.market,2200);
    assert.equal(first.marks.market,2);
    assert.equal(first.credits,392);
@@ -49,7 +49,7 @@ async function run(){
    const second=await save();
    assert.equal(second.credits-first.credits,112);
    assert.equal(second.xp-first.xp,55);
-   assert.equal(second.best.village,1942);
+   assert.equal(second.best.village,2035);
    assert.deepEqual(second.marks,first.marks);
    assert.equal(await page.locator('#soloGain .extras').count(),0);
    assert.doesNotMatch(await page.innerText('#soloGain'),/Personal best/);

@@ -3,7 +3,7 @@
 // Only a steering and throttle choice is accepted; positions, finish times and scores never
 // come from the client. Room codes are invitations, member tokens are private.
 import {createHash,createHmac,randomBytes,randomInt} from 'node:crypto';
-import {makeCourse,pilot,simulate,step} from './course.js';
+import {handlingVersion,makeCourse,pilot,simulate,step} from './course.js';
 
 const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const codeRE=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/;
@@ -131,7 +131,7 @@ function snapshot(r,me,now,issue=false,watch=false){
    return {...p,id:s.id,name:s.alias.includes(' ')&&s.alias.length>10?s.alias:'Pilot '+(s.id+1),seq:s.seq,input:s.input,ready:s.ready,left:s.left,rematch:s.rematch,
      dnf:s.dnf,rank:order.indexOf(s)+1};
  });
- return {ok:true,status:200,driveVersion:3,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
+ return {ok:true,status:200,driveVersion:3,handlingVersion,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
    ...(r.public&&r.phase==='lobby'?{flexible:!!r.flexible,searchAt:r.searchAt??now,launchAt:r.wait||0}:{}),
    course:r.course,round:r.round,phase:r.phase,rev:++r.revision,now,startAt:r.startAt,tick:r.tick,players};
 }

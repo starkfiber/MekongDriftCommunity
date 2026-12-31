@@ -1,7 +1,7 @@
 // Independent stock Chrome processes. Do not unlock frame rates or bypass GPU limits.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const base='http://127.0.0.1:8696/mekongdrift';
+const base='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
 const endurance=process.env.ENDURANCE==='1';
 const browsers=[],pages=[],faults=[];
 const onBoth=fn=>Promise.all(pages.map(fn));
@@ -36,6 +36,18 @@ async function run(){
  // Slow throttle lengthens the rain run without altering the referee clock.
  if(endurance)await onBoth(p=>p.keyboard.press('KeyX'));
  await host.waitForTimeout(3000);
+ // The new stock boat can cross Monsoon in 90 s even at half power.
+ // Alternate short corrections to exercise banks, spray and recovery.
+ async function corrections(){
+   for(let i=0;i<45;i++){
+     const key=i%2?'KeyA':'KeyD';
+     await onBoth(p=>p.keyboard.down(key));
+     await host.waitForTimeout(450);
+     await onBoth(p=>p.keyboard.up(key));
+     await host.waitForTimeout(1550);
+   }
+ }
+ const steering=endurance?corrections():null;
  const samples=await onBoth(p=>p.evaluate(duration=>new Promise(resolve=>{
    const intervals=[],widths=[],buckets=[],modes=new Set();
    const canvas=document.querySelector('canvas[aria-label]');
@@ -59,6 +71,7 @@ async function run(){
    }
    requestAnimationFrame(frame);
  }),endurance?90000:30000));
+ await steering;
  console.log(JSON.stringify({version:browsers[0].version(),endurance,samples},null,2));
  assert(samples.every(s=>s.mode==='run'));
  assert.deepEqual(faults,[]);

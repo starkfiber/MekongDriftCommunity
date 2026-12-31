@@ -4,6 +4,7 @@ import {reach,collectOrHit} from './reaches.js';
 import * as original from './legacy.js';
 const {sin,cos,abs,atan,tanh,min,max,exp,floor}=Math;
 const clamp=(v,lo,hi)=>min(hi,max(lo,v));
+export const handlingVersion=2;
 export const step=1/120, wreckTime=1.65;
 export const engines=original.engines;
 export const hulls=[
@@ -68,7 +69,7 @@ function gate(c,j){
 }
 export function makeCourse(i,seed,legacy=false){
  if(legacy===true&&i<3)return {...original.makeCourse(i),legacy:true,firstGate:0};
- const c={...courses[i],firstGate:0,gates:[],traffic:[],legacy:false,v2:legacy===2,v3:legacy===3,items:[]};
+ const c={...courses[i],firstGate:0,gates:[],traffic:[],legacy:false,classic:!!legacy,v2:legacy===2,v3:legacy===3,items:[]};
  if(i===4&&Number.isInteger(seed)){c.seed=seed|0;Object.assign(c,river(c.seed))}
  c.slope=d=>(c.center(d+2)-c.center(d-2))/4;
  if(i===4){extendCourse(c,0);return c}
@@ -191,7 +192,8 @@ function trafficStep(c,p){
    }
  }
 }
-function motion(c,p,input,dt){
+// Keep recorded challenges on their original input-to-motion curve.
+function classicMotion(c,p,input,dt){
  const hard=input>=8, stopping=input>=5, slow=input>=2&&!stopping;
  input-=hard?9:stopping?6:slow?3:0;
  const h=hulls[p.build.hull],storm=c.id==='monsoon';
@@ -231,6 +233,57 @@ function motion(c,p,input,dt){
  p.current=c.tour?c.sign*(1.45+1.75*(c.flood||0))*sin(p.d*.061):storm?4.3*sin(.052*p.d+1.1)+1.6*cos(.132*p.d):
    c.id==='endless'?(2.1+.44*pace)*(channel(c.seed+33,p.d,42)-.5):0;
  if(stopping)p.current*=min(1,p.v/4);
+ return lateral;
+}
+const timedPace=[9,16,24],tourPace=[9,19,28];
+function handling(c,p,input,dt){
+ const hard=input>=8, stopping=input>=5, slow=input>=2&&!stopping;
+ input-=hard?9:stopping?6:slow?3:0;
+ const h=hulls[p.build.hull],storm=c.id==='monsoon';
+ // A quick helm moves the bow first. Let the stern catch up more
+ // gradually, especially with the brake held or a light hull fitted.
+ const turn=clamp(input,-1,1)*clamp((.88-p.lock)*3.2,.18,1);
+ p.steer+=(turn-p.steer)*(1-exp(-dt*(input===0?25:24)));
+ const frequency=22/h.inertia;
+ p.rate+=(frequency*frequency*(p.steer-p.helm)-1.8*frequency*p.rate)*dt;
+ p.helm=clamp(p.helm+p.rate*dt,-1,1);
+ const skid=hard&&input!==0?clamp((p.v-5)/8,0,1):0;
+ p.skid=(p.skid||0)+(skid-(p.skid||0))*(1-exp(-dt*(skid?16:6)));
+ const opposite=p.vel*p.steer<0;
+ const plane=clamp((p.v-10)/16,0,1)*clamp(abs(p.vel)/9,0,1);
+ const grip=(h.grip-(storm?.45:0))*(1-.34*p.skid);
+ // Countersteer bites quickly. A neutral tiller sheds ordinary corner
+ // slip sooner, without snapping a drifting boat back onto its line.
+ const bite=opposite?1.56:!input?1.25-.23*p.skid:1.08-.16*plane;
+ const thrust=clamp(.53+p.v*.022,.53,1.15);
+ const target=(1+.25*p.skid)*p.helm*h.turn*thrust*(stopping?clamp(p.v/9,0,1):1);
+ const lateral=(target-p.vel)*grip*bite;
+ p.vel+=lateral*dt;
+ const pace=p.level?min(10,p.level-1)*.64:0;
+ // Preserve the sightseeing crawl and the Cup schedule. Engine steps
+ // apply only to races. All pilots share the same boost increment.
+ const river=c.slalom||c.rapids?timedPace:tourPace;
+ const cruise=(c.tour?river[p.pace]+1.9*c.sign:26.5+2.4*p.build.engine)+(p.boost>0?7:0)+pace;
+ const drag=.125*abs(p.vel)+.035*abs(lateral)+1.55*abs(p.helm);
+ const speed=slow?max(4,.52*cruise-drag):max(7,cruise-drag);
+ if(stopping){
+   // Keep steering authority during a short brake tap. Straight braking
+   // engages full reverse thrust to limit stopping distance at higher speed.
+   const decel=hard?21-7*p.skid:11;
+   p.v=max(0,p.v-(decel+.029*p.v*p.v)/h.inertia*dt);
+   if(!p.v)p.vel=0;
+ }else{
+   const response=p.v<speed?1.28:1.03;
+   p.v+=(speed*speed-p.v*p.v)/speed*(response/h.inertia)*dt;
+ }
+ p.current=c.tour?c.sign*(1.45+1.75*(c.flood||0))*sin(p.d*.061):storm?4.3*sin(.052*p.d+1.1)+1.6*cos(.132*p.d):
+   c.id==='endless'?(2.1+.44*pace)*(channel(c.seed+33,p.d,42)-.5):0;
+ if(stopping)p.current*=min(1,p.v/4);
+ return lateral;
+}
+function motion(c,p,input,dt){
+ const lateral=c.classic?classicMotion(c,p,input,dt):handling(c,p,input,dt);
+ const h=hulls[p.build.hull],storm=c.id==='monsoon';
  const next=min(c.length,p.d+p.v*dt);
  p.x+=(c.center(next)-c.center(p.d))*.77+(p.vel+p.current)*dt;
  p.d=next;

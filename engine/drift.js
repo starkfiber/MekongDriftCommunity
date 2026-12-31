@@ -37,7 +37,7 @@ import {motorSound} from './sound.js';
 import {helm} from './controls.js';
 import {client} from './race-net.js';
 import {circuit,collect,earned,goals,nextMission,rank} from './journey.js';
-import {nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
+import {handlingVersion,nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
 import {pedals} from './pedals.js';
 import {raceUI,driftReady,lineCue,forkAhead} from './race-ui.js';
 import {challenge,invite,logTurn} from './ghost.js';
@@ -163,7 +163,7 @@ function personalRun(i){if(sandbox)return;
   const frag=localStorage.getItem(bestKey(i));
   if(!frag)return;
   const run=challenge(frag);
-  if(run?.index===i&&!run.legacy)return {...run,frag};
+  if(run?.index===i&&(!run.legacy||run.legacy>=4))return {...run,frag};
  }catch{}
 }
 function storeRun(frag,p){
@@ -573,7 +573,7 @@ function dock(){
    atlas.mark(course,player);
    if(location.hash.startsWith('#river='))history.replaceState(null,'',location.pathname+location.search);
  }
- if(course.training||course.legacy||course.v2||course.v3||course.id!==courses[save.index].id)choose(save.index);else reset();
+ if(course.training||course.legacy||course.classic||course.id!==courses[save.index].id)choose(save.index);else reset();
  setMode('dock');dockText();
  if(previous==='lobby')$('#online').focus({preventScroll:true});
  if(previous==='shop')$('#garage').focus({preventScroll:true});
@@ -1014,7 +1014,7 @@ function hud(){
  const turn=err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line';
  write('#guide',p.done?'Waiting for other pilots':p.wreck?'Relaunching…':stopped?raceView.resume:
    p.exit||ready&&g&&g.d-p.d<.46*p.v&&abs(err)<2?'Straighten!':
-   mode==='count'||p.time<1.5?raceView.start:turn+(phase==='second'?'   /   Beat '+first.points:''));
+   mode==='count'||p.time<(course.classic||course.legacy?1.5:.8)?raceView.start:turn+(phase==='second'?'   /   Beat '+first.points:''));
  const goal=free?levelGoal(p.level):null;
  const objective=free?p.marks+'/'+goal.gates+' gates'+(goal.drifts?'  ·  '+p.slides+'/'+goal.drifts+' drifts':'')+'   +'+goal.bonus:
    !online&&phase==='solo'&&earned(save,course)!==7?'★  '+nextMission(save,course,p):'';
@@ -1026,7 +1026,7 @@ function hud(){
  const fork=forkAhead(course,p,g);
  if(fork&&!stopped)write('#guide',fork.submerged?L('channel'):course.sign===-1?t('◀ Boost    /    Coins ▶','◀ Tăng tốc    /    Xu ▶'):t('◀ Coins    /    Boost ▶','◀ Xu    /    Tăng tốc ▶'));
  if(phase==='lesson')tuition.render(exercise);
- if(phase==='solo'&&personal&&mode==='count')write('#lead',t('Your ghost · ','Bóng của bạn · ')+personal.points+t(' pts',' điểm'));
+ if(phase==='solo'&&personal&&!personal.legacy&&mode==='count')write('#lead',t('Your ghost · ','Bóng của bạn · ')+personal.points+t(' pts',' điểm'));
  $('#hull').hidden=course.legacy;write('#health','Hull '+p.hp);
  $('#hull i').style.width=p.hp+'%';$('#hull').classList.toggle('low',p.hp<36);
  $('#hurt').style.opacity=p.impact&&!reduced?String(max(0,.66-(p.time-p.impact.time)*1.55)):0;
@@ -1151,7 +1151,7 @@ function draw(dt){
  banks.update(d,t,fx);fleetUpdate(view?t:p.time,d,view);
  markers(p.gate,view||course.tour);
  drawRocks(course,p,t,fx,view);drawFalls(course,p,t,fx,view);drawLoot(course,p,t,fx,view);
- const sample=(phase==='second'?first:phase==='solo'&&!view?personal:null)?.record[Math.floor(tick/4)];
+ const sample=(phase==='second'?first:phase==='solo'&&!view&&!personal?.legacy?personal:null)?.record[Math.floor(tick/4)];
  copy.visible=!!sample&&!sample.wreck&&!view&&abs(sample.d-p.d)<96;
  if(copy.visible){
    copy.position.set(sample.x,.05,-sample.d);copy.rotation.set(.03,sample.yaw??(-atan(course.slope(sample.d))-.53*sample.steer),sample.roll??.16*sample.steer,'YXZ');
@@ -1381,7 +1381,7 @@ function drawBoard(r,results){
    ready?(host?'Your crew is ready.':'Waiting for the host.'):
    mine.ready?t('Waiting for other pilots…','Đang chờ tay đua khác…'):'Each pilot must tap Ready.'));
  show('#filmNet',false);
- if(results&&mine.done&&mine.turns)offerFilm('#filmNet',invite(r.course,mine.build,mine.turns));
+ if(results&&mine.done&&mine.turns)offerFilm('#filmNet',invite(r.course,mine.build,mine.turns,r.handlingVersion!==handlingVersion));
  if(r.public&&!results){
   write('#roomRule',seats.length<2?t('Waiting for another pilot…','Đang chờ đối thủ…'):t('Match found · Starting shortly','Đã tìm thấy đối thủ · Sắp xuất phát'));
  }
@@ -1393,10 +1393,10 @@ function syncRoom(r,ping,restored){
    $('#lobby').scrollTop=0;
    // Copying the browser address while waiting should invite a friend too.
    if(!r.public)updateRoomAddress(invitationURL(location.href,r.code));
-   if(r.driverName){save.pilot7=r.driverName;persist()}netBuild=me.build;boat();choose(r.course,true);
- }else if(old.course!==r.course){
+   if(r.driverName){save.pilot7=r.driverName;persist()}netBuild=me.build;boat();choose(r.course,true,r.handlingVersion===handlingVersion?false:5);
+ }else if(old.course!==r.course||old.handlingVersion!==r.handlingVersion){
    // Only the public queue can move a waiting pilot. Preserve the saved course.
-   choose(r.course,true);
+   choose(r.course,true,r.handlingVersion===handlingVersion?false:5);
  }
  const end=r.phase==='results';
  if(r.phase==='lobby'||end){
@@ -1580,7 +1580,7 @@ $('#watch').onclick=()=>{
    const q=mySeat(r);
    if(!code||film.pilot!==q.id){
     if(code){leaveRoom();prevMode='dock'}
-    netBuild=q.build;boat();if(!code)choose(r.course,true);
+    netBuild=q.build;boat();if(!code)choose(r.course,true,r.handlingVersion===handlingVersion?false:5);
     film={live:true,pilot:q.id};phase='film';code=r.code;
     broadcast(t('LIVE · Pilot ','TRỰC TIẾP · Tay đua ')+(q.id+1));
    }

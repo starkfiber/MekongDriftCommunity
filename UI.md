@@ -95,3 +95,11 @@ Before any future promotion review the game bundle paths, the room service and r
 - Start the local preview on port 8720 with PORT=8720 node server.mjs. Run sh check.sh for simulation, rewards, replay and room checks. tests/gameplay.mjs covers practice variants, every directed pier departure, jobs and the twelve stock-boat Cup runs. Browser tests use separate profiles. Do not bring shared saves into the test profiles.
 
 With Chrome and Playwright already available, run `PORT=8720 node tests/drift-exit.cjs` and `PORT=8720 node tests/pier-jobs.cjs` against this preview. Set CAPTURE to an existing evidence directory for optional screenshots. These checks use real-time key presses. Run them on an idle desktop.
+
+## Handling 08 · Local review
+
+Launch with `PORT=8722 node server.mjs`. Pick Swift with the stock engine and Chase on Village Sprint. Try D and Space together for about 0.2 seconds at 12 metres to the first gate. Release both. Check Drift +180, Clean exit +40 and the line into gate two. Space alone latches a stop. Hold for stronger braking and use W to restart. X selects half power. On Lantern Run, try slowing 30 metres before crossing traffic and returning to speed after the boats pass. On touch, hold a steering arrow with Brake, release both, then try Brake alone and tap Go.
+
+Chase draws closer and lower as speed rises and keeps extra lens range for boost. Comfort widens the view more gently. Reduced motion keeps a steady distance, height and lens. The first turn cue replaces the launch tip after 0.8 seconds. Earlier challenge links keep the original 1.5 seconds.
+
+Run `sh check.sh` for the handling comparison, old replay fixtures, solo and referee agreement, school and routes. Use `PORT=8722 node tests/pace.cjs` for a 30-second two-process Chrome sample. Add `ENDURANCE=1` to take alternating turns in the rain for 90 seconds. Use isolated browser profiles. The local server and client must use the same checkout. For a release, verify old tabs reconnect on matching rules and decide how to separate older leaderboard times before switching traffic.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Handling 08 · Local review
+
+- Faster launches, stronger drive through turns and earlier countersteer. The stern slides on brake entry and settles faster on release. A held straight brake stops in less distance from the higher cruising speed.
+- Stock race speed rises from 22 to 26.5 m/s before boost. The three free-roam speeds are 9, 19 and 28 m/s before river direction. Cups and Falls keep their original speed targets. Turn drag and acceleration change across modes.
+- Chase closes in at speed. Reduced motion keeps the steady view. The engine and wind retain range above cruising speed. The first turn hint arrives earlier.
+- Recorded challenges keep their original handling. Use Trophies to race an old personal best on its original rules. It stays saved until beaten and stays out of the faster solo overlay. Newly recorded runs use replay versions 6 and 7. Rooms signal their handling version independently of control codes.
+- Timed bonuses and traffic encounters can differ. No changes to scoring formulas, unlocks, course geometry, save keys or payout rules. See UI.md for the drive and verification steps.
+
 ### Gameplay 07 · Local review
 
 - Drift school now scores a gated drift and an exit before teaching bank recovery. Regular races give the exit cue priority and reserve the ready signal for enough speed.
