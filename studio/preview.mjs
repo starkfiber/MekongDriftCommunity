@@ -1,8 +1,45 @@
+import {readLanguage,phrase} from '/engine/languages.js';
 import * as T from '/game/vendor/three.module.min.js';
 import {createBoat} from '/engine/boats.js';
 import {channels, colours, readPaint} from './paint.mjs';
 
 import {remember} from '/hub/receipts.mjs';
+const code=readLanguage('vi');
+const column=['km','lo','th'].indexOf(code);
+// Keep these controls local to the Boatyard. A paint name may also be a
+// river name in the main game, so never rewrite player input or file data.
+const captions={
+  'LOCAL':['លើម៉ាស៊ីន','ໃນເຄື່ອງ','ในเครื่อง'],
+  'Boatyard':['រោងទូក','ອູ່ເຮືອ','อู่เรือ'],
+  'Shape':['ទម្រង់','ຮູບຊົງ','รูปทรง'],
+  'Rails':['គែម','ຂອບ','ขอบเรือ'],
+  'Bow lift':['កម្ពស់ក្បាលទូក','ຄວາມສູງຫົວເຮືອ','ยกหัวเรือ'],
+  'Stripe':['ឆ្នូត','ລາຍ','แถบสี'],
+  'Ink':['ខ្មៅ','ດຳ','ดำ'],
+  'Shadow':['ស្រមោល','ເງົາ','เงา'],
+  'Rotate boat':['បង្វិលទូក','ໝຸນເຮືອ','หมุนเรือ'],
+  'Boat preview':['មើលទូក','ເບິ່ງເຮືອ','ตัวอย่างเรือ'],
+  'Reset':['កំណត់ឡើងវិញ','ຕັ້ງໃໝ່','คืนค่า'],
+  'Open boat':['បើកគំរូ','ເປີດແບບ','เปิดแบบ'],
+  'Save boat':['រក្សាទុក','ບັນທຶກ','บันทึกแบบ'],
+  'Try solo':['សាកល្បង','ລອງຂັບ','ลองขับ'],
+  'Submit for review':['ផ្ញើពិនិត្យ','ສົ່ງໃຫ້ກວດ','ส่งให้ตรวจ'],
+  'Submit':['ផ្ញើ','ສົ່ງ','ส่ง'],
+  'Design name':['ឈ្មោះគំរូ','ຊື່ແບບ','ชื่อแบบ'],
+  'Artist alias':['ឈ្មោះហៅក្រៅ','ນາມແຝງ','นามแฝง'],
+  'My original design. Show in this local gallery if approved.':['ខ្ញុំរចនាផ្ទាល់។ អាចបង្ហាញលើម៉ាស៊ីននេះ បើបានអនុម័ត។','ຂ້ອຍອອກແບບເອງ. ສະແດງໃນເຄື່ອງນີ້ໄດ້ເມື່ອອະນຸມັດ.','ฉันออกแบบเอง อนุญาตให้แสดงในแกลเลอรีของเครื่องนี้เมื่อผ่านการตรวจ'],
+  'Original boat restored.':['ស្ដារទូកដើមរួច។','ຄືນຄ່າເຮືອເດີມແລ້ວ','คืนค่าเรือเดิมแล้ว'],
+  'Boat loaded.':['បើកទូករួច។','ເປີດເຮືອແລ້ວ','เปิดแบบแล้ว'],
+  'Invalid boat file. Your colours are unchanged.':['ឯកសារមិនត្រឹមត្រូវ។ ពណ៌នៅដដែល។','ໄຟລ໌ບໍ່ຖືກຕ້ອງ. ສີຍັງຄືເກົ່າ','ไฟล์ไม่ถูกต้อง สียังเหมือนเดิม'],
+  'Pending local review':['រង់ចាំពិនិត្យលើម៉ាស៊ីន','ລໍຖ້າກວດໃນເຄື່ອງ','รอตรวจในเครื่อง'],
+  'Saved without tracking':['រក្សាទុករួច តាមដានមិនបាន','ບັນທຶກແລ້ວ ຕິດຕາມບໍ່ໄດ້','บันทึกแล้ว ติดตามไม่ได้'],
+  'Check the fields and retry.':['ពិនិត្យទិន្នន័យ ហើយសាកម្ដងទៀត។','ກວດຂໍ້ມູນແລ້ວລອງໃໝ່','ตรวจข้อมูลแล้วลองอีกครั้ง'],
+  'Drag the slider to turn the boat. Your design stays on this device.':['អូសរបារដើម្បីបង្វិលទូក។ គំរូនៅលើឧបករណ៍នេះ។','ລາກແຖບເພື່ອໝຸນເຮືອ. ແບບຢູ່ໃນເຄື່ອງນີ້.','เลื่อนแถบเพื่อหมุนเรือ แบบของคุณจะอยู่ในเครื่องนี้']
+};
+const t=(en,vi)=>code==='vi'?vi:captions[en]?.[column]??phrase(en,code);
+document.documentElement.lang=code;
+document.title='MekongDrift · '+t('Boatyard','Xưởng thuyền');
+
 const find = selector => document.querySelector(selector);
 const canvas = find('canvas');
 const status = find('[role=status]');
@@ -46,7 +83,7 @@ function repaint() {
   boat = new T.Group();
   const design = selection();
   find('header span').textContent = design.profile.toUpperCase() + ' / ' +
-    (localStorage.getItem('mekong.lang') === 'en' ? 'LOCAL' : 'TRÊN MÁY');
+    t('LOCAL','TRÊN MÁY');
   const model = createBoat({}, {...design, palette: colours(design)});
   // Rotate around the whole craft, including the long drive shaft.
   model.position.z = -new T.Box3().setFromObject(model).getCenter(new T.Vector3()).z;
@@ -96,29 +133,27 @@ find('#save').onclick = () => {
 repaint();
 new ResizeObserver(render).observe(canvas);
 
-const en = localStorage.getItem('mekong.lang') === 'en';
-const t = (english, vietnamese) => en ? english : vietnamese;
-document.documentElement.lang = t('en','vi');
-if (!en) {
-  find('h1').textContent = 'Xưởng thuyền';
-  document.querySelectorAll('fieldset label').forEach((label,i) =>
-    label.firstChild.nodeValue = ['Dáng','Viền','Độ cao mũi'][i]);
-  [...find('#trim').options].forEach((o,i) => o.textContent=['Sọc','Vàng','Đen'][i]);
-  find('#turn').setAttribute('aria-label','Xoay thuyền');
-  canvas.setAttribute('aria-label','Mẫu thuyền');
-  document.querySelectorAll('section label').forEach((label,i) =>
-    label.firstChild.nodeValue = ['Thân','Màu tối','Sọc'][i]);
-  find('#reset').textContent = 'Đặt lại';
-  find('#open').textContent = 'Mở mẫu';
-  find('#save').textContent = 'Lưu mẫu ↓';
-  find('#tryPaint').textContent = 'Thử đua đơn →';
-  find('#send').textContent = 'Gửi duyệt';
-  find('#submit').textContent = 'Lưu trên máy';
-  status.textContent = 'Kéo thanh trượt để xoay thuyền. Mẫu sơn chỉ lưu trên máy này.';
+find('h1').textContent=t('Boatyard','Xưởng thuyền');
+function nameFields(selector,labels){
+  document.querySelectorAll(selector).forEach((label,i)=>label.firstChild.nodeValue=t(...labels[i]));
 }
+nameFields('fieldset label',[['Shape','Dáng'],['Rails','Viền'],['Bow lift','Độ cao mũi']]);
+nameFields('section label',[['Hull','Thân'],['Shadow','Màu tối'],['Stripe','Sọc']]);
+[...find('#trim').options].forEach((o,i)=>o.textContent=t(o.textContent,['Sọc','Vàng','Đen'][i]));
+find('#turn').setAttribute('aria-label',t('Rotate boat','Xoay thuyền'));
+canvas.setAttribute('aria-label',t('Boat preview','Mẫu thuyền'));
+find('#reset').textContent=t('Reset','Đặt lại');
+find('#open').textContent=t('Open boat','Mở mẫu');
+find('#save').textContent=t('Save boat','Lưu mẫu')+' ↓';
+find('#tryPaint').textContent=t('Try solo','Thử đua đơn')+' →';
+find('#send').textContent=t('Submit for review','Gửi duyệt');
+find('#submit').textContent=t('Submit','Lưu trên máy');
+status.textContent=t(status.textContent,'Kéo thanh trượt để xoay thuyền. Mẫu sơn chỉ lưu trên máy này.');
+find('form a').textContent=t('My submissions','Bài đã gửi')+' →';
 const form = find('form');
 form.elements.title.placeholder = t('Design name','Tên mẫu');
 form.elements.artist.placeholder = t('Artist alias','Bút danh');
+for(const input of [form.elements.title,form.elements.artist])input.setAttribute('aria-label',input.placeholder);
 find('#rights').textContent = t('My original design. Show in this local gallery if approved.',
   'Tôi tự thiết kế mẫu này và đồng ý trưng bày trên máy sau khi duyệt.');
 const draft = sessionStorage.getItem('studio.paint');

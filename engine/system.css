@@ -47,7 +47,7 @@ body {background:var(--deep);color:var(--paper)}
 }
 :is(.tools,.panel,#atlas,.launch) button:is(.round,#lang,#rank) {
   min-width:var(--hit);min-height:var(--hit);flex-shrink:0;
-  background:#081c2ae6;border-color:var(--line);box-shadow:0 2px 6px #0002
+  background:var(--tool-fill,#081c2ae6);border-color:var(--line);box-shadow:0 2px 6px #0002
 }
 .tools #sound[aria-pressed=true] {color:var(--foam);border-color:var(--foam)}
 :is(.launch .row,.panel,#atlas,#mooring,#ticket) button.gold {

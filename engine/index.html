@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/engine/lobby.css">
 <link rel="stylesheet" href="/engine/race-ui.css">
 <link rel="stylesheet" href="/engine/journey-ui.css">
+<link rel="stylesheet" href="/engine/polish.css">
 </head><body data-mode="dock">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></symbol>
@@ -55,7 +56,7 @@
  <button class="round" id="camera" aria-label="Change camera" title="Camera · C" hidden><svg><use href="#cameraIcon"/></svg></button>
  <button class="round" id="extras" aria-label="More" aria-expanded="false">•••</button>
  <button class="round" id="sound" aria-label="Engine sound" aria-pressed="false"><svg><use href="#speaker"/></svg></button>
- <button class="round" id="fx" aria-controls="settings" aria-label="Settings" aria-expanded="false"><svg><use href="#sliders"/></svg></button>
+ <button class="round" id="fx" aria-haspopup="dialog" aria-controls="settings" aria-label="Settings" aria-expanded="false"><svg><use href="#sliders"/></svg></button>
  <button class="round" id="pause" aria-label="Pause" hidden><svg><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
  </div>
 </header>
@@ -156,7 +157,7 @@
 <button id="raceFriend" class="gold"></button><div id="soloLink" class="or"></div>
 <input readonly id="ticketURL"><div class="row"><button class="gold" id="copyCourse"></button><button id="nativeCourse"></button></div>
 <p id="copyStatus" role="status"></p></dialog>
-<aside hidden id="settings" aria-labelledby="optionsTitle" class="panel"><div class="row"><b id="optionsTitle" data-no-translate>Settings</b><button class="round" id="closeFx" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
+<aside hidden id="settings" role="dialog" aria-labelledby="optionsTitle" class="panel"><div class="row"><b id="optionsTitle" data-no-translate>Settings</b><button class="round" id="closeFx" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
  <nav id="presets" aria-label="Ride quality"><button>Basic</button><button>Comfort</button><button>Cinematic</button></nav><p id="presetHint" aria-live="polite"></p>
  <div class="preferences" data-no-translate>
   <button id="engineAudio" aria-pressed="false"><span></span><b aria-hidden="true"></b></button>

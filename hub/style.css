@@ -57,3 +57,8 @@ nav :focus-visible,main :focus-visible{outline:3px solid #70f1da;outline-offset:
  .hero .actions .ghost{padding:0 7px;text-align:center;line-height:1.3}
 }
 @media(prefers-reduced-motion:reduce){a,button{transition:none}}
+
+/* Keep short translated links large enough to tap. */
+nav a:not(.mark),footer a {display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+footer a:focus-visible {outline:3px solid #76f2d5;outline-offset:2px}
+@media(max-width:720px){nav a:not(.mark){min-height:44px}}

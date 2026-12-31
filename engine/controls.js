@@ -9,7 +9,7 @@ export function helm(canvas,state,rotate,wake,onChange){
  function input(){
    let best=-1,out=0;
    for(const {stamp,dir} of contacts.values())if(stamp>best){best=stamp;out=dir}
-   for(const [k,stamp] of keys)if(stamp>best){best=stamp;out=side(k)}
+   for(const {stamp,dir} of keys.values())if(stamp>best){best=stamp;out=dir}
    return out;
  }
  function draw(){
@@ -50,9 +50,13 @@ export function helm(canvas,state,rotate,wake,onChange){
  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{contacts.delete(e.pointerId);draw()},{capture:true});
  window.addEventListener('blur',clear);
  window.addEventListener('keydown',e=>{
-    if(racing()&&side(e.code)&&e.target.tagName!=='INPUT'){
-      e.preventDefault();if(!e.repeat){keys.set(e.code,++last);draw()}
-    }
+    if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(!racing()||e.target.closest('input,textarea,select,dialog,aside,[contenteditable=true]'))return;
+    const activate=e.code==='Space'||e.code==='Enter';
+    const dir=activate?(e.target===left?-1:e.target===right?1:0):side(e.code);
+    if(!dir)return;
+    e.preventDefault();
+    if(!e.repeat){keys.set(e.code,{stamp:++last,dir});draw()}
  });
  window.addEventListener('keyup',e=>{keys.delete(e.code);draw()});
  return {input,clear};

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Interface 06 · Local review
+
+- Steering, braking and keyboard shortcuts respect the active panel. Open More with Space, close it with Escape and use F to return from Settings.
+- Focus stays visible in scrollable panels and follows your selection in River Passport. Small screens have larger targets for map credits, community links and Boatyard controls.
+- The Boatyard follows the selected language, including Khmer, Lao and Thai. Garage and invite copy now covers additional translated hints.
+- A brighter More button, clearer paint tick and solid settings panel make choices easier to see. Reduced motion steadies the dock and both the cockpit and cinematic views.
+
 ### Interface 05 · Local review
 
 - See which stars you have earned on the dock. Open your current goal to review all three challenges, switch courses or check your online scores.

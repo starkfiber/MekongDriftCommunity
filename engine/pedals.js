@@ -52,7 +52,10 @@ export function pedals(enabled, changed, language, steering=()=>0) {
   window.addEventListener('keyup',e=>release(e.code));
   gas.onclick = () => {if(enabled() && pointer===undefined)set(power === 0 ? 3 : 0)};
   window.addEventListener('keydown', e => {
-    if (!enabled() || e.repeat || e.target.closest('input,textarea,select,dialog,aside')) return;
+    if (!enabled() || e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest('input,textarea,select,dialog,aside,[contenteditable=true]')) return;
+    // Let keyboard users activate the focused toolbar action with Space.
+    if (e.code === 'Space' && e.target.closest('button:focus-visible:not(#brake)')) return;
     if (e.code === 'Space' || e.code === 'KeyS' || e.code === 'ArrowDown') begin(e.code);
     else if(pointer!==undefined)return;
     else if (e.code === 'KeyW' || e.code === 'ArrowUp') set(0);

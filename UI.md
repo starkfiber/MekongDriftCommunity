@@ -62,7 +62,17 @@ The finish panel reads the completed race and its reward receipt. The total alre
 
 Rematch counts use pilots still seated, even when the result table lists someone who left. The server starts a fresh round. Invite rooms require fresh Ready choices and the host starts the race. Public rooms count down automatically when enough pilots remain.
 
+## Keyboard and motion
+
+- On a focused steering arrow, hold Space or Enter to turn. A, D and the arrow keys still steer during play. Space activates a focused button. Use S or Down to brake independently of toolbar focus.
+- F opens Settings. Tab and Shift+Tab cycle within it. F or Escape returns to the toolbar or an available pause action. Opening Settings clears held input. The race clock keeps its existing behaviour.
+- Escape closes More before it opens Pause. Changes in River Passport keep focus at the country, journey or pier being edited.
+- Keep focus inside clipped scroll views. Check the actual fill and foreground together. An inherited toolbar style previously made the active More dots almost invisible.
+- Reduced motion removes decorative menu animation, cinematic swing and cockpit heave. The camera continues to track the player, river grade and turns. The in-game setting takes precedence over the system preference.
+
 ## Local checks
+
+Start this preview with `PORT=8718 node server.mjs`. Run `PORT=8718 node tests/polish.cjs` with the existing Chrome and Playwright setup. It checks all five languages in short landscape, keyboard isolation, two sample backgrounds, return focus and map paging. Run `PORT=8718 node tests/race-hud.cjs` for in-race touch and keyboard checks. Keep the full multiplayer frame sample separate from other browser work.
 
 For the course journey, run `PORT=8716 node server.mjs` in this worktree. In a second terminal set `export PORT=8716`. Run `node tests/circuit.cjs` and `node tests/journey-ui.cjs` for saved progress, repeat finishes, the circuit reward and Endless. With an empty local queue, run `node tests/public-race.cjs` and `FULL_RACE=1 node tests/desktop-race.cjs` separately to verify results, votes and the next launch. Each uses disposable browser profiles.
 

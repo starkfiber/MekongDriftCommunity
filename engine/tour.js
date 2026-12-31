@@ -91,9 +91,9 @@ export function makeTrip(r,f=0,sign=1,taken=new Set()){
 
 // Each river has its own bookmark. Save only at landmarks, pauses or on
 // leaving a page, never on every steering tick.
-export function explorer({save,lang,persist,launch}){
+export function explorer({save,lang,persist,launch,translate}){
  const $=s=>document.querySelector(s);
- const t=(en,vi)=>lang==='vi'?vi:en;
+ const t=translate??((en,vi)=>lang==='vi'?vi:en);
  const atlas=document.createElement('dialog');
  atlas.id='atlas';atlas.setAttribute('aria-labelledby','chartName');
  atlas.innerHTML=`<div class="row"><small>${t('Free ride','Du ngoạn')} &nbsp; / &nbsp; <span id="found"></span></small><button id="pageRivers" aria-label="${t('More rivers','Các sông khác')}"></button><button id="closeChart" class="round" aria-label="${t('Close map','Đóng bản đồ')}"><svg><use href="#close"/></svg></button></div>
@@ -174,7 +174,10 @@ export function explorer({save,lang,persist,launch}){
    next.hidden=pages<2;
    next.textContent=t('More','Thêm')+'  '+(page+1)+'/'+pages+' ›';
    next.setAttribute('aria-label',t('More rivers','Các sông khác')+' '+(page+1)+' / '+pages);
-   next.onclick=()=>choose(rivers[((page+1)%pages)*6]);
+   next.onclick=()=>{
+     choose(rivers[((page+1)%pages)*6]);
+     $('#charts').scrollTop=0;
+   };
    const last=save.charts[r.id];
    $('#job').value='free';
    f=last?.f??0;sign=last?.sign||1;

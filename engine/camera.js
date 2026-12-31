@@ -27,7 +27,12 @@ export function rig(cam,reduced){
      push=0;boosting=p.boost>0;
      // Eye just ahead of the pilot's visor, with a stabilized horizon.
      goal.set(0,p.build.hull===1?1.25:p.build.hull===2?1.45:1.33,.382);
-     goal.applyQuaternion(vessel.quaternion).add(vessel.position);
+     if(reduced){
+       // Follow yaw and the actual river grade without inheriting wave heave or roll.
+       goal.x=vessel.position.x+sin(yaw)*goal.z;
+       goal.z=vessel.position.z+cos(yaw)*goal.z;
+       goal.y+=.028;
+     }else goal.applyQuaternion(vessel.quaternion).add(vessel.position);
      const a=-yaw*.53+heading*.47;
      aim.set(goal.x+sin(a)*10,goal.y-(portrait?2.14:1.48),goal.z-cos(a)*10);
      fov=portrait?89:75;roll=wind*vessel.rotation.z*.34;
@@ -41,7 +46,7 @@ export function rig(cam,reduced){
      const strength=cinematic||low?1:view===0?.48:0;
      const snap=push>0&&!reduced&&quality===2?sin(2*Math.PI*u)*sin(Math.PI*u)*strength:0;
      const length=(wide?12.2:low?8.1:cinematic?8.9:portrait?10.6:9.55)-snap*1.65;
-     const arm=low?(portrait?1.6:2.2):cinematic?(portrait?2.1:3.64)*sin(.41*t+.93)*(reduced?.4:1):0;
+     const arm=low?(portrait?1.6:2.2):cinematic&&!reduced?(portrait?2.1:3.64)*sin(.41*t+.93):0;
      const depth=d-length*cos(heading*.69);
      const rim=c.width(depth)-2.7,mid=c.center(depth);
      // Keep impacts in view on narrow screens, where the bank can occupy

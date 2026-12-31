@@ -425,10 +425,26 @@ tracks.addEventListener('pointerup',e=>{
  if($('#prev').offsetWidth&&abs(dx)>35&&abs(dx)>abs(dy)*1.6)$(dx<0?'#next':'#prev').click();
 });
 document.addEventListener('pointerdown',e=>{if(!$('#settings').hidden&&!e.target.closest('#settings,#fx'))settings(false)});
-function settings(open){show('#settings',open);$('#fx').setAttribute('aria-expanded',open);if(open)$('#presets [aria-pressed=true]')?.focus({preventScroll:true})}
+let settingsOrigin;
+function settings(open){
+ const panel=$('#settings');
+ show('#settings',open);
+ $('#fx').setAttribute('aria-expanded',open);
+ if(open){
+   settingsOrigin=document.activeElement;
+   clearInputs();
+   panel.scrollTop=0;
+   $('#presets [aria-pressed=true]')?.focus();
+ }
+}
 function closeSettings(){
  settings(false);
- ($('#fx').offsetWidth?$('#fx'):$('#extras')).focus({preventScroll:true});
+ // Compact pause and finish layouts can hide the entire toolbar.
+ for(const el of [$('#fx'),$('#extras'),settingsOrigin,$('#again'),$('#go')]){
+   if(!el?.offsetWidth||getComputedStyle(el).visibility==='hidden')continue;
+   el.focus();
+   if(document.activeElement===el)break;
+ }
 }
 $('#fx').onclick=()=>settings($('#settings').hidden);
 $('#closeFx').onclick=closeSettings;
@@ -509,7 +525,11 @@ extras.onclick=()=>fold(!document.body.classList.contains('moreTools'));
 document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('#extras,#wave,#trade,#sound,#fx,#settings'))fold();
 });
-for(const id of ['#wave','#trade','#sound','#fx'])$(id).addEventListener('click',()=>fold());
+for(const id of ['#wave','#trade','#sound','#fx'])$(id).addEventListener('click',e=>{
+ const restore=extras.offsetWidth&&e.currentTarget===document.activeElement;
+ fold();
+ if(restore)extras.focus({preventScroll:true});
+});
 function setMode(s){
  fold();
  if(s==='done')together.leave();
@@ -608,7 +628,7 @@ const noonLight=new T.Color(0xfff4de),noonMist=new T.Color(0xc9e7f4);
 function daylight(c,d){
  return Math.sin(Math.PI*c.fraction(d))**2;
 }
-const atlas=explorer({save,lang,persist,launch:castOff});
+const atlas=explorer({save,lang,persist,launch:castOff,translate:t});
 const together=crewLink({scene,t,onAnchor:anchor,notify:msg=>{
  player.msg=msg;player.flash=2;
  if(mode==='moored')write('#pierNews',msg);
@@ -866,11 +886,17 @@ $('#pause').onclick=pause;function interrupted(){clearInputs();if(film){
 window.addEventListener('blur',interrupted);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted();else sound.wake()});
 window.onkeydown=e=>{
- if(ticket.open)return;
- if(document.querySelector('#crewDialog[open]'))return;
+ if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
+ if(document.querySelector('dialog[open]'))return;
+ if(!$('#settings').hidden){
+   if(e.code==='Escape'||e.code==='KeyF')closeSettings();
+   return;
+ }
+ if(e.code==='Escape'&&document.body.classList.contains('moreTools')){
+   fold();extras.focus({preventScroll:true});return;
+ }
  if(mode==='moored'&&!$('#atlas').open){if(e.code==='Escape'||e.code==='KeyP')stopover.cancel();return}
  if(film&&e.code==='KeyP'){if(!film.live)toggleFilm();return}
- if($('#atlas').open||$('#logbook').open||e.repeat||e.isComposing)return;
  if(e.target.tagName==='INPUT'){
    if(e.code==='Escape'&&mode==='lobby'){
      e.preventDefault();
@@ -881,12 +907,10 @@ window.onkeydown=e=>{
    }
    return;
  }
- if(e.code==='Escape'&&!$('#settings').hidden)closeSettings();
- else if(!$('#settings').hidden&&e.code!=='KeyF')return;
- else if(e.code==='Escape'||e.code==='KeyP'){
+ if(e.code==='Escape'||e.code==='KeyP'){
    if(mode==='pause')setMode(beforePause);else if(mode==='shop'||mode==='lobby')dock();else pause();
  }else if(e.code==='KeyB')anchor();
- else if(e.code==='KeyF')settings($('#settings').hidden);
+ else if(e.code==='KeyF'){fold();settings(true)}
  else if(e.code==='KeyC'&&!$('#camera').hidden)$('#camera').click();
  else if(e.code==='Enter'&&!e.target.closest('button,a,select,textarea')){if(mode==='dock')$('#go').click();else if(!$('#dialog').hidden)$('#again').click()}
 };
@@ -1071,7 +1095,8 @@ function draw(dt){
  const view=mode==='dock'||mode==='shop'||mode==='lobby',still=(mode==='pause'&&phase!=='online')||mode==='pass'||mode==='done';
  const d=view?[510,68,274,187,0][room?.course??save.index]:p.d,x=view?course.center(d):p.x;
  const angle=[.34,-.09,.11,.14,0][room?.course??save.index]+(reduced?0:(mode==='dock'?.157:.065)*sin(worldTime*.245));
- if(!still)worldTime+=dt;else dt=0;
+ if(still)dt=0;
+ else if(!view||!reduced)worldTime+=dt;
  const t=worldTime,portrait=cam.aspect<1,wide=cam.aspect>1.76,shopView=mode==='shop';
  if(phase==='online'){adjustX*=Math.exp(-dt*19);adjustD*=Math.exp(-dt*19)}
  if(mode==='moored'&&course.inside){
@@ -1080,9 +1105,9 @@ function draw(dt){
  p.ride=ride(p,course,dt,!view);
  if(!view&&course.rapids?.splash)p.ride={...p.ride,slam:max(p.ride.slam,course.rapids.splash),wet:1};
  racer.visible=view||!p.wreck;
- racer.position.set(x,view?.028+.033*sin(t*4):.028+p.ride.lift+.42*p.heave,-d);
+ racer.position.set(x,view?.028+(reduced?0:.033*sin(t*4)):.028+p.ride.lift+.42*p.heave,-d);
  if(!view&&phase==='online'){racer.position.x+=adjustX;racer.position.z-=adjustD}
- if(view)racer.rotation.set(.007,shopView&&driverView?2.78+orbit:-angle+2.08+(shopView?orbit:0),.012*sin(t*2),'YXZ');
+ if(view)racer.rotation.set(.007,shopView&&driverView?2.78+orbit:-angle+2.08+(shopView?orbit:0),reduced?0:.012*sin(t*2),'YXZ');
  else racer.rotation.set(p.pitch+p.ride.pitch+(course.rapids?.pitch||0),p.yaw,p.roll+p.ride.roll,'YXZ');
  racer.userData.tail.rotation.y=steer*(.25+.20*(p.skid||0));
  racer.userData.pose?.(steer,p.roll,p.ride.slam,t,v);
@@ -1091,7 +1116,7 @@ function draw(dt){
  if(mode==='moored'){
    const clock=together.clock(course);
    if(clock!==undefined)weather(course,p,clock);
-   racer.position.y+=.038*sin(t*2.3);racer.rotation.z+=.018*sin(t*1.65);
+   if(!reduced){racer.position.y+=.038*sin(t*2.3);racer.rotation.z+=.018*sin(t*1.65)}
    stopover.update(dt);
  }
  if(course.tour)together.update(course,p,dt);
