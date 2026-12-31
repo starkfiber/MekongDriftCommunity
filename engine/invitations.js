@@ -26,3 +26,22 @@ export function withoutRoom(address) {
   if (/^#room(?:=|$)/i.test(url.hash)) url.hash = '';
   return url.pathname + url.search + url.hash;
 }
+
+// People paste the full WhatsApp message, including newlines and punctuation.
+// Only read codes, never navigate to or fetch any pasted URL.
+export function pastedRoom(message) {
+  const text = message.replace(/[\u200b-\u200f\ufeff]/g,'').trim();
+  if (valid.test(text.toUpperCase())) return text.toUpperCase();
+  const candidates = [];
+  for (const match of text.matchAll(/https?:\/\/[^\s<>]+/gi)) {
+    try {
+      const code = readInvitation(match[0].replace(/[.,;!?)\]]+$/, ''));
+      if (code !== null) candidates.push(code);
+    } catch { return ''; }
+  }
+  for (const match of text.matchAll(/(?:^|\s)(?:room|phòng|code|#)\s*[:#-]?\s*([a-z2-9]{6})(?!\w)/gi)) {
+    candidates.push(match[1].toUpperCase());
+  }
+  const [code] = candidates;
+  return valid.test(code) && candidates.every(value => value === code) ? code : '';
+}

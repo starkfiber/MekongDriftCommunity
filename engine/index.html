@@ -65,27 +65,31 @@
  </div>
 </main>
 <div id="courseKey"><span></span><b></b></div>
-<section id="lobby" hidden>
- <div class="row"><small id="raceLabel">MekongDrift</small><button class="round" id="exitRoom" aria-label="Leave room"><svg><use href="#close"/></svg></button></div>
- <h2 id="roomTitle">Online race</h2>
+<section id="lobby" aria-labelledby="roomTitle" hidden>
+ <div id="raceHead">
+ <div class="row"><small id="raceLabel" data-no-translate></small>
+ <span id="linkQuality" role="status" hidden data-no-translate><i></i><span id="linkText"></span></span><button class="round" id="exitRoom" aria-label="Leave room"><svg><use href="#close"/></svg></button></div>
+ <div class="raceHeading"><h2 id="roomTitle">Online race</h2><strong id="seatCount"></strong></div>
+ <svg id="riverTrace" viewBox="-4 -2 107 34" aria-hidden="true"><polyline id="riverLine"/></svg>
  <p id="roomCourse"></p>
+ </div>
+ <p id="netStatus" role="status"></p>
  <div id="joinPanel">
    <button class="gold" id="create">Create room <svg><use href="#arrow"/></svg></button>
    <div class="or">or join a friend</div>
-   <form id="joinForm" class="row"><input id="code" aria-label="Six-character room code" maxlength="512" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Room code"><button id="join">Join</button></form>
+   <form id="joinForm" class="row"><input id="code" aria-label="Room code or invite" maxlength="512" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Room code or invite"><button id="join">Join</button></form>
    <div id="publicRace">
     <div class="row"><button id="quick"></button><button id="watch"></button></div>
     <p id="publicHint"></p>
    </div>
  </div>
  <div id="seats" hidden>
-  <div class="row" id="invitation"><strong id="roomCode"></strong><button id="invite"><svg><use href="#copy"/></svg>Copy invite</button><button hidden id="sendRoom" aria-label="Share room"><svg><use href="#send"/></svg></button></div>
+  <div class="row" id="invitation"><div><small id="codeLabel" data-no-translate></small><strong id="roomCode"></strong></div><button id="invite"><svg><use href="#copy"/></svg><span id="inviteLabel" data-no-translate></span></button><button hidden id="sendRoom" aria-label="Share room"><svg><use href="#send"/></svg></button></div>
   <input id="inviteFallback" aria-label="Invitation link" readonly hidden>
   <div id="names"></div>
-  <p id="roomRule"></p><button id="filmNet" hidden></button>
+  <p id="roomRule" role="status"></p><button id="filmNet" hidden></button>
   <div class="row"><button id="ready" class="gold">Ready</button><button id="launch" hidden>Start race</button><button id="rematch" hidden>Rematch</button></div>
  </div>
- <p id="netStatus" role="status"></p>
 </section>
 <section id="shop" hidden>
  <small>Boat garage &nbsp; / &nbsp; <span id="credits"></span></small>
@@ -100,7 +104,7 @@
  <button id="advance" hidden></button><button id="end" hidden>Finish cruise &amp; collect credits</button><div class="row"><button id="again" class="gold"></button><button id="home">Dock</button></div>
 </section>
 <section id="broadcast" hidden><div><small id="onAir"></small><strong id="filmScore"></strong><progress id="filmProgress" max="1" value="0"></progress></div><button id="highlight" hidden></button><button id="angle"></button><button id="follow" hidden></button><button id="raceFilm" class="gold" hidden></button><button id="filmPause"></button><button id="filmRate"></button><button id="clip"></button><button id="copyFilm"></button><button id="stopFilm">✕</button></section><div id="racing" hidden>
- <button id="trade" hidden></button><button id="anchorBoat" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M7 11h10M2 14q10 15 20 0M2 19v-5h5m10 0h5v5"/></svg><span id="anchorText"></span></button><button id="wave" hidden></button><div id="crossing"></div><div id="hurt"></div><div id="message" aria-live="polite"></div><div id="viewName"></div><div id="notice"></div><div id="standings"></div><div id="guide"></div><div id="lead"></div>
+ <button id="trade" hidden></button><button id="anchorBoat" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M7 11h10M2 14q10 15 20 0M2 19v-5h5m10 0h5v5"/></svg><span id="anchorText"></span></button><button id="wave" hidden></button><div id="crossing"></div><div id="hurt"></div><div id="message" aria-live="polite"></div><div id="viewName"></div><div id="notice" role="status"></div><div id="standings"></div><div id="guide"></div><div id="lead"></div>
  <div id="pedals" hidden><button id="brake"></button><button id="gas"></button></div>
  <footer><button id="left" aria-label="Steer left"><svg><use href="#chev"/></svg></button><div><strong id="speed"></strong> km/h<small id="condition"></small><div id="driftGauge" hidden><i></i></div><div id="hull"><span id="health">Hull 100</span><div><i></i></div></div></div><button id="right" aria-label="Steer right"><svg><use href="#chev"/></svg></button></footer>
 </div>
