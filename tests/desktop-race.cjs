@@ -1,7 +1,7 @@
 // Run beside PORT=8696 node server.mjs. Everything stays on loopback.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const url='http://127.0.0.1:8696/mekongdrift';
+const url='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
 const both=(pages,fn)=>Promise.all(pages.map(fn));
 const racing=p=>p.waitForSelector('body[data-mode=run]');
 const moving=p=>p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15);
@@ -113,10 +113,13 @@ async function run(){
      assert.equal(standings[0].length,2);
      assert.deepEqual(standings[0],standings[1]);
      assert(standings[0].every(([,score])=>score.includes('pts')));
-     if(process.env.CAPTURE)await host.screenshot({path:process.env.CAPTURE+'/results.jpg'});
+     if(process.env.CAPTURE)await host.screenshot({path:process.env.CAPTURE+'/private-results.jpg'});
      console.log('PASS both finished, same results',standings[0]);
      await guest.keyboard.press('Enter');
      await guest.waitForSelector('#rematch:disabled');
+     await both(pages,p=>p.waitForFunction(()=>document.querySelector('#rematch').textContent.includes('1/2')));
+     if(process.env.CAPTURE)await guest.screenshot({path:process.env.CAPTURE+'/vote.jpg'});
+     console.log('PASS both see 1/2 after guest vote');
      await host.keyboard.press('Enter');
      await both(pages,async p=>{
        await p.waitForSelector('#ready[aria-pressed=false]');

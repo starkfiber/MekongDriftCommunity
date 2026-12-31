@@ -27,6 +27,16 @@ async function inspect(page,stage) {
       if(box(title).bottom>box(document.querySelector('.launch')).top)issues.push('title overlaps courses');
       const name=document.querySelector('#routes [aria-pressed=true] b');
       if(box(name).width>box(name.parentElement).width-8)issues.push('course name clipped');
+      for(const card of document.querySelectorAll('#routes button')){
+        const medals=box(card.querySelector('.medals'));
+        if(!medals.width)continue;
+        for(const item of card.querySelectorAll('small,svg,b,span:not(.medals)')){
+          const r=box(item);
+          if(Math.min(medals.right,r.right)-Math.max(medals.left,r.left)>1&&
+             Math.min(medals.bottom,r.bottom)-Math.max(medals.top,r.top)>1)
+            issues.push(card.dataset.scene+' stars overlap '+item.tagName);
+        }
+      }
     }
     return issues;
   });

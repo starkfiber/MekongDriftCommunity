@@ -1,7 +1,7 @@
 // Exercise old browser saves without sending a finish to a race server.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const base='http://127.0.0.1:8696/mekongdrift';
+const base='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
 async function check(){
  const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']});
  try{
@@ -35,6 +35,18 @@ async function check(){
      if(marks.length===4&&lang==='en')assert.match(await page.innerText('#circuitPrize'),/Next finish/);
      await page.waitForFunction(()=>document.querySelector('#target').textContent.length>0);
      assert(await page.isHidden('#week'));
+     const original=await page.evaluate(()=>localStorage.getItem('mekong.drift.v2'));
+     for(const id of ['showCircuit','showBoards','showGoals']){
+       await page.click('#'+id);
+       const section=await page.getAttribute('#'+id,'aria-controls');
+       await page.waitForFunction(id=>document.activeElement.id===id,section);
+       assert.equal(await page.getAttribute('#'+id,'aria-current'),'location');
+       assert.equal(await page.locator('#'+section).evaluate(el=>{
+         const page=el.parentElement.getBoundingClientRect(),r=el.getBoundingClientRect();
+         return r.top<page.bottom&&r.bottom>page.top;
+       }),true);
+     }
+     assert.equal(await page.evaluate(()=>localStorage.getItem('mekong.drift.v2')),original);
      console.log('PASS',lang,marks,'card fits, local boards only');
    }
    // Simulated response only, no network or official championship entry.

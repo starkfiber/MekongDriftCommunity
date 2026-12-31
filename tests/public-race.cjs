@@ -2,7 +2,7 @@
 // to simulate jitter without delaying input delivery or changing game time.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const base='http://127.0.0.1:8696/mekongdrift';
+const base='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
 const browsers=[],pages=[],errors=[];
 const both=fn=>Promise.all(pages.map(fn));
 const save=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('mekong.drift.v2')));
@@ -67,7 +67,11 @@ async function run(){
  await both(async p=>{
    await check(p,'#rematch');
    assert.equal((await save(p)).circuit.mask,1);
-   assert.equal((await save(p)).season7.n,1);
+   const saved=await save(p);
+   assert.equal(saved.season7.n,1);
+   assert.equal(await p.innerText('#raceGain .payout strong:first-child'),'+'+saved.credits+' credits');
+   assert.match(await p.innerText('#raceGain .extras'),/Season \+50/);
+   assert.match(await p.innerText('#rematch'),/0\/2/);
    assert.match(await p.innerText('#raceGain'),/1\/4/);
  });
  await capture(host,'results');await capture(guest,'wide-results');
@@ -75,7 +79,15 @@ async function run(){
  await capture(guest,'results-small');
  await check(guest,'#rematch');
  console.log('PASS 50 delayed replies, same scores',scores[0], 'one public finish per player');
- await both(p=>p.click('#exitRoom'));
+ const before=await both(save);
+ await guest.click('#rematch');
+ await host.waitForFunction(()=>document.querySelector('#rematch').textContent.includes('1/2'));
+ await host.click('#rematch');
+ await both(p=>p.waitForSelector('#searchRace'));
+ await both(p=>p.waitForSelector('body[data-mode=run]'));
+ assert.deepEqual(await both(save),before);
+ await both(async p=>{await p.click('#pause');await p.click('#home');await p.waitForSelector('#go')});
+ console.log('PASS public vote, countdown and second race with unchanged rewards');
  await guest.reload();
  await guest.click('#rank');
  await guest.waitForSelector('#circuitRoutes .stamped');

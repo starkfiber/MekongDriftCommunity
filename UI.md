@@ -7,7 +7,7 @@ The boat, the light on the water and the shape of the selected river tell the pl
 | Step | What the player should see | Interaction contract |
 | --- | --- | --- |
 | Arrive | Cần Thơ, the live boat, four ways to play | Solo stays the default. Online opens a room and Explore opens the map. |
-| Pick a race | A numbered still, river line, course name and length | Highlight one course with a checked plate and gold edge. Reuse the centreline in the lobby. Endless shows a sample kilometre. |
+| Pick a race | A numbered still, stars, river line, course name and length | Gold edges identify the selection. Checks mark finishes in the circuit. Reuse the centreline in the lobby. Endless shows a sample kilometre. |
 | Choose a goal | The next star and a separate driving hint | The local duel uses its own turn-taking instruction. The existing game computes all goals. |
 | Prepare | Drift school, Garage, Start race | Keep reading and keyboard order the same. Launch at the right edge, with a single primary button. |
 | Find a crew | Course, status, invite details, Ready | Keep the server’s state visible. Keep Ready and the host’s Start action distinct in private rooms. Preserve the course preference. |
@@ -54,7 +54,17 @@ On short screens the course stretches across both columns. Invitations and actio
 - Keep local Resume in focus. Controls opens the keyboard or touch guide. Tab enters the scrolling guide on shorter screens. Press Escape or P to resume. The online leave menu always shows the running clock warning. Never present frozen scores as live results.
 - Keep HUD updates on the existing schedule. [Race presentation](engine/race-ui.js) owns caption and pause presentation. It does not simulate a turn, move a gate or award points. Tour, school and replay keep their own displays.
 
+## Courses and finishes
+
+Use the arrow beside the solo objective or open Trophies. Goals, Circuit and Online scroll the same record. Keep the course name and race buttons within reach. Stars map to individual tasks in order. A player can complete the second task before the first. Each circuit check means the pilot finished that course. Endless sits below the four stops and has separate goals.
+
+The finish panel reads the completed race and its reward receipt. The total already includes any circuit and season bonuses. The rank meter measures XP within the current rank. Stars count towards licence tiers. A replay or a vote must never pay a second time. The next-course button keeps its existing eligibility and sequential destination.
+
+Rematch counts use pilots still seated, even when the result table lists someone who left. The server starts a fresh round. Invite rooms require fresh Ready choices and the host starts the race. Public rooms count down automatically when enough pilots remain.
+
 ## Local checks
+
+For the course journey, run `PORT=8716 node server.mjs` in this worktree. In a second terminal set `export PORT=8716`. Run `node tests/circuit.cjs` and `node tests/journey-ui.cjs` for saved progress, repeat finishes, the circuit reward and Endless. With an empty local queue, run `node tests/public-race.cjs` and `FULL_RACE=1 node tests/desktop-race.cjs` separately to verify results, votes and the next launch. Each uses disposable browser profiles.
 
 Use a clean loopback origin with `PORT=8714 node server.mjs` for this pass. Run `PORT=8714 node tests/race-hud.cjs` with the existing Chrome and Playwright setup. This covers five languages, touch and keyboard, pause focus and scrolling, stop, restart, drift and a return to the dock. Set CAPTURE to an existing folder for review frames. Compare frame intervals using tests/pace.cjs in isolation on its configured local port. Use FULL_RACE=1 for the full finish and rematch in tests/desktop-race.cjs.
 

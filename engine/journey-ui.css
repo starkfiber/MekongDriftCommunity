@@ -1,0 +1,244 @@
+/* Course marks always follow the three goals, including non-consecutive wins. */
+.medals,#routes .medals {display:inline-flex;gap:2px;font:16px/1 system-ui;color:#90a9b9}
+.medals i {font-style:normal}
+.medals .won {color:var(--gold)}
+#routes .medals {position:absolute;left:53px;top:11px;padding:2px 5px 4px;background:#031422de;border-radius:5px;font-size:14px}
+#routes button[aria-pressed=true] small::before {content:none}
+@media (min-width:1000px) and (max-width:1210px) {
+ #routes .medals {top:12px;font-size:12px}
+ #routes svg {width:21%;right:7px}
+}
+@media (max-width:999px),(max-height:560px) {
+ #routes .medals {left:auto;right:10px;top:42px}
+}
+@media (max-width:480px),(max-height:560px) {
+ #routes .medals {top:7px;right:8px;font-size:13px}
+ #routes svg {display:none}
+}
+@media (max-height:560px) and (orientation:landscape) {
+ #routes .medals {top:auto;bottom:5px;font-size:12px}
+}
+@media (max-height:560px) and (max-width:700px) and (orientation:landscape) {
+ #routes .medals {display:none}
+}
+
+#detail:has(#inspectCourse:not([hidden])) {grid-template-columns:auto minmax(0,1fr) 44px}
+#detail #inspectCourse {grid-area:1/3/3;min-width:44px;height:44px;padding:0;color:var(--foam);background:#071b2999}
+#inspectCourse svg {color:inherit}
+#detail:has(#inspectCourse:not([hidden])) #hint {grid-column:2}
+@media(min-width:1000px) and (min-height:561px) {
+ #detail:has(#inspectCourse:not([hidden])) {justify-self:start}
+}
+@media(max-width:390px) {
+ #detail:has(#inspectCourse:not([hidden])) {grid-template-columns:0 minmax(0,1fr) 44px}
+ #detail>svg {visibility:hidden;width:0}
+}
+
+/* Race slip. Keep the action row in reach while scrolling short displays. */
+#dialog.finishPanel,#logbook.panel {
+ --inset:20px;
+ padding:0;width:min(94vw,720px);max-height:94dvh;border-radius:18px;
+ background:var(--panel);color:var(--paper);font-variant-numeric:tabular-nums;
+ overscroll-behavior:contain;scrollbar-width:thin
+}
+#dialog.finishPanel {
+ width:min(94vw,570px);display:grid;align-items:center;
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ padding:var(--inset) var(--inset) 0;
+ background:linear-gradient(0deg,#0c2232 1%,transparent 82%) top/100% 118px no-repeat,
+   linear-gradient(90deg,#061726ef,#08152465) top/100% 118px no-repeat,
+   var(--course-art) top/100% 118px no-repeat,#0c2232
+}
+#dialog.finishPanel>* {grid-column:1/-1;min-width:0;margin:0}
+#dialog.finishPanel #tag {color:#ffce69;font-size:12px;letter-spacing:.1em;margin:0;text-shadow:0 1px 3px #061420}
+#dialog.finishPanel #headline {
+ color:var(--paper);margin:0 0 8px;line-height:1.1;
+ font-size:clamp(28px,6vw,46px);font-weight:950;font-style:italic;letter-spacing:-.04em
+}
+#splitTimes {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#splitTimes div {display:flex;flex-direction:column;justify-content:end;gap:3px}
+#splitTimes span {color:var(--muted);font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+#splitTimes b {font-size:15px}
+#splitTimes div:first-child b {color:var(--foam)}
+#dialog.finishPanel #info {font-size:14px;color:var(--paper);line-height:1.55;margin:0;white-space:pre-line}
+#dialog.finishPanel .riverGain,#lobby.podium .riverGain {
+ background:#051623;border-radius:10px;padding:13px 16px;margin:0;
+ display:grid;gap:9px;color:var(--muted);font-size:13px
+}
+.riverGain .payout {justify-content:start;gap:6px 15px}
+.riverGain .payout strong {color:var(--foam);font-size:17px}
+.riverGain .payout strong:first-child,.riverGain .payout strong:nth-child(3) {color:var(--gold)}
+.riverGain .level {gap:10px}
+.riverGain .level progress {flex:1;min-width:35px;margin:0}
+.riverGain .stamps b {color:var(--gold)}
+.riverGain .extras {border-top:1px solid var(--line);padding-top:6px;color:var(--foam)}
+#dialog.finishPanel button,#logbook.panel button,#lobby.podium button {
+ height:auto;min-height:44px;line-height:1.25;white-space:normal;padding:9px 10px;overflow-wrap:anywhere
+}
+#dialog.finishPanel #sendGhost {min-width:44px;padding:0}
+#dialog.finishPanel #film,#dialog.finishPanel #advance {margin:0;font-size:15px}
+#dialog.finishPanel #share {font-size:14px}
+#dialog.finishPanel #link {width:100%;margin-top:6px}
+#dialog.finishPanel>.row,#logbook .logActions {
+ background:#0c2232;position:sticky;bottom:0;padding:6px 0 var(--inset);z-index:1
+}
+#dialog.finishPanel>.row button {min-height:50px}
+#dialog.finishPanel {scroll-padding:12px 0 88px}
+#dialog.finishPanel #advance {background:#183341;border-color:#ffce6e91}
+@media(min-width:540px) and (min-height:561px) {
+ #dialog.finishPanel #film {grid-column:1}
+ #dialog.finishPanel #challenge {grid-column:2}
+ #dialog.finishPanel #film:has(+[hidden]) {grid-column:1/-1}
+ #dialog.finishPanel #film[hidden]+#challenge {grid-column:1/-1}
+}
+@media(max-width:539px) {
+ #splitTimes {grid-template-columns:repeat(4,1fr);row-gap:9px}
+ #splitTimes div:first-child {grid-column:span 2}
+}
+@media(max-height:560px) and (min-width:550px) {
+ #dialog.finishPanel {width:min(94vw,910px);grid-template-columns:1.27fr 1fr;gap:7px 18px}
+ #dialog.finishPanel>* {grid-column:1}
+ #dialog.finishPanel #headline {font-size:29px;margin-bottom:4px}
+ #splitTimes {grid-template-columns:repeat(4,1fr);row-gap:7px}
+ #splitTimes div:first-child {grid-column:span 2}
+ #dialog.finishPanel #film,#dialog.finishPanel #challenge,#dialog.finishPanel #advance,#dialog.finishPanel>.row {grid-column:2}
+ #dialog.finishPanel #film {grid-row:1/3}
+ #dialog.finishPanel #challenge {grid-row:3}
+ #dialog.finishPanel #advance {grid-row:4}
+ #dialog.finishPanel>.row {grid-row:5;position:static;padding:0}
+ #dialog.finishPanel {padding-bottom:var(--inset)}
+ #dialog.finishPanel #info {font-size:13px}
+}
+
+/* Logbook. All three destinations stay available as natural scroll sections. */
+#logbook.panel[open] {display:flex;flex-direction:column;overflow:hidden;max-width:96vw}
+#logbook .logCover {
+ padding:var(--inset);flex:none;
+ background:linear-gradient(90deg,#051725f7,#081c2a87 63%,#05172540),var(--course-art) center 44%/cover
+}
+#logbook #closeLog {float:right;margin-left:8px;width:44px;background:var(--deep);padding:0}
+#logbook #recordTitle {font-size:clamp(23px,4vw,36px);font-style:italic;letter-spacing:-.035em;margin:0 0 4px;line-height:1.15}
+#logbook #best {color:var(--paper);text-shadow:0 1px 3px #021019}
+.logNav {display:flex;flex:none;padding:0 var(--inset);border-bottom:1px solid var(--line)}
+#logbook .logNav button {flex:1;border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font-size:14px}
+#logbook .logNav [aria-current=location] {color:var(--gold);border-color:var(--gold)}
+#logbook .logNav button:focus-visible {outline-offset:-4px}
+#logPages {overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 var(--inset);scrollbar-width:thin;scroll-padding:10px}
+#logPages>div {padding:16px 0;margin:0;border-bottom:1px solid var(--line);outline:none}
+#logPages>div:last-child {border-bottom:0}
+#logbook #ladder .row {gap:8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#logbook #ladder .row b {flex:none}
+#logbook #ladder .row span {flex:1;min-width:0}
+#logbook #ladder i {font:italic 850 13px system-ui;color:var(--muted)}
+#logbook #ladder .row:first-child i {color:var(--gold)}
+#career {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 16px}
+#career b {color:var(--foam)}
+#progressXP {appearance:none;border:none;width:100%;min-width:0;height:6px;border-radius:3px;overflow:hidden;background:#28465b}
+#progressXP::-webkit-progress-bar {background:#28465b}
+#progressXP::-webkit-progress-value {background:var(--foam)}
+#progressXP::-moz-progress-bar {background:var(--foam)}
+#licence {grid-column:1/-1;border:none;margin:0;padding:0;font-size:14px}
+#tasks {margin:12px 0 8px}
+#tasks li {gap:8px;align-items:center;font-size:15px;padding-block:7px}
+#tasks li:after {font:18px/1 system-ui}
+#tasks li.won {color:var(--muted)}
+#logbook #tip {margin:8px 0 0;font-weight:500;line-height:1.5}
+#logbook #circuit {background:none;border-radius:0;color:var(--paper)}
+#circuitLabel {font-size:16px}
+#logbook #circuit .row {gap:6px}
+#logbook #circuit button {
+ display:grid;grid-template-columns:auto 1fr;gap:4px 9px;text-align:left;
+ width:100%;font-size:14px;line-height:1.3;min-height:60px;padding:8px 10px
+}
+#logbook #circuit button>i {grid-row:span 2;font:italic 900 14px system-ui;color:var(--muted)}
+#logbook #circuit button.stamped>i {color:var(--foam)}
+#logbook #circuit button[aria-current] {border-color:var(--gold)}
+#beyondCircuit {margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+#logbook #beyondCircuit button {display:flex;justify-content:start;min-height:44px}
+#beyondCircuit .medals {margin-left:auto}
+#logbook #season {background:none;margin:0;padding:0;color:var(--paper);font-size:14px}
+#season>span {color:var(--muted);font-weight:500}
+.milestones {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.milestones div {display:grid;padding:8px;border-radius:6px;background:var(--deep);border-top:3px solid #49708a}
+.milestones .claimed {border-color:var(--foam);color:var(--foam)}
+.milestones span {color:var(--gold);font-size:13px}
+#logbook #leaders {margin-top:12px;background:var(--deep);padding:12px}
+#logbook .logActions {flex:none;border-top:1px solid var(--line);padding:12px var(--inset)}
+#logbook .logActions button {width:auto;min-width:0;flex:1;margin:0;font-size:15px;justify-content:center}
+@media(min-width:690px){
+ #courseGoals {display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;align-items:center}
+ #courseGoals #tasks {grid-column:1;grid-row:1/3;margin:0}
+ #career {grid-column:2;grid-row:1}
+ #courseGoals #tip {grid-column:1}
+ #courseGoals #personal {grid-column:2;grid-row:2/4}
+ #logbook #circuitRoutes {grid-template-columns:repeat(4,1fr)}
+ #logbook #circuit button {font-size:13px;padding:8px}
+ #onlineGoals {display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+ #logbook #leaders {margin:0}
+}
+@media(max-width:480px),(max-height:590px) {
+ #dialog.finishPanel,#logbook.panel {--inset:13px}
+ #dialog.finishPanel .riverGain,#lobby.podium .riverGain {padding:10px;gap:6px}
+ #logbook #circuit button {font-size:13px;padding:8px;gap:4px}
+ #logbook .logActions {padding-block:8px}
+ #logbook .logActions button {font-size:14px}
+}
+@media(max-height:480px) {
+ #logbook .logCover {padding-block:6px}
+ #logbook #recordTitle {font-size:20px}
+ #logbook #best {font-size:13px}
+ #logbook.panel {max-height:98dvh}
+ #logPages>div {padding:9px 0}
+}
+@media(max-width:360px){
+ #logbook .logNav button,#logbook .logActions button {padding-inline:4px;font-size:13px}
+ .milestones div {padding:5px}
+ .milestones span {font-size:12px}
+ #logbook #circuit button {font-size:12px}
+}
+/* Finishing places are authoritative. Gold marks first place, mint the local pilot. */
+#lobby.podium #names .row:first-child i {color:var(--deep);background:var(--action);border-color:var(--gold)}
+#lobby.podium #names b {font-size:15px;color:var(--paper)}
+#lobby.podium #names [data-mine=true] b {color:var(--foam)}
+#lobby.podium #roomRule {font-size:14px;margin:10px 0}
+#lobby.podium #exitRoom {padding:0}
+#lobby.podium #roomInfo:has(#searchRace[hidden]) {display:none}
+#lobby.podium #rematch {background:var(--action);color:var(--deep)}
+#lobby.podium #rematch:disabled {opacity:1;background:#123841;border:1px solid var(--foam);color:var(--foam)}
+#lobby.podium #raceGain {margin-top:8px}
+@media(max-height:580px) and (min-width:550px) {
+ #lobby.podium #seats {gap:6px 16px}
+ #lobby.podium #roomRule {font-size:13px;margin:0}
+ #lobby.podium #raceGain,#lobby.podium #filmNet {margin:0}
+ #lobby.podium .payout strong {font-size:15px}
+ #lobby.podium #filmNet {grid-column:2;grid-row:2;align-self:end}
+ #lobby.podium #roster {grid-row:1}
+ #lobby.podium #roomActions {grid-column:1;grid-row:3}
+}
+@media(max-width:370px),(max-height:620px) {
+ #dialog.finishPanel {gap:6px 10px;--inset:10px}
+ #dialog.finishPanel .riverGain {padding:9px;gap:6px}
+ #dialog.finishPanel .payout {gap:6px 10px}
+ #dialog.finishPanel .payout strong {font-size:15px}
+ #dialog.finishPanel .stamps {font-size:12px;gap:4px}
+ #dialog.finishPanel #info {font-size:13px}
+ #dialog.finishPanel #headline {margin:0;font-size:26px}
+ #dialog.finishPanel>.row {padding-top:0}
+ #dialog.finishPanel>.row button {min-height:44px}
+ #dialog.finishPanel #share {font-size:13px}
+ #dialog.finishPanel #splitTimes b {font-size:14px}
+}
+@media(max-height:560px) and (min-width:550px) {
+ #dialog.finishPanel>#film,#dialog.finishPanel>#challenge {grid-column:2}
+ #dialog.finishPanel #challenge .row {gap:5px}
+ #dialog.finishPanel #share {padding:6px}
+ #dialog.finishPanel #splitTimes {row-gap:3px}
+ #dialog.finishPanel #tag {letter-spacing:.06em;font-size:11px}
+ #dialog.finishPanel>.row button {padding:6px 4px;font-size:14px}
+ #dialog.finishPanel .stamps {font-size:12px}
+ #dialog.finishPanel #info {line-height:1.3}
+ #dialog.finishPanel #advance {font-size:14px}
+}
+@media(max-height:600px),(max-width:800px) {
+ body:has(#dialog.finishPanel:not([hidden])) header {visibility:hidden}
+}

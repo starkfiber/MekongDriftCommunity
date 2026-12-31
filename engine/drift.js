@@ -1,3 +1,4 @@
+import {journeyView} from './journey-ui.js';
 import {school} from './school.js';
 import {launchText,schoolView,readOption,remember} from './launch.js';
 import {pendingRoom} from './seat.js';
@@ -58,6 +59,7 @@ if(lang==='en')document.querySelector('meta[name=description]').content='Race lo
 
 const $=s=>document.querySelector(s),show=(s,b)=>{const el=$(s);if(el.hidden!==!b)el.hidden=!b},write=(s,v)=>{const el=$(s),text=translate(String(v),lang);if(!el)throw Error("missing "+s);if(el.textContent!==text)el.textContent=text};
 const {sin,cos,abs,min,max,atan,PI}=Math;
+const journey=journeyView(language,t);
 const copyUI=launchText(language);
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 let reduced=readOption('motion')===null?motionQuery.matches:readOption('motion')==='true';
@@ -222,45 +224,31 @@ write('#week',t('Weekly cup','Cúp tuần'));
 function season(){
  paintCircuit();
  const alias=save.pilot7||t('Race online to get a call sign','Đua online để nhận tên đua');
- const n=save.season7?.month===new Date().toISOString().slice(0,7)?save.season7.n:0;
- write('#season',alias+'  /  '+t('Season','Mùa')+' '+new Date().toISOString().slice(0,7)+' · '+n+t(' public finishes',' lần về đích công khai')+'\n'+t('1 / 3 / 7 finishes earn 50 / 150 / 350 credits','Về đích 1 / 3 / 7 lần nhận 50 / 150 / 350 xu'));
+ const month=new Date().toISOString().slice(0,7);
+ const n=save.season7?.month===month?save.season7.n:0;
+ journey.book(course,save,n,month,alias);
 }
 function paintCircuit(){
  const {mask,count}=circuit(save);
  write('#circuitLabel',t('River circuit','Vòng đua sông')+' · '+count+'/4');
  write('#circuitPrize',save.circuit?.paid?'✓ 200 '+t('credits','xu'):
    (count===4?t('Next finish','Lần về đích tiếp theo'):t('Finish all four','Hoàn thành cả 4 chặng'))+' · +200 '+t('credits','xu'));
- const panel=$('#circuitRoutes');
- panel.replaceChildren(...courses.slice(0,4).map((route,i)=>{
+ const stops=courses.map((route,i)=>{
    const button=document.createElement('button');
    button.type='button';
    const won=!!(mask&1<<i);
-   button.textContent=(won?'✓ ':'0'+(i+1)+'  ')+translate(route.name,lang);
+   const badge=document.createElement('i');
+   badge.textContent=won?'✓':'0'+(i+1);
+   button.append(badge,translate(route.name,lang),journey.medals(earned(save,route)));
    button.classList.toggle('stamped',won);
+   if(i===save.index)button.setAttribute('aria-current','true');
    button.onclick=()=>{
      $('#logbook').close();duel=false;choose(i);$('#go').focus({preventScroll:true});
    };
    return button;
- }));
-}
-function gains(id,win){
- const panel=$(id);
- panel.hidden=!win;
- if(!win)return;
- const {first,count}=circuit(save);
- const rankLine=document.createElement('div'),amount=document.createElement('strong');
- rankLine.textContent=(win.rankUp?'↑ ':'')+t('Rank','Hạng')+' '+rank(save.xp)+'   ·   '+save.xp%500+'/500 XP';
- amount.textContent='+'+win.gain+' XP'+(win.stars?'   ★ +'+win.stars:'');
- rankLine.append(amount);
- const meter=document.createElement('progress');
- meter.max=500;meter.value=save.xp%500;
- meter.setAttribute('aria-label',t('Rank','Hạng'));
- const hint=document.createElement('small');
- const tour=t('River circuit','Vòng đua sông')+' '+count+'/4';
- hint.textContent=win.tourBonus?'✓ '+tour+' · +200 '+t('credits','xu'):
-   (win.record?t('Personal best','Kỷ lục cá nhân')+' · ':'')+
-   (first<0?'✓ '+tour:tour+' → '+translate(courses[first].name,lang));
- panel.replaceChildren(rankLine,meter,hint);
+ });
+ $('#circuitRoutes').replaceChildren(...stops.slice(0,4));
+ $('#beyondCircuit').replaceChildren(stops[4]);
 }
 function seasonal(){
  const month=new Date().toISOString().slice(0,7);
@@ -307,15 +295,18 @@ async function rankings(i){
    board.textContent=data.board.length?'':'Finish an online race to set the first score.';
    data.board.forEach(({points,alias},j)=>{
      const row=document.createElement('div'),mark=document.createElement('b');
-     row.className='row';row.textContent=(['🥇','🥈','🥉'][j]||j+1)+'   '+alias;mark.textContent=points.toLocaleString()+' pts';
-     row.append(mark);board.append(row);
+     const place=document.createElement('i'),driver=document.createElement('span');
+     place.textContent=String(j+1).padStart(2,'0');
+     driver.dataset.noTranslate='';driver.textContent=alias;
+     row.className='row';mark.textContent=points.toLocaleString()+' pts';
+     row.append(place,driver,mark);board.append(row);
    });
  }catch{if(id===ladderRequest)write('#ladder','Scores unavailable. Try again later.')}finally{localize(board,lang)}
 }
 $('#boardRace').onclick=()=>{$('#logbook').close();$('#online').click();if(scope==='week')$('#quick').click()};
 $('#rank').onclick=()=>{
  if(mode!=='dock')return;
- season();settings(false);
+ settings(false);
  const best=personalRun(save.index);
  show('#personal',!!best);
  if(best){
@@ -326,14 +317,8 @@ $('#rank').onclick=()=>{
  const stars=courses.reduce((a,c)=>a+[1,2,4].filter(b=>earned(save,c)&b).length,0);
  const tier=[0,3,7,12].filter(n=>stars>=n).length-1;
  write('#licence',t('Pilot licence','Bằng lái')+'   /   '+[t('Rookie','Tân binh'),t('Navigator','Hoa tiêu'),t('Captain','Thuyền trưởng'),t('River ace','Cao thủ')][tier]+'   ·   '+stars+' ★'+(tier<3?'   /   '+([3,7,12][tier]-stars)+t(' to next',' sao để lên hạng'):''));
- write('#xp','Rank '+rank(xp)+'   /   '+xp%500+' of 500 XP');
+ write('#xp',t('Rank','Hạng')+' '+rank(xp)+'   /   '+xp%500+'/500 XP');
  write('#recordTitle',course.name);
- $('#cups').replaceChildren(...courses.map(c=>{
-   const item=document.createElement('div'),bits=earned(save,c);
-   item.className=bits===7?'cup won':'cup';
-   item.textContent=(bits===7?'🏆 ':'')+translate(c.name,lang)+'  '+[1,2,4].map(bit=>bits&bit?'★':'☆').join('');
-   return item;
- }));
  write('#best','Best   '+(save.best[course.id]||0).toLocaleString()+' pts   ·   '+save.credits+' credits');
  $('#tasks').replaceChildren(...goals(course).map((g,i)=>{
    const li=document.createElement('li');li.textContent=g[2];if(bits&1<<i)li.className='won';return li;
@@ -341,17 +326,25 @@ $('#rank').onclick=()=>{
  localize($('#tasks'),lang);
  write('#tip',(save.index===4?'Eight gates per level. Pause to bank your run. ':'Slide through a gate, then straighten up for a clean exit. ')+'Each new star earns 25 credits and 75 XP.');
  write('#logGo',duel?'Start duel':save.index===4?'Ride endless':'Start race');
- $('#logbook').showModal();$('#logbook').scrollTop=0;rankings(save.index);
+ $('#logbook').showModal();season();rankings(save.index);
 };
 $('#closeLog').onclick=()=>$('#logbook').close();
+$('#inspectCourse').onclick=()=>$('#rank').click();
 $('#logGo').onclick=()=>{$('#logbook').close();$('#go').click()};
 function dockText(){
  write('#rank span',t('Trophies','Cúp đua'));
  $('#rank i').style.width=((save.xp||0)%500)/5+'%';
  $('#solo').setAttribute('aria-pressed',!duel);$('#king').setAttribute('aria-pressed',duel);
- document.querySelectorAll('#routes button').forEach((b,j)=>b.setAttribute('aria-pressed',save.index===j));
+ document.querySelectorAll('#routes button').forEach((b,j)=>{
+   b.setAttribute('aria-pressed',save.index===j);
+   const marks=journey.medals(earned(save,courses[j]));
+   const prev=b.querySelector('.medals');
+   if(prev)prev.replaceWith(marks);else b.append(marks);
+ });
  const tips=['Drift through the flags, then straighten up.','Skim past fruit boats without clipping them.','Steer into the current before the bend.','Watch for boats in the shadows.','Eight gates per level. Pause to bank your run.'];
  show('#objective',!duel);
+ show('#inspectCourse',!duel);
+ $('#inspectCourse').setAttribute('aria-label',$('#showGoals').textContent+' · '+translate(course.name,lang));
  show('#detail svg',!duel);
  write('#objective',duel?'':nextMission(save,course));
  write('#hint',duel?'Take turns on this device. Chase the first pilot’s ghost and beat their score.':tips[save.index]);
@@ -574,6 +567,8 @@ function start(secondRun=false){
 }
 function dialog(s,tag,h,info,action){
  raceView.dialog(s==='pause'&&!course.tour&&phase!=='lesson',phase==='online',course);
+ $('#dialog').classList.remove('finishPanel');
+ show('#splitTimes',false);
  $('#info').classList.remove('controlsGuide');
  show('#soloGain',false);
  show('#film',false);show('#advance',false);show('#challenge',false);write('#tag',tag);write('#headline',h);write('#info',info);write('#again',action);setMode(s);
@@ -815,21 +810,19 @@ function finish(){
    return;
  }
  if(phase==='first')first={points:p.points,record};
- const win=collect(save,course,p),credit=win.credits,best=save.best[course.id];persist();
- const damage=quantity(p.hits,'hit')+' · '+quantity(p.wrecks,'wreck')+' · '+quantity(p.penalties,'point')+' lost';
+ const win=collect(save,course,p);
+ persist();
+ const score=p.points.toLocaleString()+' points';
+ const goal=earned(save,course)===7?'★ ★ ★   Course mastered':'Next star · '+nextMission(save,course);
  if(course.id==='endless'){
-   dialog('done','Endless River · '+Math.floor(p.d).toLocaleString()+' m',p.points.toLocaleString()+' points',quantity(p.clears,'level')+' beaten · +'+p.bonus+' bonus\n'+quantity(p.passed,'gate')+' · '+quantity(p.drifts,'drift')+' · +'+credit+' credits\n'+damage+'\n'+win.line,'New river');return;
- }
- const summary=p.passed+' / '+course.n+' gates  ·  '+quantity(p.drifts,'drift')+'  ·  '+p.time.toFixed(2)+' s\n'+p.bonus+' time bonus · +'+credit+' credits\n'+damage;
- const line=summary+'\n'+win.line;
- if(phase==='first'){
-   dialog('pass','King of the Mekong','Pilot 1 · '+p.points,line+'\nPass the controls to Pilot 2. Chase the blue ghost on the same course. Highest score wins.','Start Pilot 2');
+   dialog('done','Endless River · '+Math.floor(p.d).toLocaleString()+' m',score,goal,'New river');
+ }else if(phase==='first'){
+   dialog('pass','King of the Mekong','Pilot 1 · '+p.points,'Pass the controls to Pilot 2. Chase the blue ghost on the same course. Highest score wins.','Start Pilot 2');
  }else if(phase==='second'){
-   if(guest)dialog('done','King of the Mekong',p.points===first.points?'Dead heat':p.points>first.points?'You win!':'Ghost wins','Ghost · '+first.points+'   /   You · '+p.points+'\n'+line,'Race again');
-   else dialog('done','King of the Mekong',p.points===first.points?'Dead heat':p.points>first.points?'Pilot 2 wins!':'Pilot 1 wins!','Pilot 1 · '+first.points+'     /     Pilot 2 · '+p.points+'\n'+line,'Rematch');
+   if(guest)dialog('done','King of the Mekong',p.points===first.points?'Dead heat':p.points>first.points?'You win!':'Ghost wins','Ghost · '+first.points+'   /   You · '+p.points,'Race again');
+   else dialog('done','King of the Mekong',p.points===first.points?'Dead heat':p.points>first.points?'Pilot 2 wins!':'Pilot 1 wins!','Pilot 1 · '+first.points+'     /     Pilot 2 · '+p.points,'Rematch');
  }else{
-   dialog('done',course.name+'  /  Best '+best.toLocaleString(),p.points.toLocaleString()+' points',summary+'\n'+(earned(save,course)===7?'★ ★ ★   Course mastered':'Next star · '+nextMission(save,course)),'Race again');
-   gains('#soloGain',win);
+   dialog('done',course.name+'  /  Best '+save.best[course.id].toLocaleString(),score,goal,'Race again');
    if(earned(save,course)&1){
       show('#advance',true);write('#advance','Next   /   '+courses[save.index+1].name+'  →');
    }
@@ -845,6 +838,9 @@ function finish(){
      };
    }
  }
+ journey.splits(p,course);
+ journey.receipt($('#soloGain'),save,course,win,win.credits);
+ $('#again').focus({preventScroll:true});
 }
 $('#advance').onclick=()=>{
  if(mode==='done'&&course.tour){
@@ -1189,6 +1185,7 @@ function previewCourse(index){
 $('#coursePrev').onclick=()=>previewCourse(roomChoice-1);
 $('#courseNext').onclick=()=>previewCourse(roomChoice+1);
 function openRoom(code='',index=save.index===4?0:save.index){
+ $('#lobby').classList.remove('podium');
  $('#lobby').scrollTop=0;
  setMode('lobby');previewCourse(index);show('#joinPanel',true);show('#seats',false);
  write('#roomCourse',t('2–4 pilots · Highest score wins','2–4 tay đua · Điểm cao nhất thắng'));
@@ -1317,11 +1314,16 @@ function drawBoard(r,results){
  $('#seats').dataset.round=String(r.round);
  $('#roomCode').textContent=r.code;
  shareAction('#sendRoom',invitationURL(location.href,r.code),raceMessage(language,translate(course.name,lang),r.code));
- $('#names').replaceChildren(...ordered.map(q=>lobby.pilot(q,r,results)));
+ $('#lobby').classList.toggle('podium',results);
+ $('#names').replaceChildren(...ordered.map(q=>{
+   const row=lobby.pilot(q,r,results);
+   if(results&&q.left)row.querySelector('span').append(' · '+journey.left);
+   return row;
+ }));
  show('#launch',host&&!results&&!r.public&&ready);$('#launch').disabled=!ready;
  show('#ready',!results&&!r.public);write('#ready',mine.ready?'Unready':'Ready');
- show('#rematch',results);$('#rematch').disabled=mine.rematch;write('#rematch',mine.rematch?'Waiting for votes…':'Rematch');
- write('#roomRule',results?(mine.done?mine.time.toFixed(2)+' s · +'+reward+' '+translate('credits',lang)+'. ':'')+translate('Everyone still here must vote for a rematch.',lang):
+ show('#rematch',results);$('#rematch').disabled=mine.rematch;
+ write('#roomRule',results?(mine.done?mine.time.toFixed(2)+' s · ':'')+journey.votes(seats,mine,r.public):
    (seats.length<2?t('Send the invite and keep this room open.','Gửi lời mời và giữ phòng này mở.'):
    ready?(host?'Your crew is ready.':'Waiting for the host.'):
    mine.ready?t('Waiting for other pilots…','Đang chờ tay đua khác…'):'Each pilot must tap Ready.'));
@@ -1350,7 +1352,7 @@ function syncRoom(r,ping,restored){
    if(end&&old?.phase!=='results'&&me.done){
       const win=collect(save,course,me);
       reward=win.credits+(r.public?seasonal():0);ladderCache.delete(r.course);persist();
-      gains('#raceGain',win);
+      journey.receipt($('#raceGain'),save,course,win,reward);
    }
    drawBoard(r,end);
    if(!old&&!$('#cancelSearch').hidden)$('#cancelSearch').focus({preventScroll:true});

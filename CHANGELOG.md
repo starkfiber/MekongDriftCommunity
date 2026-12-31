@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Interface 05 · Local review
+
+- See which stars you have earned on the dock. Open your current goal to review all three challenges, switch courses or check your online scores.
+- Trophies separates race finishes, licence stars, rank progress and monthly public rewards. Endless has its own entry below the circuit.
+- Check the finish time, gates, drift count, damage and points lost alongside your payout. Circuit and season bonuses show as part of the total.
+- See the rematch vote count and whether the next race needs Ready or starts on a countdown. The save format, payouts, scoring and room rules stay the same.
+
 ### Interface 04 · Local review
 
 - Follow the next gate, clock and score on one strip. Gate results and damage warnings leave the space over your boat clear. Race positions stay visible online.
