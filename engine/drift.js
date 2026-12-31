@@ -5,7 +5,7 @@ import {weather,rescuePoint,rescueStep,homes} from './life.js';
 import {lifeText as L} from './life-words.js';
 import {mooring,cruising,burnFuel} from './mooring.js';
 import {prepareRapids,updateRapids} from './rapids.js';
-import {lineUp,raceStep,racePlace,award,trade,standing} from './regatta.js';
+import {lineUp,raceStep,racePlace,stageResult,award,trade,standing} from './regatta.js';
 import {country} from './delta.js';
 import {flags,expedition,slalom} from './expedition.js';
 import {crossing} from './delta.js';
@@ -606,9 +606,9 @@ function finish(){
    const race=course.slalom;
    let result='';
    if(race){
-     const won=p.time<=race.par&&race.clears>=Math.ceil(race.gates.length*.6);
+     const {place,won}=stageResult(course,p);
      result='⚑ '+race.clears+'/'+race.gates.length+' · '+p.time.toFixed(1)+'s';
-     result+=' · '+racePlace(course,p)+'/3'+award(save,course,p,won);
+     result+=' · '+place+'/3'+award(save,course,p,won);
      if(won){course.stars++;result='★ '+result}
      const key=course.river.id+'/'+course.sign;
      save.cups??={};

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {rivers,makeTrip} from '../engine/tour.js';
 import {expedition,slalom} from '../engine/expedition.js';
-import {lineUp,trade,standing,championship,award,raceStep,racePlace} from '../engine/regatta.js';
+import {lineUp,trade,standing,championship,award,raceStep,racePlace,stageResult} from '../engine/regatta.js';
 import {trail} from '../engine/delta.js';
 import {simulate,pilot} from '../engine/course.js';
 const save={credits:0};
@@ -25,3 +25,16 @@ for(const [i,id] of trail.entries()){
 }
 for(const region of ['vn','kh','la','th'])assert(championship(save,region).champion);
 assert.equal(save.credits,460);
+
+const stage={
+ slalom:{par:20,clears:3,gates:Array(5)},
+ crews:[{boat:{done:true,time:18}},{boat:{done:true,time:22}}]
+};
+const finished=time=>({done:true,time});
+assert.deepEqual(stageResult(stage,finished(17)),{place:1,won:true});
+assert.deepEqual(stageResult(stage,finished(19)),{place:2,won:false});
+const lateWinner={...stage,slalom:{...stage.slalom,par:16}};
+assert.deepEqual(stageResult(lateWinner,finished(17)),{place:1,won:false});
+stage.slalom.clears=2;
+assert.deepEqual(stageResult(stage,finished(17)),{place:1,won:false});
+console.log('PASS stage wins require first place, enough gates and a finish within par');

@@ -11,6 +11,7 @@
 
 - Steer at either screen edge. Tap Brake to stop, hold for stronger braking or steer while holding to slide. Go resumes propulsion. In free roam, lower the anchor beside the chart and raise it from the pier.
 - Crew partners share a finish deadline. A short receipt protects the last update if a partner leaves immediately.
+- River Cup stage stars, personal bests and first-win credits require a first-place finish, the gate target and a finish within par.
 - Open … for sound, graphics and nearby interactions.
 - Reflections and scene resolution adapt during play. The speedometer stays sharp. A late steering update no longer releases the brake.
 

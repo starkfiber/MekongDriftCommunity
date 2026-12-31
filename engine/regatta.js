@@ -35,6 +35,11 @@ export function raceStep(c,p){
 export function racePlace(c,p){
  return 1+c.crews.filter(({boat})=>boat.done?(!p.done||boat.time<p.time):boat.d>p.d).length;
 }
+export function stageResult(c,p){
+ const place=racePlace(c,p);
+ const {par,clears,gates}=c.slalom;
+ return {place,won:place===1&&p.time<=par&&clears>=Math.ceil(gates.length*.6)};
+}
 export function championship(save,region){
  const stages=region==='kh'?trail.slice(1,4):[trail[({vn:0,la:4,th:5})[region]]];
  const wins=stages.filter(id=>save.titles?.includes(id)).length;
