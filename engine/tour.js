@@ -1,4 +1,5 @@
-import {offer,settle,trail} from './delta.js';
+import {rescueRunway} from './life.js';
+import {offer,settle,trail,failedJob} from './delta.js';
 import {reach} from './reaches.js';
 import {rivers,links} from './vietnam.js';
 export {rivers};
@@ -120,6 +121,12 @@ export function explorer({save,lang,persist,launch,translate}){
  const seen=(r,s)=>save.found.includes(key(r,s));
  const count=r=>r.stops.filter(s=>seen(r,s)).length;
  const total=places.size;
+ function availableJob(kind){
+   const job=offer(r,f,sign,kind,lang);
+   if(!job)return;
+   const distance=(r.stops.find(s=>s.name===job.name).f-f)*sign*survey(r).meters;
+   if(distance>=(kind==='rescue'?rescueRunway:1))return job;
+ }
  function draw(){
    if(!midstream(f))sign=f>.5?-1:1;
    for(const b of atlas.querySelectorAll('[data-sign]')){
@@ -135,14 +142,14 @@ export function explorer({save,lang,persist,launch,translate}){
    jobs.hidden=r.id==='draft';
    $('#through').hidden=!trail.includes(r.id);
    for(const kind of ['rescue','freight','ferry','lights']){
-     const work=offer(r,f,sign,kind,lang);
+     const work=availableJob(kind);
      if(!work)continue;
      const pay=save.jobs?.includes(work.id)?'✓':'+'+work.reward;
      jobs.add(new Option(work.task+' · '+pay+(kind==='lights'?t(' · No hits',' · Không va chạm'):''),kind));
    }
    jobs.value=previous||'free';
    if(!jobs.value)jobs.value='free';
-   const selected=offer(r,f,sign,jobs.value,lang);
+   const selected=availableJob(jobs.value);
    const dest=selected?r.stops.find(s=>s.name===selected.name):sign===1?r.stops.at(-1):r.stops[0];
    const mins=Math.max(1,Math.round(Math.abs(dest.f-f)*survey(r).meters/([9,16,24][save.pace??1]+sign*1.9)/60));
    $('#destination').textContent=jobs.value==='cup'?t('Win in time with 60% of gates · 3 in a row boosts speed','Về nhất đúng giờ, qua 60% cổng · 3 cổng liên tiếp để tăng tốc'):t('To ','Đến ')+dest.name+'   ·   ~'+mins+t(' min',' phút');
@@ -201,7 +208,7 @@ export function explorer({save,lang,persist,launch,translate}){
      rapids:$('#job').value==='rapids',
      auto:$('#job').value!=='rapids'&&$('#voyage').checked&&trail.includes(r.id),
      cup:$('#job').value==='cup',
-     job:offer(r,f,sign,$('#job').value,lang)
+     job:availableJob($('#job').value)
    });
  };
  function open(initial,stop,village){
@@ -231,16 +238,34 @@ export function explorer({save,lang,persist,launch,translate}){
      const s=c.stops[c.next++];
      if(s.d<1)continue;
      if(c.job?.name===s.name&&!c.job.complete){
+       // A retry starts at the departure pier, never an old save snapshot.
+       // For a midstream departure, use the last pier before this landing.
+       const missed=failedJob(c.job,p);
+       const origin=c.stops[c.next-2];
+       if(missed&&origin)c.retry={pier:c.river.stops.findIndex(o=>o.f===origin.f),sign:c.sign,kind:c.job.kind};
        const reward=settle(save,c.job,p);
-       p.msg=s.name+(reward?'  +'+reward:save.jobs?.includes(c.job.id)?' ✓':t(' · Try again',' · Thử lại'));
+       c.receipt=c.job.task+' · '+s.name+(missed?t(' · Try again',' · Thử lại'):reward?'  +'+reward:' ✓');
+       p.msg=c.receipt;
        p.flash=2.6;
        mark(c,p);
      }
      if(seen(c.river,s))continue;
      save.found.push(key(c.river,s));
      save.credits+=20;
-     p.msg=c.job?.name===s.name?p.msg+'  +20':s.name+'  +20';p.flash=1.8;mark(c,p);
+     const discovery='⚓ +20';
+     if(c.job?.name===s.name)c.receipt+='  ·  '+discovery;
+     p.msg=c.job?.name===s.name?c.receipt:s.name+'  +20';
+     p.flash=2.6;mark(c,p);
    }
  }
- return {open,visit,mark,count};
+ function retry(c){
+   const {pier,sign:direction,kind}=c.retry;
+   open(c.river.id,pier,c.village);
+   sign=direction;
+   draw();
+   $('#job').value=kind;
+   draw();
+   $('#job').focus();
+ }
+ return {open,visit,mark,count,retry};
 }

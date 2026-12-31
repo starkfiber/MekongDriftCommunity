@@ -21,11 +21,13 @@ export function offer(r,f,sign,kind,lang){
  const task=kind==='rescue'?lifeText('rescue'):kind==='lights'?region.event[i]:kind==='freight'?region.goods[i]:['Passengers','Chở khách'][i];
  return {id:[r.id,sign,place.name,kind].join('/'),kind,name:place.name,task,reward:kind==='rescue'?65:kind==='lights'?50:kind==='ferry'?35:25};
 }
+export function failedJob(job,p){
+ return job.kind==='rescue'?!job.rescued:job.kind==='lights'&&p.hits>job.startHits;
+}
 export function settle(save,job,p){
  if(!job||job.complete)return;
  job.complete=true;
- if(job.kind==='rescue'&&!job.rescued)return 0;
- if(job.kind==='lights'&&p.hits>job.startHits)return 0;
+ if(failedJob(job,p))return 0;
  save.jobs??=[];
  if(save.jobs.includes(job.id))return 0;
  save.jobs.push(job.id);

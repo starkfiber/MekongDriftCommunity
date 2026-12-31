@@ -1,8 +1,14 @@
 import {simulate} from './course.js';
 
+// A separate stretch of water. A restart must always restore the race flags.
+export function trainingCourse(source){
+  return {...source,training:true,gates:[],n:0,items:[],traffic:[]};
+}
+
 // Practice waits for the pilot instead of moving the boat past a lesson.
 // Only move() advances simulation time. The approach to the bank is guided.
-export function school(course, pilot) {
+export function school(source, pilot) {
+  const course=source.training?source:trainingCourse(source);
   let cue='launch', stage=1, resume;
   const move=input=>simulate(course,pilot,input);
   function tick(input) {
@@ -32,7 +38,14 @@ export function school(course, pilot) {
       case 'go':
         if(input!==0)return false;
         move(input);
-        if(pilot.v>=18){stage=3;cue='drift'}
+        if(pilot.v>=18){
+          // Braking distance varies. Place the flags relative to the restart.
+          const d=pilot.d+6;
+          const x=pilot.x+.77*(course.center(d)-course.center(pilot.d))+2;
+          course.gates.push({d,x,r:3.65});
+          course.n=1;
+          stage=3;cue='drift';
+        }
         break;
       case 'drift':
         if(input!==10)return false;
@@ -40,9 +53,9 @@ export function school(course, pilot) {
         if(pilot.skid>.8 && pilot.vel>4)cue='release';
         break;
       case 'release':
-        if(!neutral)return false;
+        if(input!==0)return false;
         move(0);
-        if(pilot.skid<.08){stage=4;cue='bank'}
+        if(pilot.exits>0){stage=4;cue='bank'}
         break;
       case 'bank':
         move(1);

@@ -24,6 +24,7 @@ export function nextMission(save,c,p){
  const target=all.find((g,i)=>!(bits&(1<<i))&&!(p&&achieved(g,p)));
  if(!target)return bits===7?'All stars won':'Finish to claim stars';
  const [k,n,name]=target;
+ if(k==='clean'&&p?.hits)return 'No-hit star · Next run';
  return p&&k!=='clean'?name+' · '+Math.floor(p[k]||0)+'/'+n:name;
 }
 export function collect(save,c,p){

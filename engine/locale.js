@@ -86,7 +86,7 @@ const fragments={
  'Pass 10 gates':'Qua 10 cổng','Pass 12 gates':'Qua 12 cổng','Pass 14 gates':'Qua 14 cổng',
  'Pass 16 gates':'Qua 16 cổng','Chain 4 gates':'Qua liền 4 cổng','Chain 5 gates':'Qua liền 5 cổng',
  'Land 3 clean exits':'Thoát cua đẹp 3 lần','Land 4 clean exits':'Thoát cua đẹp 4 lần',
- 'Skim past 2 boats':'Lướt sát 2 ghe','Drift 5 gates':'Drift qua 5 cổng','Finish without a hit':'Về đích không va chạm',
+ 'Skim past 2 boats':'Lướt sát 2 ghe','Drift 5 gates':'Drift qua 5 cổng','No-hit star · Next run':'Sao không va chạm · Lượt sau','Finish without a hit':'Về đích không va chạm',
  'Beat a level':'Qua 1 màn','Ride 1.500 m':'Chạy 1.500 m','Beat 5 levels':'Qua 5 màn',
  'All stars won':'Đã đủ sao','Finish to claim stars':'Về đích nhận sao',
  'Next star':'Sao kế tiếp','Course mastered':'Chinh phục chặng đua','Next':'Chặng sau',

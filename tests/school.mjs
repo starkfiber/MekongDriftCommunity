@@ -26,6 +26,7 @@ for(const brake of [6,9]){
  until('reset',6);until('drift',0);
  until('release',10,true);assert(p.skid>.8&&p.vel>4);
  waits(10,true);until('bank',0);
+ assert.equal(p.drifts,1);assert.equal(p.exits,1);assert.equal(course.gates.length,20);
  until('recover',0);assert.equal(p.impact.kind,'bank');assert.equal(p.hits,1);
  assert.equal(lesson.stage,4);assert(p.hp<100);
  waits(1);waits(0);until('settle',-1);waits(-1);until('done',0);

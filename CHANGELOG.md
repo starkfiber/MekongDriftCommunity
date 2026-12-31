@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Gameplay 07 · Local review
+
+- Drift school now scores a gated drift and an exit before teaching bank recovery. Regular races give the exit cue priority and reserve the ready signal for enough speed.
+- Rescues get clear pickup water. The pier separates job pay from discovery pay and shows a failed retry even after a previous win. Try again preselects the route. A failed festival run and a missed no-hit star get immediate feedback.
+- Falls and Cup directions follow the channel. Cup results check flags, time and position individually. Wrecked boats no longer score Cup flags. No change to rival pace, paid amounts, course unlocks, competitive boat physics, network inputs or saved keys.
+- Added deterministic gameplay checks to check.sh. See UI.md for the review route.
+
 ### Interface 06 · Local review
 
 - Steering, braking and keyboard shortcuts respect the active panel. Open More with Space, close it with Escape and use F to return from Settings.

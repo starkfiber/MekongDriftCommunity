@@ -1,5 +1,5 @@
 import {journeyView} from './journey-ui.js';
-import {school} from './school.js';
+import {school,trainingCourse} from './school.js';
 import {launchText,schoolView,readOption,remember} from './launch.js';
 import {pendingRoom} from './seat.js';
 import {paddock,courseTrace} from './paddock.js';
@@ -13,7 +13,7 @@ import {lifeText as L} from './life-words.js';
 import {mooring,cruising,burnFuel} from './mooring.js';
 import {prepareRapids,updateRapids} from './rapids.js';
 import {lineUp,raceStep,racePlace,stageResult,award,trade,standing} from './regatta.js';
-import {country} from './delta.js';
+import {country,failedJob} from './delta.js';
 import {flags,expedition,slalom} from './expedition.js';
 import {crossing} from './delta.js';
 import {themes,radio} from './themes.js';
@@ -39,7 +39,7 @@ import {client} from './race-net.js';
 import {circuit,collect,earned,goals,nextMission,rank} from './journey.js';
 import {nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
 import {pedals} from './pedals.js';
-import {raceUI} from './race-ui.js';
+import {raceUI,driftReady,lineCue,forkAhead} from './race-ui.js';
 import {challenge,invite,logTurn} from './ghost.js';
 import {river} from './river.js';
 
@@ -139,12 +139,12 @@ function markers(n,view){
      pose.position.set(x,.32+up,z);pose.scale.setScalar(1);pose.rotation.z=0;pose.updateMatrix();
      buoys.setMatrixAt(floats++,pose.matrix);
      part(x,1.66+up,z,.077,2.4,.09,0x152a2d);
-     part(x,2.27+up,z,.78,1.62,.08,j===n&&player.slide===1?0x78ffd3:0xffb016,s*.07);
+     part(x,2.27+up,z,.78,1.62,.08,j===n&&driftReady(player)?0x78ffd3:0xffb016,s*.07);
      part(x,3.14+up,z,.88,.10,.1,0xfff5dc,s*.07);
      part(x,1.41+up,z,.88,.10,.1,0xfff5dc,s*.07);
      for(const v of [-1,1])part(x,2.31+up+v*.13,z,.41,.126,.105,0x102928,-s*v*.69);
    }
-   if(j===course.n-1){
+   if(!course.training&&j===course.n-1){
      const w=(g.r+.35)*2;
      part(g.x,3.25,z,w,.41,.08,0xfff6db);
      for(let i=-4;i<=4;i++)part(g.x+i*w/9,3.25,z,w/18,.42,.09,0x0f2124);
@@ -573,7 +573,7 @@ function dock(){
    atlas.mark(course,player);
    if(location.hash.startsWith('#river='))history.replaceState(null,'',location.pathname+location.search);
  }
- if(course.legacy||course.v2||course.v3||course.id!==courses[save.index].id)choose(save.index);else reset();
+ if(course.training||course.legacy||course.v2||course.v3||course.id!==courses[save.index].id)choose(save.index);else reset();
  setMode('dock');dockText();
  if(previous==='lobby')$('#online').focus({preventScroll:true});
  if(previous==='shop')$('#garage').focus({preventScroll:true});
@@ -600,7 +600,7 @@ let exercise;
 function lesson(){
  dock();
  netBuild={...save.build,hull:0,engine:0};
- boat();choose(0,true);
+ boat();course=trainingCourse(makeCourse(0));mount();
  exercise=school(course,player);
  phase='lesson';shot=0;count=0;
  sound.wake();setMode('run');hud();
@@ -721,7 +721,11 @@ $('#wave').onclick=()=>{
 function labelPace(){
  write('#pace',t(['Slow','Cruise','Fast'],['Chậm','Vừa','Nhanh'])[player.pace]+' ↻');
 }
-$('#pace').onclick=()=>{save.pace=player.pace=(player.pace+1)%3;labelPace();persist()};
+$('#pace').onclick=()=>{
+ player.pace=(player.pace+1)%3;
+ if(!course.slalom){save.pace=player.pace;persist()}
+ labelPace();
+};
 $('#map').onclick=atlas.open;
 $('#turnAround').onclick=()=>castOff(course.river,course.fraction(player.d),-course.sign,save.charts[course.river.id],{auto:course.auto});
 window.addEventListener('pagehide',()=>atlas.mark(course,player));
@@ -733,7 +737,7 @@ function pause(){
  if(course.tour){
    atlas.mark(course,player);labelPace();
    write('#map',t('Map','Bản đồ'));
-   show('#pace',!course.rapids);show('#turnAround',!course.rapids);
+   show('#pace',!course.rapids);show('#turnAround',!course.rapids&&!course.slalom&&(!course.job||course.job.complete));
    if(course.rapids){
      dialog('pause',course.name,t('Falls run','Đổ thác'),t('Steer through the flags before each drop.','Lái qua cổng trước mỗi con dốc.'),'Resume');return;
    }
@@ -756,7 +760,7 @@ function pause(){
  ];
  if(!course.legacy){
    lines.push(['Ⅱ',touchScreen?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):raceView.stop]);
-   lines.push(['»',touchScreen?t('Slow / Fast change speed. Hold Brake and turn to drift.','Chậm / Nhanh để đổi tốc độ. Giữ Phanh và rẽ để drift.'):raceView.drift]);
+   lines.push(['»',touchScreen?copyUI('driftTip'):raceView.drift]);
  }
  lines.push(['★',t('Drift through the flags, then straighten up.','Drift qua cờ rồi trả lái.')]);
  if(phase!=='lesson'){
@@ -795,11 +799,13 @@ function finish(){
      dialog('done',course.name,t('Falls run','Đổ thác'),clears+'/'+drops.length+' · '+clears*150+t(' pts · Best ',' điểm · Kỷ lục ')+best,t('Choose a river','Chọn sông'));return;
    }
    const race=course.slalom;
-   let result='';
+   let result=course.receipt||'';
    if(race){
      const {place,won}=stageResult(course,p);
-     result='⚑ '+race.clears+'/'+race.gates.length+' · '+p.time.toFixed(1)+'s';
-     result+=' · '+place+'/3'+award(save,course,p,won);
+     const required=Math.ceil(race.gates.length*.6);
+     result='⚑ '+race.clears+'/'+required+(race.clears>=required?' ✓':' ✕')+
+       ' · '+p.time.toFixed(2)+'/'+race.par.toFixed(2)+'s'+(p.time<=race.par?' ✓':' ✕');
+     result+=' · '+place+'/3'+(place===1?' ✓':' ✕')+award(save,course,p,won);
      if(won){course.stars++;result='★ '+result}
      const key=course.river.id+'/'+course.sign;
      save.cups??={};
@@ -823,8 +829,10 @@ function finish(){
      if(!reduced)$('#crossing').animate([{opacity:.92},{opacity:0}],{duration:760,easing:'ease-out'});
      return;
    }
+   if(course.receipt)result+='\n';
    if(race)result+='\n'+t('Stage stars ','Sao chặng ')+course.stars+'/'+race.level+' ★\n';
-   dialog('done',course.name,course.stops.at(-1).name,result+atlas.count(course.river)+' / '+course.stops.length+t(' places visited',' điểm đã ghé'),t('Choose a river','Chọn sông'));
+   dialog('done',course.name,course.stops.at(-1).name,result+atlas.count(course.river)+' / '+course.stops.length+t(' places visited',' điểm đã ghé'),course.retry?t('Try again','Thử lại'):t('Choose a river','Chọn sông'));
+   $('#again').focus({preventScroll:true});
    const next=continuation(course)||transfer(course);
    if(next){show('#advance',true);write('#advance',(transfer(course)?t('Transfer · ','Chuyển bến · '):t('Continue · ','Đi tiếp · '))+next[lang]+' →')}
    return;
@@ -873,7 +881,17 @@ $('#advance').onclick=()=>{
    return;
  }
  if(mode!=='done'||phase!=='solo'||save.index===4)return;choose(save.index+1);start()};
-$('#end').onclick=finish;$('#go').onclick=()=>{if(!guest&&save.index===4)choose(4);start()};$('#again').onclick=()=>phase==='lesson'&&mode==='done'?leaveSchool():mode==='done'&&course.tour?atlas.open():mode==='pause'?setMode(beforePause):mode==='done'&&course.id==='endless'?$('#go').click():start(mode==='pass');
+$('#end').onclick=finish;
+$('#go').onclick=()=>{if(!guest&&save.index===4)choose(4);start()};
+$('#again').onclick=()=>{
+ if(mode==='done'){
+   if(phase==='lesson')return leaveSchool();
+   if(course.tour)return course.retry?atlas.retry(course):atlas.open();
+   if(course.id==='endless')return $('#go').click();
+ }
+ if(mode==='pause')return setMode(beforePause);
+ start(mode==='pass');
+};
 $('#home').onclick=$('#back').onclick=dock;
 $('#garage').onclick=()=>{
  orbit=0;setMode('shop');shop();
@@ -946,18 +964,32 @@ function hud(){
    write('#wave',t('👋 Wave','👋 Vẫy tay'));
    const job=course.job;
    const m=course.rescue;
-   if(m&&!job.complete)write('#guide',m.missed?L('missed'):m.picked?L('aboard')+' → '+job.name:L('pickup')+' · '+Math.ceil(max(0,m.d-p.d))+' m '+(m.x-p.x>4?'▶':m.x-p.x< -4?'◀':''));
-   else write('#guide',p.arrival&&p.time<3?p.arrival:job&&!job.complete?job.task+' → '+job.name+(course.festival?t(' · No hits',' · Không va chạm'):''):touchScreen&&p.time>=4&&p.time<8?t('Hold Brake · Slide ◀ on ▶ to drift left','Giữ Phanh · Vuốt nút ▶ sang trái để trượt'):p.time<4?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):t('Next · ','Sắp đến · ')+next.name+'  /  '+Math.ceil(max(0,next.d-p.d))+' m');
+   const distance=Math.ceil(max(0,next.d-p.d))+' m';
+   let cue;
    if(course.slalom){
-     const race=course.slalom;
-     write('#guide',p.arrival&&p.time<3?p.arrival:t('Stage ','Chặng ')+race.level+' · '+race.clears+'/'+Math.ceil(race.gates.length*.6)+' ⚑ · '+Math.max(0,Math.ceil(race.par-p.time))+'s');
-   }
-   if(course.rapids){
-     const r=course.rapids;
+     const r=course.slalom,gate=r.gates[r.index];
+     const target=Math.ceil(r.gates.length*.6);
+     const timeLeft=Math.max(0,Math.ceil(r.par-p.time));
+     const line=lineCue(course,p,gate);
+     write('#multi',t('Stage ','Chặng ')+r.level);
+     write('#score',r.clears+' / '+target+(r.clears>=target?' ✓':' ⚑'));
+     cue=line+' '+Math.ceil((gate?.d??course.length)-p.d)+' m  ·  '+timeLeft+'s';
+   }else if(course.rapids){
+     const r=course.rapids,gate=r.drops[r.index];
      write('#multi',t('Gates','Cổng'));write('#score',r.clears+' / '+r.drops.length);
-     write('#guide',r.side?(r.side>0?t('Right ▶','Phải ▶'):t('◀ Left','◀ Trái'))+' · '+Math.ceil(r.next)+' m':t('Finish!','Về đích!'));
+     cue=lineCue(course,p,gate)+' '+Math.ceil((gate?.d??course.length)-p.d)+' m';
      write('#distance',t('Falls run','Đổ thác'));write('#clock',Math.ceil(course.length-p.d)+' m');
-   }
+   }else if(m&&!job.complete){
+     const offset=m.x-p.x-.77*(course.center(m.d)-course.center(p.d));
+     cue=m.missed?L('missed'):m.picked?L('aboard')+' → '+job.name:
+       (offset>4?'▶ ':offset< -4?'◀ ':'◆ ')+L('pickup')+' · '+Math.ceil(max(0,m.d-p.d))+' m';
+   }else if(job&&!job.complete){
+     cue=job.task+' → '+job.name;
+     if(course.festival)cue=failedJob(job,p)?'✕ '+t('Try again','Thử lại'):cue+t(' · No hits',' · Không va chạm');
+   }else if(touchScreen&&p.time>=4&&p.time<8){
+     cue=t('Hold Brake · Slide ◀ on ▶ to drift left','Giữ Phanh · Vuốt nút ▶ sang trái để trượt');
+   }else cue=p.time<4?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):t('Next · ','Sắp đến · ')+next.name+'  /  '+distance;
+   write('#guide',p.arrival&&p.time<3?p.arrival:cue);
    if(!course.rapids&&course.sight&&course.sight.d-p.d<87&&course.sight.d-p.d>-5)
      write('#distance',course.sight.label[lang==='vi'?2:1]);
    write('#message',p.flash>0?p.msg:'');
@@ -972,15 +1004,17 @@ function hud(){
  write('#clock',free?Math.floor(p.d).toLocaleString()+' m':p.time.toFixed(1)+' s');write('#speed',Math.round(p.v*3.6));
  show('#driftGauge',!(course.legacy||course.v2));
  $('#driftGauge i').style.transform='scaleX('+(p.slide||0)+')';
- $('#driftGauge').classList.toggle('ready',p.slide===1);
- $('#condition').classList.toggle('hot',p.slide===1||!!p.boost);
- write('#condition',p.wreck?'Repairing':p.exit?'Straighten!':p.slide===1?'Drift ready':p.boost?'Boost':course.id==='monsoon'?'Current '+(p.current<0?'←':'→')+' '+abs(p.current).toFixed(1):quantity(p.drifts,'drift'));
+ const ready=driftReady(p);
+ $('#driftGauge').classList.toggle('ready',ready);
+ $('#condition').classList.toggle('hot',ready||!!p.boost);
+ write('#condition',p.wreck?'Repairing':p.exit?'Straighten!':ready?'Drift ready':p.boost?'Boost':course.id==='monsoon'?'Current '+(p.current<0?'←':'→')+' '+abs(p.current).toFixed(1):quantity(p.drifts,'drift'));
  const err=g?g.x-p.x-.77*(course.center(g.d)-course.center(p.d))
     -p.vel/hulls[p.build.hull].grip-.125*p.steer*hulls[p.build.hull].turn
     -p.current*min(.48,(g.d-p.d)/max(p.v,12)):0;
  const turn=err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line';
  write('#guide',p.done?'Waiting for other pilots':p.wreck?'Relaunching…':stopped?raceView.resume:
-   mode==='count'||p.time<2?raceView.start:turn+(phase==='second'?'   /   Beat '+first.points:''));
+   p.exit||ready&&g&&g.d-p.d<.46*p.v&&abs(err)<2?'Straighten!':
+   mode==='count'||p.time<1.5?raceView.start:turn+(phase==='second'?'   /   Beat '+first.points:''));
  const goal=free?levelGoal(p.level):null;
  const objective=free?p.marks+'/'+goal.gates+' gates'+(goal.drifts?'  ·  '+p.slides+'/'+goal.drifts+' drifts':'')+'   +'+goal.bonus:
    !online&&phase==='solo'&&earned(save,course)!==7?'★  '+nextMission(save,course,p):'';
@@ -989,14 +1023,8 @@ function hud(){
  raceView.feedback(event);
  write('#message',event);
  }
- let fork;
- if(course.items){
-   for(let i=course.near||0;i<course.items.length;i++){
-     const o=course.items[i];if(o.d>p.d+52)break;
-     if(o.kind==='island'&&o.d>p.d+2){fork=o;break}
-   }
- }
- if(fork&&!p.wreck&&!stopped&&(course.tour||!p.done))write('#guide',fork.submerged?L('channel'):course.sign===-1?t('◀ Boost    /    Coins ▶','◀ Tăng tốc    /    Xu ▶'):t('◀ Coins    /    Boost ▶','◀ Xu    /    Tăng tốc ▶'));
+ const fork=forkAhead(course,p,g);
+ if(fork&&!stopped)write('#guide',fork.submerged?L('channel'):course.sign===-1?t('◀ Boost    /    Coins ▶','◀ Tăng tốc    /    Xu ▶'):t('◀ Coins    /    Boost ▶','◀ Xu    /    Tăng tốc ▶'));
  if(phase==='lesson')tuition.render(exercise);
  if(phase==='solo'&&personal&&mode==='count')write('#lead',t('Your ghost · ','Bóng của bạn · ')+personal.points+t(' pts',' điểm'));
  $('#hull').hidden=course.legacy;write('#health','Hull '+p.hp);
