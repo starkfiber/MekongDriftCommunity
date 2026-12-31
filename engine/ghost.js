@@ -13,7 +13,10 @@ export function invite(i,b,turns){
  const kit=(b.driver||0)+3*(b.helmet||0)+9*(b.trim||0);
  const extended=turns.some(t=>t.input>1);
  const bytes=[extended?5:4,i,b.hull,b.engine,b.livery,kit];
+ let total=0;
  for(const {input,n} of turns){
+   total+=n;
+   if(total>limit)return '';
    let ticks=n;
    while(ticks>0){
      const part=Math.min(ticks,extended?256:1024);

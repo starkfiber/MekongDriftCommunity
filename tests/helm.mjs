@@ -22,6 +22,23 @@ for(const hull of [0,1,2]){
 }
 console.log('PASS all hulls slow, stop, stationary steering, restart, replay');
 
+{
+ const build={hull:0,livery:0,engine:0},course=makeCourse(0),boat=pilot(course,build);
+ const maxTicks=120*240;
+ let racingTicks=0;
+ while(!boat.done&&racingTicks<maxTicks){
+   simulate(course,boat,0);
+   racingTicks++;
+ }
+ assert(boat.done&&racingTicks<maxTicks);
+ const turns=[{input:6,n:maxTicks-racingTicks},{input:0,n:racingTicks}];
+ const replayAtLimit=challenge(invite(0,build,turns));
+ assert.equal(replayAtLimit?.turns.reduce((sum,turn)=>sum+turn.n,0),maxTicks);
+ turns[0].n++;
+ assert.equal(invite(0,build,turns),'');
+}
+console.log('PASS replay duration boundary');
+
 import {createRoomService} from '../engine/rooms.mjs';
 let now=10000;
 const referee=createRoomService(()=>now);
