@@ -39,7 +39,17 @@ Drift school runs the stock Village Sprint simulator. It advances only while the
 
 The optional practice marker and motion preference use separate browser entries named mekong.ui.practice and mekong.ui.motion. The operating system supplies the initial motion choice. The explicit preference persists across reloads. Engine audio starts off on each load and is independent of river music. F opens settings. Tab stays with the controls while the panel is open and Escape returns to the toolbar.
 
+## Online rooms
+
+The course strip previews a temporary choice. A private invite always follows its room. A public search stays on the selected course unless the player enables Any course. Cancellation returns to the same picker. The referee determines the actual course and when the countdown begins. Leaving returns to the saved solo course.
+
+Gold marks the primary private action. Mint marks public matchmaking and confirmed votes. The roster counts occupied seats separately from Ready votes. Only a private host with at least two pilots and all votes gets Start race. Guests see who still needs to vote. A recovering pilot sees a connection message and cannot send Ready, Start or Rematch until a fresh reply arrives. Milliseconds are the smoothed request round trip, including server time. Small screens keep the quality label and bars.
+
+On short screens the course stretches across both columns. Invitations and actions sit opposite the roster. Open settings before entering on small layouts or press F. The in-room toolbar is hidden when the panel would overlap it.
+
 ## Local checks
+
+For this lobby review use an isolated server with `PORT=8712 node server.mjs`. Run `PORT=8712 node tests/lobby.cjs` followed by `PORT=8712 node tests/full-room.cjs`. Both use temporary browser profiles. Keep the public queue empty at the start of the first test. The second checks four seats, a fifth visitor, host transfer and replacement. Set CAPTURE to a local review folder to save screenshots.
 
 Start the loopback game with `PORT=8710 node server.mjs`. Run `PORT=8710 node tests/ui-system.cjs` in another terminal with the existing Chrome and Playwright environment. It uses isolated browser storage. Test all five languages, course changes, garage, map, pause and focus. Run `sh check.sh` for deterministic game checks. For the original browser suites see [release checks](RELEASE.md) and use their configured loopback port.
 

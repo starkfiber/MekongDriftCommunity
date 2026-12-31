@@ -3,7 +3,7 @@ body:not([data-mode=dock]) #passCourse{display:none}
 body[data-mode=dock] header{right:max(var(--pad),env(safe-area-inset-right))}
 body[data-mode=dock] .tools{gap:8px}
 #fx[aria-expanded=true]{color:var(--gold);outline:2px solid}
-#ticket,#settings,#lobby,#dialog,#logbook{background:linear-gradient(145deg,#103d3f,#041e23 75%);border:1px solid #c6e6dc4d;border-radius:20px;box-shadow:0 16px 65px #00131699}
+#ticket,#settings,#dialog,#logbook{background:linear-gradient(145deg,#103d3f,#041e23 75%);border:1px solid #c6e6dc4d;border-radius:20px;box-shadow:0 16px 65px #00131699}
 #settings{top:calc(max(3.5vh,env(safe-area-inset-top),16px) + 53px);max-height:calc(100dvh - 100px);overflow:auto;touch-action:pan-y;padding:16px}
 #presets{width:100%}#presets button{flex:1;padding:0 3px}
 #presetHint,#copyStatus{font-size:14px;color:#c2ddd7;margin:13px 0 2px}
@@ -38,32 +38,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* Private race and course sharing */
 #raceFriend{width:100%;margin-top:16px}
 #ticket .or{margin:16px 0 4px}
-/* Race room. Keep the boat in view on wide screens. */
-#lobby{
- --accent:#ffcb63;--edge:clamp(14px,4vw,24px);isolation:isolate;
- width:min(440px,94vw);padding:0 var(--edge) var(--edge);
- max-height:calc(100dvh - max(20px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));
- border:1px solid #a8e6db4a;background:linear-gradient(160deg,#103639fa,#031f25fa 74%);
- border-radius:22px;box-shadow:0 22px 80px #001315a6;overscroll-behavior:contain;
- scrollbar-width:thin
-}
-#lobby[data-track=night]{--accent:#ffd992}
-#lobby[data-track=monsoon]{--accent:#79e6d2}
-#raceHead{
- position:relative;z-index:0;margin:0 calc(-1 * var(--edge)) 17px;
- padding:12px var(--edge) 17px;border-bottom:1px solid #8cd6c534;
- background:linear-gradient(105deg,#133e3f,#1f5654aa),repeating-radial-gradient(ellipse 160px 70px at 118% 10%,#97f6d935 1px,transparent 2px,transparent 10px)
-}
-#lobby[data-track=night] #raceHead{background-color:#352358}
-#lobby #raceLabel{color:var(--accent);letter-spacing:.11em;font-size:10.5px;overflow-wrap:anywhere}
-#lobby #exitRoom{width:44px;height:44px;border-radius:50%;flex:none;background:#021a214d;border-color:#d4eae133}
-#lobby #exitRoom svg{width:16px}
-#raceHead>.row{gap:6px}
-#raceHead .raceHeading{display:flex;align-items:center;gap:12px;margin-top:6px}
-#lobby h2{font-size:clamp(23px,6.3vw,31px);line-height:1.12;letter-spacing:-.035em;font-weight:850;overflow-wrap:anywhere}
-#seatCount{font:750 14px system-ui;color:#c1f1df;white-space:nowrap;letter-spacing:.02em}
-#lobby #roomCourse{margin:4px 0 0;color:#cae3d9;font-weight:550;font-size:13px}
-#riverTrace{position:absolute;width:24%;height:auto;bottom:20px;right:var(--edge);z-index:-1;stroke:var(--accent);stroke-width:1.8;opacity:.88;filter:drop-shadow(0 4px 0 #071f2459)}
 #riverTrace:empty{display:none}
 #linkQuality{margin-left:auto;padding:5px 7px;font-size:12px;line-height:1.3;display:flex;align-items:center;gap:6px;color:#97fadb}
 #linkQuality i,#standings[data-level]:not([data-level=idle]):after{
@@ -77,73 +51,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #linkQuality:is([data-level=weak],[data-level=retry]),#standings:is([data-level=weak],[data-level=retry]):after{color:#ff9f82}
 #linkQuality[data-level=fair] i,#standings[data-level=fair]:after{clip-path:inset(0 4px 0 0)}
 #linkQuality:is([data-level=weak],[data-level=retry]) i,#standings:is([data-level=weak],[data-level=retry]):after{clip-path:inset(0 10px 0 0)}
-#lobby #netStatus{margin:0 0 12px;color:#ffd584;font-weight:600}
-#lobby.recovering #seats>.row:last-child{opacity:.55}
-#lobby #create,#lobby .gold{background:linear-gradient(#ffd475,#ffbd41);color:#102b2b;border:none;justify-content:center;gap:14px}
-#lobby #publicRace{margin-top:19px;border-top:1px solid #c5fff026;padding-top:16px}
-#lobby #publicHint{margin-bottom:0;color:#b2d1cc;font-weight:500}
-#lobby #joinForm input{min-width:0;font:700 16px ui-monospace,monospace;background:#031e23}
-#lobby #joinForm input::placeholder{font:500 15px system-ui}
-#lobby #join{background:#b4f8de;border:none;color:#08292a;flex-basis:26%}
-#lobby input:focus-visible{outline:2px solid #82f5d8;outline-offset:2px}
-#lobby #inviteFallback{margin-top:8px;letter-spacing:0;font-weight:500}
-#lobby #code[aria-invalid=true]{border-color:#ffb782}
-#lobby #code::selection,#lobby #inviteFallback::selection{background:#94f4dc;color:#021f23}
-@media(hover:hover){
- #lobby button:not(:disabled):hover{border-color:var(--accent);filter:brightness(1.12)}
-}
-#lobby #invitation{padding:10px 12px;background:#031b20;border:1px solid #86e3ce38;gap:6px}
-#lobby #roomCode{display:block;line-height:1.35;font-size:clamp(18px,5.4vw,25px);user-select:all;-webkit-user-select:all}
-#codeLabel{font-size:9px;letter-spacing:.13em;color:#b3d5cc}
-#lobby #invite{margin-left:auto;padding:0 10px;font-size:13px;white-space:normal;height:auto;line-height:1.2;background:#144343}
-#lobby #invite svg{width:16px;flex:none}
-#lobby #sendRoom{width:44px}
-#lobby #names{margin:10px 0}
-#names .row{gap:10px;min-height:54px}
-#names i{background:#52939124;color:#cbe0da;border:1px solid #7bcaba40;border-radius:9px;font:italic 850 14px system-ui;padding:7px;min-width:34px;text-align:center}
-#names [data-mine=true] i{color:var(--gold);border-color:#ffc7546b;background:#ffc75412}
-#names .row span{flex:1;min-width:0;color:#fdf8ec;font-size:15px;font-weight:750;overflow-wrap:anywhere}
-#names em{display:block;color:#99c3bc;font:550 12px/1.35 system-ui}
-#names b{color:#bed8d4;font-size:12px;text-align:right}
-#names [data-ready=true] b{color:#71f5c8}
-#names [data-ready=true] b:before{content:"✓ ";font-weight:900}
-#lobby #roomRule{line-height:1.45;color:#c6ded7;margin:13px 0;font-weight:550}
-#lobby #ready[aria-pressed=true]{border-color:#71f5c85c;color:#a3ffe3}
-#lobby #seats>.row:last-child{position:sticky;bottom:0;background:#08292a;border-radius:12px}
-#lobby #seats>.row:last-child button{padding-inline:8px}
-#lobby button:not(.round){white-space:normal}
-@media(min-width:980px) and (min-height:520px){
- #lobby{left:clamp(40px,9vw,200px);transform:translateY(-50%)}
-}
-@media(max-width:415px), (max-height:490px){
- #lobby #invite svg{display:none}
- #lobby #invitation{padding:7px}
- #lobby #invite{padding:3px 6px;font-size:12px}
- #riverTrace{width:21%;opacity:.55}
- #lobby #raceLabel{font-size:10px;letter-spacing:.06em}
- #lobby #linkQuality{font-size:11px;padding:3px}
- #names .row{gap:7px;padding:7px 0}
-}
-@media(max-width:355px),(max-height:620px){
- #riverTrace{display:none}
- #lobby #raceHead{padding-block:6px 10px;margin-bottom:10px}
- #raceHead .raceHeading{margin-top:0}
- #lobby #names .row{padding:4px 0;min-height:43px}
- #lobby #roomRule{font-size:13px;margin:7px 0}
-}
-@media(orientation:landscape) and (max-height:490px){
- #lobby{width:min(740px,94vw);--edge:14px}
- #lobby #raceHead{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
- #lobby #raceHead>.row{width:100%}
- #lobby #raceHead h2{font-size:22px;margin:0}
- #lobby #roomCourse{margin:0;font-size:12px}
- #lobby #seats:not([hidden]),#lobby #joinPanel{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;align-items:center}
- #lobby #seats>*,#lobby #joinPanel>*{grid-column:1}
- #lobby #names,#lobby #publicRace{grid-column:2;grid-row:1 / span 4;margin:0;border:0;padding:0}
- #lobby #names .row{padding:3px 0}
- #lobby .or{margin:3px 0}
- #lobby #roomCode{font-size:18px}
-}
 @media(prefers-reduced-motion:no-preference){
  #lobby{animation:roomIn .24s ease-out}
  #riverLine{animation:traceIn .65s ease-out;stroke-dasharray:300}
@@ -152,21 +59,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  @keyframes traceIn{from{stroke-dashoffset:300}}
  @keyframes searching{to{opacity:.35}}
 }
-#lobby #roomCourse{max-width:70%}
-#lobby #joinForm input::placeholder{font-size:14px;letter-spacing:0}
-@media(max-height:620px),(max-width:355px){#lobby #roomCourse{max-width:100%}}
-@media(max-height:470px){body[data-mode=lobby] header{visibility:hidden}}
 
 /* Public search controls and the four-course stamp card. */
-#lobby #anyCourse{
- width:100%;justify-content:space-between;margin:4px 0 0;padding:0 2px;
- height:44px;background:transparent;color:#c2ddd7;border:none;box-shadow:none;font-size:14px
-}
-#anyCourse i{display:flex;align-items:center;background:#446266;width:39px;height:23px;border-radius:13px;padding:3px}
 #anyCourse i:before{content:"";width:17px;height:17px;border-radius:50%;background:#fff9e9}
 #anyCourse[aria-pressed=true] i{background:#74f5cf}
 #anyCourse[aria-pressed=true] i:before{transform:translateX(16px);background:#063534}
-#lobby #publicHint{margin-top:0}
 #searchRace,.riverGain>div{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 #searchRace{font-size:14px;color:#f8cd7c;background:#001b22;padding:10px 12px;border-radius:11px}
 #searchRace time{font-variant-numeric:tabular-nums;color:#77ffda}
@@ -187,6 +84,5 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  #searchRace span:before{animation:searching 1s ease-in-out infinite alternate}
 }
 @media(max-height:540px){
- #lobby #publicRace{margin-top:6px;padding-top:6px}
  #lobby .riverGain{margin:4px 0;padding:7px 10px}
 }

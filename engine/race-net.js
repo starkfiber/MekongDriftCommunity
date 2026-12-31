@@ -118,7 +118,7 @@ export function client(notify,disconnected,steer,signal=()=>{}){
      if(restored)sequence=Math.max(0,value.players.find(p=>p.id===value.you).seq);
      resuming=false;
      latest=value;
-     signal(lag<200?'good':lag<550?'fair':'weak');
+     signal(lag<200?'good':lag<550?'fair':'weak',lag);
      notify(value,elapsed,restored);
    }catch(err){
      if(id!==stamp||serial<ack)return;

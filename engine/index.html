@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/engine/finish.css">
 <link rel="stylesheet" href="/engine/system.css">
 <link rel="stylesheet" href="/engine/launch.css">
+<link rel="stylesheet" href="/engine/lobby.css">
 </head><body data-mode="dock">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></symbol>
@@ -79,31 +80,49 @@
 </main>
 <section id="lobby" class="panel" aria-labelledby="roomTitle" hidden>
  <div id="raceHead">
- <div class="row"><small id="raceLabel" data-no-translate></small>
- <span id="linkQuality" role="status" hidden data-no-translate><i></i><span id="linkText"></span></span><button class="round" id="exitRoom" aria-label="Leave room"><svg><use href="#close"/></svg></button></div>
- <div class="raceHeading"><h2 id="roomTitle">Online race</h2><strong id="seatCount"></strong></div>
- <svg id="riverTrace" viewBox="-4 -2 107 34" aria-hidden="true"><polyline id="riverLine"/></svg>
- <p id="roomCourse"></p>
+  <div class="row">
+   <h2 id="roomTitle">Online race</h2>
+   <span id="linkQuality" role="status" hidden data-no-translate><i></i><span id="linkText"></span></span>
+   <button class="round" id="exitRoom" aria-label="Leave room"><svg><use href="#close"/></svg></button>
+  </div>
+  <div id="courseStrip">
+   <button id="coursePrev" aria-label="Previous course"><svg><use href="#chev"/></svg></button>
+   <div><strong id="raceLabel" aria-live="polite" data-no-translate></strong><p id="roomCourse"></p></div>
+   <svg id="riverTrace" viewBox="-4 -2 107 34" aria-hidden="true"><polyline id="riverLine"/></svg>
+   <button id="courseNext" aria-label="Next course"><svg><use href="#chev"/></svg></button>
+  </div>
  </div>
  <p id="netStatus" role="status"></p>
  <div id="joinPanel">
+  <div id="privateRace">
+   <h3><svg><use href="#person"/></svg><span id="friendsLabel" data-no-translate></span></h3>
    <button class="gold" id="create">Create room <svg><use href="#arrow"/></svg></button>
    <div class="or">or join a friend</div>
    <form id="joinForm" class="row"><input id="code" aria-label="Room code or invite" aria-describedby="netStatus" enterkeyhint="go" maxlength="512" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Room code or invite"><button id="join">Join</button></form>
-   <div id="publicRace">
-    <div class="row"><button id="quick"></button><button id="watch"></button></div>
-    <button id="anyCourse" aria-pressed="false"><span></span><i aria-hidden="true"></i></button>
-    <p id="publicHint"></p>
-   </div>
+  </div>
+  <div id="publicRace">
+   <div class="row"><h3><svg><use href="#world"/></svg><span id="publicLabel" data-no-translate></span></h3>
+    <button id="anyCourse" aria-describedby="publicHint" aria-pressed="false"><span></span><i aria-hidden="true"></i></button></div>
+   <div class="row"><button id="quick"></button><button id="watch"></button></div>
+   <p id="publicHint" aria-live="polite" data-no-translate></p>
+  </div>
  </div>
  <div id="seats" hidden>
-  <div class="row" id="invitation"><div><small id="codeLabel" data-no-translate></small><strong id="roomCode"></strong></div><button id="invite"><svg><use href="#copy"/></svg><span id="inviteLabel" data-no-translate></span></button><button hidden id="sendRoom" aria-label="Share room"><svg><use href="#send"/></svg></button></div>
+  <div id="roomInfo">
+  <div class="row" id="invitation"><div><small id="codeLabel" data-no-translate></small><strong id="roomCode"></strong></div><button id="invite"><svg><use href="#copy"/></svg><span id="inviteLabel" aria-live="polite" data-no-translate></span></button><button hidden id="sendRoom" aria-label="Share room"><svg><use href="#send"/></svg></button></div>
   <input id="inviteFallback" aria-label="Invitation link" readonly hidden>
-  <div id="names"></div>
+  <p id="fallbackHint" data-no-translate></p>
   <div id="searchRace" hidden><span></span><time></time></div>
+  </div>
+  <div id="roster">
+   <div class="row" id="crewSummary" role="status" data-no-translate>
+    <strong id="seatCount"></strong><span id="readyCount"></span>
+   </div>
+   <div id="names"></div>
+  </div>
   <div id="raceGain" hidden class="riverGain"></div>
   <p id="roomRule" role="status"></p><button id="filmNet" hidden></button>
-  <div class="row"><button id="ready" class="gold">Ready</button><button id="launch" hidden>Start race</button><button id="rematch" hidden>Rematch</button></div>
+  <div class="row" id="roomActions"><button id="cancelSearch" data-no-translate hidden></button><button id="ready" class="gold">Ready</button><button id="launch" hidden>Start race</button><button id="rematch" hidden>Rematch</button></div>
  </div>
 </section>
 <section id="shop" class="panel" hidden>

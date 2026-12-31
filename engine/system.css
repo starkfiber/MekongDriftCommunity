@@ -67,10 +67,6 @@ body :is(button,a,input,select):focus-visible {
 }
 #hud {background:#061926ed;border-color:var(--line);border-radius:var(--corner);min-width:0}
 #hud #bar {background:var(--line)}
-#raceHead {
-  background:linear-gradient(100deg,#173e50,#0f2c3b66),
-    repeating-radial-gradient(ellipse 170px 85px at 108% 4%,#a1ffea35 1px,transparent 2px,transparent 10px)
-}
 #dialog #info {line-height:1.55;text-wrap:pretty}
 #dialog #headline {margin:8px 0 12px}
 #dialog #tag,#ticketTitle,#shop>small {padding-left:12px;border-left:4px solid var(--gold)}

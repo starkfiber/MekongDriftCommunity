@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Interface 03 · Local review
+
+- Choose a river before creating a room or finding opponents. Search just that course or all four. Cancel to change your choice.
+- See who joined, who is ready and who starts the race. Copy a link or paste an invitation. If copying fails, the link is selected for manual sharing.
+- See when a connection slows, when your seat is being checked and when you’re back online. An empty spectator list now has its own message.
+- Private rooms, public matches and results use a compact two-column layout in short landscape windows. No referee, save or scoring rules changed.
+
 ### Interface 02 · Local review
 
 - Start racing from the dock or take an optional four-move lesson with your steering and brake controls. Race now returns to the selected event. Practice uses a loan boat and awards no race progress.

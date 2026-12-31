@@ -266,7 +266,7 @@ function seasonal(){
  const bonus=({1:50,3:150,7:350})[++save.season7.n]||0;
  save.credits+=bonus;return bonus;
 }
-for(const [id,en,vi] of [['quick','Find race','Tìm trận'],['watch','Watch live','Xem trực tiếp'],['publicHint','Public · Starts with 2–4 pilots. Anyone can watch.','Công khai · Tự bắt đầu khi có 2–4 tay đua. Ai cũng có thể xem.'],['day','Today','Hôm nay'],['ever','All time','Mọi thời đại'],['film','▶ Watch replay','▶ Xem lại'],['filmNet','▶ Leave & watch replay','▶ Rời phòng và xem lại'],['copyFilm','Share','Chia sẻ']])write('#'+id,t(en,vi));
+for(const [id,en,vi] of [['quick','Find race','Tìm trận'],['watch','Watch live','Xem trực tiếp'],['day','Today','Hôm nay'],['ever','All time','Mọi thời đại'],['film','▶ Watch replay','▶ Xem lại'],['filmNet','▶ Leave & watch replay','▶ Rời phòng và xem lại'],['copyFilm','Share','Chia sẻ']])write('#'+id,t(en,vi));
 $('#stopFilm').ariaLabel=t('Exit','Thoát');
 for(const id of ['day','week','ever'])$('#'+id).onclick=()=>{scope=id;rankings(save.index)};
 async function rankings(i){
@@ -1169,13 +1169,21 @@ function updateRoomAddress(url){
  // In embedded browsers, the address bar may be read-only. Keep the lobby usable.
  try{history.replaceState(history.state,'',url)}catch{}
 }
-function openRoom(code=''){
+// A lobby selection is temporary. Only a room snapshot sets the racing course.
+let roomChoice=0;
+function previewCourse(index){
+ roomChoice=(index+4)%4;
+ lobby.header(courses[roomChoice],'online');
+}
+$('#coursePrev').onclick=()=>previewCourse(roomChoice-1);
+$('#courseNext').onclick=()=>previewCourse(roomChoice+1);
+function openRoom(code='',index=save.index===4?0:save.index){
  $('#lobby').scrollTop=0;
- setMode('lobby');lobby.header(courses[save.index===4?0:save.index],'online');show('#joinPanel',true);show('#seats',false);
+ setMode('lobby');previewCourse(index);show('#joinPanel',true);show('#seats',false);
  write('#roomCourse',t('2–4 pilots · Highest score wins','2–4 tay đua · Điểm cao nhất thắng'));
  const offline=location.protocol==='file:';
  write('#netStatus',offline?'Play at MekongDrift Community to race friends.':save.index===4?'Endless River is solo. Create a Village Sprint race or join a friend.':'');
- $('#anyCourse').setAttribute('aria-pressed','false');
+ setFlexible(false);
  $('#code').value=code;$('#quick').disabled=$('#watch').disabled=$('#join').disabled=$('#create').disabled=offline;
  $('#code').removeAttribute('aria-invalid');
  if(!code&&!offline)$('#create').focus({preventScroll:true});
@@ -1183,33 +1191,44 @@ function openRoom(code=''){
 function networkError(msg,fatal){
  if(fatal){
    const code=room?.public?'':room?.code||$('#code').value;
-   dock();openRoom(code);
+   const flexible=$('#anyCourse').getAttribute('aria-pressed')==='true';
+   dock();openRoom(code,roomChoice);setFlexible(flexible);
  }
- write('#netStatus',msg);write('#notice',msg);
+ write('#netStatus',msg==='Reconnecting…'?lobby.retryHint:msg);write('#notice',msg);
  if(fatal){
    if($('#code').value)$('#join').focus({preventScroll:true});
    $('#netStatus').scrollIntoView({block:'nearest'});
  }
 }
 write('#anyCourse span',t('Any course','Mọi chặng'));
-$('#anyCourse').onclick=()=>$('#anyCourse').setAttribute('aria-pressed',$('#anyCourse').getAttribute('aria-pressed')!=='true');
+function setFlexible(any){
+ $('#anyCourse').setAttribute('aria-pressed',String(any));
+ lobby.searchHint(any);
+}
+$('#anyCourse').onclick=()=>setFlexible($('#anyCourse').getAttribute('aria-pressed')!=='true');
 $('#quick').onclick=()=>{
  cancelInvite();write('#netStatus',t('Finding pilots…','Đang tìm đối thủ…'));
- net.action('match',{course:save.index===4?0:save.index,any:$('#anyCourse').getAttribute('aria-pressed')==='true',build:save.build});
+ net.action('match',{course:roomChoice,any:$('#anyCourse').getAttribute('aria-pressed')==='true',build:save.build});
+};
+$('#cancelSearch').onclick=()=>{
+ const flexible=$('#anyCourse').getAttribute('aria-pressed');
+ dock();openRoom('',roomChoice);
+ setFlexible(flexible==='true');
+ $('#quick').focus({preventScroll:true});
 };
 $('#online').onclick=()=>openRoom();$('#exitRoom').onclick=dock;
-$('#create').onclick=()=>{cancelInvite();write('#netStatus','Creating…');net.action('create',{course:save.index===4?0:save.index,build:save.build})};
+$('#create').onclick=()=>{cancelInvite();write('#netStatus','Creating…');net.action('create',{course:roomChoice,build:save.build})};
 function joinRace(raw){
  cancelInvite();
  const code=pastedRoom(raw);
  if(!code){
    write('#netStatus','Enter the six characters on the invitation.');
    $('#code').setAttribute('aria-invalid','true');
-   $('#code').select();return;
+   $('#code').select();$('#netStatus').scrollIntoView({block:'nearest'});return;
  }
  $('#code').removeAttribute('aria-invalid');
  $('#code').value=code;$('#code').blur();
- write('#netStatus','Joining…');
+ write('#netStatus','');
  net.action('join',{code,build:save.build});
 }
 function editInvitation(){
@@ -1276,7 +1295,8 @@ function drawBoard(r,results){
  $('#ready').setAttribute('aria-pressed',String(mine.ready));
  $('#launch').classList.toggle('gold',ready);
  $('#ready').classList.toggle('gold',!mine.ready);
- lobby.header(course,r.public?'quick':'private',results?0:seats.length);
+ lobby.header(course,r.public?'quick':'private',results?[]:seats);
+ show('#cancelSearch',searching&&seats.length===1);
  if(results)write('#roomTitle',mine.dnf?'Time is up':mine.rank===1?'You win!':'Race results');
  write('#roomCourse',hulls[mine.build.hull].name+' / '+engines[mine.build.engine]);
  show('#joinPanel',false);show('#seats',true);show('#invitation',!results&&!r.public);
@@ -1322,6 +1342,7 @@ function syncRoom(r,ping,restored){
       gains('#raceGain',win);
    }
    drawBoard(r,end);
+   if(!old&&!$('#cancelSearch').hidden)$('#cancelSearch').focus({preventScroll:true});
    if(end&&old?.phase!=='results')$('#rematch').focus({preventScroll:true});
    if(!end&&!r.public&&(!old||old.round!==r.round))$('#ready').focus({preventScroll:true});
    return;
@@ -1477,7 +1498,9 @@ function playFilm(frag){
 }
 $('#watch').onclick=()=>{
  cancelInvite();
- const id=++filmId;let code,checkedStart=false;
+ const flexible=$('#anyCourse').getAttribute('aria-pressed')==='true';
+ const id=++filmId;let code,checkedStart=false,empty=false;
+ $('#courseStrip').inert=true;
  show('#joinPanel',false);write('#netStatus',t('Finding a live race…','Đang tìm trận…'));
  async function follow(){
   if(id!==filmId)return;
@@ -1487,7 +1510,7 @@ $('#watch').onclick=()=>{
    const r=await res.json();if(id!==filmId)return;
    // Client countdown can end just before the first racing snapshot.
    if(!code&&!checkedStart&&res.status===404){checkedStart=true;setTimeout(follow,650);return}
-   if(!r.watch)throw Error();
+   if(!r.watch){empty=res.status===404;throw Error()}
    const q=mySeat(r);
    if(!code||film.pilot!==q.id){
     if(code){leaveRoom();prevMode='dock'}
@@ -1502,7 +1525,9 @@ $('#watch').onclick=()=>{
    setTimeout(follow,document.hidden?2000:350);
   }catch{
    if(id!==filmId)return;
-   dock();openRoom();write('#netStatus',code?t('Live feed ended','Đã kết thúc phát trực tiếp'):t('No public race available. Start one!','Chưa có trận công khai. Hãy tạo trận!'));
+   dock();openRoom('',roomChoice);setFlexible(flexible);
+   write('#netStatus',code?t('Live feed ended','Đã kết thúc phát trực tiếp'):empty?t('No public race available. Start one!','Chưa có trận công khai. Hãy tạo trận!'):'Could not reach the room. Check your connection.');
+   $(empty?'#quick':'#watch').focus({preventScroll:true});
   }finally{clearTimeout(timer)}
  }
  follow();
