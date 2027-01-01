@@ -37,10 +37,10 @@ import {motorSound} from './sound.js';
 import {helm} from './controls.js';
 import {client} from './race-net.js';
 import {circuit,collect,earned,goals,nextMission,rank} from './journey.js';
-import {handlingVersion,nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
+import {nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
 import {pedals} from './pedals.js';
 import {raceUI,driftReady,lineCue,forkAhead} from './race-ui.js';
-import {challenge,invite,logTurn} from './ghost.js';
+import {challenge,invite,logTurn,replayRules} from './ghost.js';
 import {river} from './river.js';
 
 let lang=navigator.language.startsWith('vi')?'vi':'en';
@@ -575,7 +575,7 @@ function dock(){
    atlas.mark(course,player);
    if(location.hash.startsWith('#river='))history.replaceState(null,'',location.pathname+location.search);
  }
- if(course.training||course.legacy||course.classic||course.id!==courses[save.index].id)choose(save.index);else reset();
+ if(course.training||course.legacy||course.prior||course.id!==courses[save.index].id)choose(save.index);else reset();
  setMode('dock');dockText();
  if(previous==='lobby')$('#online').focus({preventScroll:true});
  if(previous==='shop')$('#garage').focus({preventScroll:true});
@@ -941,6 +941,10 @@ window.onkeydown=e=>{
  else if(e.code==='KeyC'&&!$('#camera').hidden)$('#camera').click();
  else if(e.code==='Enter'&&!e.target.closest('button,a,select,textarea')){if(mode==='dock')$('#go').click();else if(!$('#dialog').hidden)$('#again').click()}
 };
+function showScore(p){
+ write('#score',String(p.points).padStart(4,'0'));
+ write('#multi','Score ×'+max(1,p.chain));
+}
 function hud(){
  const p=player,g=nextGate(course,p),free=course.id==='endless',online=phase==='online';
  const stopped=!course.tour&&mode==='run'&&!p.wreck&&!p.done&&p.v<1&&power.encode(0)===6;
@@ -1008,7 +1012,9 @@ function hud(){
  }else{
  write('#lap',free?'Lv '+p.level+' · '+(p.gate%8+1)+'/8':(phase==='solo'||online?'Gate':phase==='first'?'P1':'P2')+' '+min(course.n,p.gate+1)+'/'+course.n);
  write('#distance',g?Math.ceil(g.d-p.d)+' m':'Finish');
- write('#score',String(p.points).padStart(4,'0'));write('#multi','Score ×'+max(1,p.chain));
+ // The predicted boat can cross a flag or hit a rock ahead of the room.
+ // Use the same confirmed score for both displays, even on a slow link.
+ if(!online)showScore(p);
  $('#bar i').style.width=100*(free?p.d%384/384:min(1,p.d/course.length))+'%';
  write('#clock',free?Math.floor(p.d).toLocaleString()+' m':p.time.toFixed(1)+' s');write('#speed',Math.round(p.v*3.6));
  show('#driftGauge',!(course.legacy||course.v2));
@@ -1017,9 +1023,14 @@ function hud(){
  $('#driftGauge').classList.toggle('ready',ready);
  $('#condition').classList.toggle('hot',ready||!!p.boost);
  write('#condition',p.wreck?'Repairing':p.exit?'Straighten!':ready?'Drift ready':p.boost?'Boost':course.id==='monsoon'?'Current '+(p.current<0?'←':'→')+' '+abs(p.current).toFixed(1):quantity(p.drifts,'drift'));
+ // Forecast the carry after letting go. Taper the prediction close to
+ // the line so the hint does not call for an impossible late reversal.
+ const seconds=g?max(0,(g.d-p.d)/max(p.v,12)):0;
+ const spec=hulls[p.build.hull],skid=p.skid||0;
+ const carry=course.precision?min(seconds,(.60+.65*skid)/spec.grip):1/spec.grip;
+ const helm=course.precision?min(seconds,.08+.045*skid)*p.helm:.125*p.steer;
  const err=g?g.x-p.x-.77*(course.center(g.d)-course.center(p.d))
-    -p.vel/hulls[p.build.hull].grip-.125*p.steer*hulls[p.build.hull].turn
-    -p.current*min(.48,(g.d-p.d)/max(p.v,12)):0;
+    -p.vel*carry-helm*spec.turn-p.current*min(.48,seconds):0;
  const turn=err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line';
  write('#guide',p.done?'Waiting for other pilots':p.wreck?'Relaunching…':stopped?raceView.resume:
    p.exit||ready&&g&&g.d-p.d<.46*p.v&&abs(err)<2?'Straighten!':
@@ -1146,7 +1157,7 @@ function draw(dt){
  if(!view&&phase==='online'){racer.position.x+=adjustX;racer.position.z-=adjustD}
  if(view)racer.rotation.set(.007,shopView&&driverView?2.78+orbit:-angle+2.08+(shopView?orbit:0),reduced?0:.012*sin(t*2),'YXZ');
  else racer.rotation.set(p.pitch+p.ride.pitch+(course.rapids?.pitch||0),p.yaw,p.roll+p.ride.roll,'YXZ');
- racer.userData.tail.rotation.y=steer*(.25+.20*(p.skid||0));
+ racer.userData.tail.rotation.y=(course.precision?p.helm??steer:steer)*(.25+.20*(p.skid||0));
  racer.userData.pose?.(steer,p.roll,p.ride.slam,t,v);
  racer.userData.portrait?.(shopView&&driverView);
  rigAnchor();
@@ -1211,7 +1222,7 @@ function draw(dt){
    sun.intensity=1.58-.4*squall+storm*1.26;fill.intensity=1.03-.27*squall+storm*.27;
  }
  prevMode=mode;sound.update(p,mode==='moored'?'pause':mode,course.flood>.45?'monsoon':course.id,t,storm,squall);
- renderer.info.reset();water.render(t,fx,racer,min(1,v/25),p,dt,shot,mode==='run'||mode==='count',fleet,storm,squall);
+ renderer.info.reset();water.render(t,fx,racer,min(1,v/(course.precision?32:25)),p,dt,shot,mode==='run'||mode==='count',fleet,storm,squall);
 }
 
 // Shared-clock race. The local simulation hides input latency. Only the server
@@ -1390,7 +1401,7 @@ function drawBoard(r,results){
    ready?(host?'Your crew is ready.':'Waiting for the host.'):
    mine.ready?t('Waiting for other pilots…','Đang chờ tay đua khác…'):'Each pilot must tap Ready.'));
  show('#filmNet',false);
- if(results&&mine.done&&mine.turns)offerFilm('#filmNet',invite(r.course,mine.build,mine.turns,r.handlingVersion!==handlingVersion));
+ if(results&&mine.done&&mine.turns)offerFilm('#filmNet',invite(r.course,mine.build,mine.turns,replayRules(r.handlingVersion)));
  if(r.public&&!results){
   write('#roomRule',seats.length<2?t('Waiting for another pilot…','Đang chờ đối thủ…'):t('Match found · Starting shortly','Đã tìm thấy đối thủ · Sắp xuất phát'));
  }
@@ -1402,10 +1413,10 @@ function syncRoom(r,ping,restored){
    $('#lobby').scrollTop=0;
    // Copying the browser address while waiting should invite a friend too.
    if(!r.public)updateRoomAddress(invitationURL(location.href,r.code));
-   if(r.driverName){save.pilot7=r.driverName;persist()}netBuild=me.build;boat();choose(r.course,true,r.handlingVersion===handlingVersion?false:5);
+   if(r.driverName){save.pilot7=r.driverName;persist()}netBuild=me.build;boat();choose(r.course,true,replayRules(r.handlingVersion));
  }else if(old.course!==r.course||old.handlingVersion!==r.handlingVersion){
    // Only the public queue can move a waiting pilot. Preserve the saved course.
-   choose(r.course,true,r.handlingVersion===handlingVersion?false:5);
+   choose(r.course,true,replayRules(r.handlingVersion));
  }
  const end=r.phase==='results';
  if(r.phase==='lobby'||end){
@@ -1438,6 +1449,7 @@ function syncRoom(r,ping,restored){
    player=next;acc=0;
    if(mode==='count')setMode('run');else if(mode==='pause')beforePause='run';
  }
+ showScore(me);
  const lines=[...r.players].sort((a,b)=>a.rank-b.rank).map(q=>
    q.rank+'  '+(q.id===r.you?'YOU':'P'+(q.id+1)+' ')+'   '+(q.dnf?'DNF':q.points+(q.done?' ✓':'')));
  if(board!==lines.join('|')){
@@ -1589,7 +1601,7 @@ $('#watch').onclick=()=>{
    const q=mySeat(r);
    if(!code||film.pilot!==q.id){
     if(code){leaveRoom();prevMode='dock'}
-    netBuild=q.build;boat();if(!code)choose(r.course,true,r.handlingVersion===handlingVersion?false:5);
+    netBuild=q.build;boat();if(!code)choose(r.course,true,replayRules(r.handlingVersion));
     film={live:true,pilot:q.id};phase='film';code=r.code;
     broadcast(t('LIVE · Pilot ','TRỰC TIẾP · Tay đua ')+(q.id+1));
    }

@@ -154,9 +154,9 @@ export function createEffects(scene){
      }
    }
  }
- function wake(dt,p,racer,fx){
+ function wake(dt,p,racer,fx,course){
    if(p.v<1||p.wreck||!dt)return;
-   const speed=min(1,p.v/24),yaw=racer.rotation.y,sy=sin(yaw),cy=cos(yaw);
+   const speed=min(1,p.v/(course.precision?31:24)),yaw=racer.rotation.y,sy=sin(yaw),cy=cos(yaw);
    const slide=min(1,(p.skid||0)*.55+abs(p.slip||0)*3+abs(p.vel)*.045);
    const slam=min(1,p.ride?.slam||0),chop=min(1,p.ride?.chop||0);
    // The steering tail swings the prop plume independently of the hull.
@@ -170,7 +170,8 @@ export function createEffects(scene){
      const b=prop?2.23:bow?-1.25+random():random()*2.3;
      const x=racer.position.x+cy*a+sy*b+(prop?tx*2.57:0);
      const z=racer.position.z-sy*a+cy*b+(prop?tz*2.57:0);
-     const load=side*p.vel>0?slide:slide*.42;
+     // Carry more spray out over the loaded rail without extra emitters.
+     const load=side*p.vel>0?slide*(1+.38*(p.skid||0)):slide*.42;
      const out=side*(1.2+random()*3.4+2*load+slam*3)*speed;
      const thrust=(prop?5.6+random()*6:1.6+random()*3.4)*speed;
      const height=(prop?1.3+random()*3.35:.95+random()*(2.8+load*2.8+slam*3.9+chop*.55))*speed;
@@ -225,7 +226,7 @@ export function createEffects(scene){
      }
      rainGeo.attributes.position.needsUpdate=true;
    }
-   if(fx.particles)wake(dt,p,racer,fx);
+   if(fx.particles)wake(dt,p,racer,fx,course);
    for(const a of plume){
      if(a.life<=0)continue;
      a.life-=dt;a.x+=a.vx*dt;a.z+=a.vz*dt;a.y+=a.vy*dt;a.vy-=12*dt;

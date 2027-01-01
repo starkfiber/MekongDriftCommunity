@@ -7,7 +7,7 @@ const bridges=new Set(['hau','cham','islands']);
 export function rig(cam,reduced){
  const eye=new T.Vector3(),focus=new T.Vector3(),goal=new T.Vector3(),aim=new T.Vector3(),bow=new T.Vector3();
  let framing=0,last=0,lerp=0,zoom=0,push=0,boosting=false;
- let lastCourse,lastD=0,lastX=0;
+ let lastCourse,lastD=0,lastX=0,rail=0,travel=0;
  return (p,c,vessel,kind,dt,t,clip,quality=1)=>{
    const portrait=cam.aspect<1,night=c.id==='night',d=p.d,x=p.x;
    const cut=!!p.wreck,view=cut?3:kind;
@@ -19,7 +19,13 @@ export function rig(cam,reduced){
    if(reset){zoom=push=0;boosting=p.boost>0}
    const yaw=vessel.rotation.y,heading=atan((c.center(d+9)-c.center(d-4))/13);
    const chase=view===0&&!reduced;
-   const pace=Math.min(1,p.v/(chase?34:26)),wind=reduced?0:pace;
+   // Look along the boat’s path, rather than banking with each keypress.
+   // Damp the lens independently so a brake tap won't pump the horizon.
+   const followTrack=chase&&c.precision;
+   const snapPose=reset||last!==view;
+   rail+=(clamp((p.vel||0)/11,-1,1)-rail)*(snapPose?1:1-exp(-dt*10));
+   travel+=(min(1,p.v/34)-travel)*(snapPose?1:1-exp(-dt*7));
+   const pace=followTrack?travel:Math.min(1,p.v/(chase?34:26)),wind=reduced?0:pace;
    const impact=p.impact,age=impact?p.time-impact.time:9;
    const shock=(reduced||age<0||age>.6)?0:impact.force*exp(-age*7.7);
    if(view!==last){lerp=reduced?0:.34;last=view}
@@ -58,6 +64,11 @@ export function rig(cam,reduced){
      const tx=clamp(follow*x+(1-follow)*c.center(d)-sin(heading)*length*.66+arm,mid-rim,mid+rim);
      const h=low?(reduced?1.95:1.48-.46*pace):wide?(night?4.2:7.25):cinematic?2.9+wind*.75*cos(.61*t):(portrait?4.42:3.96)-(chase?.74*pace:0);
      goal.set(tx,h,-depth);aim.set(x*(1-lead)+c.center(d+10)*lead,.65,-d-(wide?5.4:6.8));
+     if(followTrack){
+       aim.x+=rail*pace*(portrait?.38:.76);
+       goal.y-=.23*pace*pace;
+       fov+=2.4*pace*pace;
+     }
      if(cinematic){aim.x+=arm*.24;fov-=4;roll=-wind*p.steer*.044}
      if(wide)fov-=6;
      if(low){aim.y=1.04;roll=-wind*p.steer*.032}
@@ -78,7 +89,7 @@ export function rig(cam,reduced){
    if(ride){
      if(view!==1)goal.y+=motion*(ride.lift*.87+ride.slam*.26);
      aim.y+=motion*(ride.lift*.47+ride.pitch*(view===1?3.1:1.7)-.35*ride.slam);
-     roll+=motion*(ride.roll*.35-p.steer*(view===3?.012:.033));
+     roll+=motion*(ride.roll*.35-(followTrack?rail:p.steer)*(view===3?.012:.033));
    }
    // Anticipate the three low landmark decks, even in high chase.
    // The bamboo crossing has poles down to 4.15 m. Allow room for

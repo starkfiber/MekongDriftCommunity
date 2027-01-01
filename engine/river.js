@@ -186,9 +186,12 @@ export function river(renderer,scene,cam,touch=false){
  arc=mix(q.x+slide*downstream*.24,wakeOffset,past);
  float run=mix(q.y,p.y-hull.y,past);
  wake=smoothstep(-2.55,.32,run)*(1.-smoothstep(4.,22.,run))*speed;
- float side=abs(arc)-.72-(.19+.088*speed)*run;
+ // Keep the wash attached to the stern. Spread the loaded side of
+ // the V on a slide, then let it settle back into the recorded track.
+ float rail=clamp(sign(arc)*slide,-1.,1.)*(1.-past);
+ float side=abs(arc)-.72-(.19+.088*speed+.11*rail)*run;
  float face=side+.25*(A.b+n-1.02);
- line=exp(-abs(face)*3.);
+ line=exp(-abs(face)*3.)*(1.+.32*rail);
  curl=exp(-abs(face-.43)*2.3)*sin(10.3*face-t*3.2);
  prop=exp(-abs(arc+.16*(n-.63))*(1.8-.055*clamp(run,0.,18.)))*smoothstep(2.2,4.9,run);
  train=max(0.,sin(face*6.4+.44*run+n))*exp(-abs(face+1.03)*2.7);
@@ -410,7 +413,7 @@ export function river(renderer,scene,cam,touch=false){
    const sailing=live||(dt===0&&p?.time>0);
    u.wakeHead.value=trail.sample(boat.position.x,-boat.position.z,sailing&&!p?.wreck);
    u.clock.value=sailing&&p?p.time:time;
-   u.slide.value=sailing?T.MathUtils.clamp((p?.slip||0)*1.8,-1,1):0;
+   u.slide.value=sailing?T.MathUtils.clamp((p?.slip||0)*1.8+(p?.vel||0)*.025,-1,1):0;
    u.aspect.value=cam.aspect;u.rush.value=p?.boost>0?1:0;
    // Keep only the closest two visible crossing boats. No per-frame
    // allocations, texture passes or draw calls for their water effects.

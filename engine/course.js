@@ -4,7 +4,7 @@ import {reach,collectOrHit} from './reaches.js';
 import * as original from './legacy.js';
 const {sin,cos,abs,atan,tanh,min,max,exp,floor}=Math;
 const clamp=(v,lo,hi)=>min(hi,max(lo,v));
-export const handlingVersion=2;
+export const handlingVersion=3;
 export const step=1/120, wreckTime=1.65;
 export const engines=original.engines;
 export const hulls=[
@@ -69,7 +69,7 @@ function gate(c,j){
 }
 export function makeCourse(i,seed,legacy=false){
  if(legacy===true&&i<3)return {...original.makeCourse(i),legacy:true,firstGate:0};
- const c={...courses[i],firstGate:0,gates:[],traffic:[],legacy:false,classic:!!legacy,v2:legacy===2,v3:legacy===3,items:[]};
+ const c={...courses[i],firstGate:0,gates:[],traffic:[],legacy:false,prior:!!legacy,classic:!!legacy&&legacy<=5,precision:!legacy,v2:legacy===2,v3:legacy===3,items:[]};
  if(i===4&&Number.isInteger(seed)){c.seed=seed|0;Object.assign(c,river(c.seed))}
  c.slope=d=>(c.center(d+2)-c.center(d-2))/4;
  if(i===4){extendCourse(c,0);return c}
@@ -258,9 +258,27 @@ function handling(c,p,input,dt){
  const grip=(h.grip-(storm?.45:0))*(1-.34*p.skid);
  // Countersteer bites quickly. A neutral tiller sheds ordinary corner
  // slip sooner, without snapping a drifting boat back onto its line.
- const bite=opposite?1.56:!input?1.25-.23*p.skid:1.08-.16*plane;
+ // Keep the original collision impulse and coast during lockout.
+ const release=c.precision&&p.lock<=0?1.68-.66*p.skid:1.25-.23*p.skid;
+ const bite=opposite?1.56:!input?release:1.08-.16*plane;
  const thrust=clamp(.53+p.v*.022,.53,1.15);
- const target=(1+.25*p.skid)*p.helm*h.turn*thrust*(stopping?clamp(p.v/9,0,1):1);
+ let target=(1+.25*p.skid)*p.helm*h.turn*thrust*(stopping?clamp(p.v/9,0,1):1);
+ // Ease outward helm as available water runs out. Never steer for the
+ // player. Preserve brake slides, reversals and steering away from a hit.
+ const recovering=p.lock>0&&(!input||p.impact?.side===Math.sign(input));
+ if(c.precision&&target&&!stopping&&!opposite&&!recovering){
+   const mid=c.center(p.d);
+   const outward=Math.sign(p.helm)*(p.x-mid+.24*p.vel-.23*(c.center(p.d+20)-mid));
+   // The split channels in Endless need more travel past the centre line.
+   const edge=clamp((outward-.15)/3.65,0,1);
+   const low=clamp((20-p.v)/8,0,1);
+   const gain=c.id==='endless'?.81+.07*low-.14*edge:.97+.03*low-.77*edge;
+   // The opening bend in Village Sprint loads the boat against the
+   // left rail before the first flags. Blend in full travel by 35 m.
+   const launch=c.id==='village' ? 1-.58*clamp((35-p.d)/10,0,1) : 1;
+   const response=gain*launch;
+   target*=response+(1-response)*p.skid;
+ }
  const lateral=(target-p.vel)*grip*bite;
  p.vel+=lateral*dt;
  const pace=p.level?min(10,p.level-1)*.64:0;
@@ -285,6 +303,8 @@ function handling(c,p,input,dt){
  return lateral;
 }
 function motion(c,p,input,dt){
+ // Local feedback reads the last simulated control, including in replays.
+ p.input=input;
  const lateral=c.classic?classicMotion(c,p,input,dt):handling(c,p,input,dt);
  const h=hulls[p.build.hull],storm=c.id==='monsoon';
  const next=min(c.length,p.d+p.v*dt);
@@ -293,13 +313,17 @@ function motion(c,p,input,dt){
  // Look downstream of the tangent so the bow leads the stern.
  // Limit angular velocity through tight bends, including on impact.
  const tangent=atan((c.center(p.d+6)-c.center(p.d-2))/8);
- const yawGoal=clamp(-tangent-(.63+.24*p.skid)*p.helm-.18*p.kick,-1.38,1.38);
+ // Ordinary bow angle follows the actual track. Load the bow sooner
+ // under braking so a deliberate slide can still charge at the flags.
+ const rake=.22+.40*p.skid+(input>=5?.22*(1-p.skid):0);
+ const bow=c.precision?rake*p.helm+.3*atan(p.vel/max(12,p.v)):(.63+.24*p.skid)*p.helm;
+ const yawGoal=clamp(-tangent-bow-.18*p.kick,-1.38,1.38);
  const maxYaw=dt*3.3/h.inertia;
  p.yaw+=clamp((yawGoal-p.yaw)*(1-exp(-dt*17)),-maxYaw,maxYaw);
  p.slip=-p.yaw-tangent-atan(p.vel/max(p.v,5));
  const wave=sin(p.d*.64+p.time*2.4)+.55*cos(p.d*1.51-p.time*4);
  const chop=(storm?1.5:1)*(.35+min(1,p.v/28));
- const roll=(.14+.12*p.skid)*p.helm+.0022*lateral+.025*wave*chop-.16*p.kick;
+ const roll=(c.precision?.09+.17*p.skid:.14+.12*p.skid)*p.helm+.0022*lateral+.025*wave*chop-.16*p.kick;
  p.roll+=(clamp(roll,-.36,.36)-p.roll)*(1-exp(-dt*8));
  p.pitch+=(.002*p.v+.013*wave*chop+.06*abs(p.kick)-p.pitch)*(1-exp(-dt*11));
  p.heave=.03*wave*chop+.018*min(1,p.v/24);

@@ -19,6 +19,7 @@ for (const folder of ['engine','game/vendor','studio','media','hub']) {
     }
   }
 }
+files.set('/tests/pace-overlay.js','tests/pace-overlay.js');
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript',
   '.svg':'image/svg+xml','.png':'image/png','.mp3':'audio/mpeg','.jpg':'image/jpeg','.mp4':'video/mp4','.css':'text/css'};
 
@@ -39,6 +40,10 @@ function start(number, reviewer) {
         const file = reviewer ? ({'/':'review.html','/review.js':'review.js','/hub/style.css':'hub/style.css'})[path] : files.get(path);
         if (typeof file !== 'string') return send(404);
         const bytes = await readFile(join(root,file));
+        if(file==='engine/index.html'&&new URL(req.url,origin).searchParams.get('meter')==='1'){
+          const overlay='<script type="module" src="/tests/pace-overlay.js"></script>';
+          return res.writeHead(200,{'Content-Type':mime['.html']}).end(bytes.toString().replace('</body>',overlay+'</body>'));
+        }
         return res.writeHead(200,{'Content-Type':mime[extname(file)]}).end(bytes);
       }
       if (req.method !== 'POST' || req.headers.origin !== origin ||

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Race feel 10 · Local review
+
+- Village Sprint eases into the first bend. Steering settles sooner on release, while a brake slide and countersteer keep their bite.
+- Chase follows the boat’s path. Speed, throttle and sideways load now shape the lens, spray, wake and engine independently.
+- The online score and standings use the same confirmed totals. Previous challenge links retain their original handling.
+- Check the opening at a displayed 79 km/h with tests/precision.mjs. Local reviewers can add ?meter=1 to the game URL for frame intervals.
+
 ### Regression 09 · Local review
 
 - Garage speeds follow the handling update. Tapping the equipped engine dismisses an obsolete upgrade warning.
