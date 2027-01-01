@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Regression 09 · Local review
+
+- Garage speeds follow the handling update. Tapping the equipped engine dismisses an obsolete upgrade warning.
+- Free roam estimates use the current travel direction and speed, including a saved boat with an empty tank.
+- Links to the map, training, race lobby and spectator view now open from an existing dock tab. Closing a linked map or leaving the lobby no longer reopens it on refresh. Active trips keep their resume link.
+- Added coverage for turn-taking, rewards, garage purchases, link recovery, drift points and pier saves. Repaired the accelerated six-river test after the launch flow and map changed.
+
 ### Handling 08 · Local review
 
 - Faster launches, stronger drive through turns and earlier countersteer. The stern slides on brake entry and settles faster on release. A held straight brake stops in less distance from the higher cruising speed.

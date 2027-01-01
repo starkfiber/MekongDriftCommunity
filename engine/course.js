@@ -236,6 +236,10 @@ function classicMotion(c,p,input,dt){
  return lateral;
 }
 const timedPace=[9,16,24],tourPace=[9,19,28];
+// UI estimates and the simulation share the same unboosted speeds in m/s.
+// Leave the historical challenge equations above frozen.
+export const raceSpeed=engine=>26.5+2.4*engine;
+export const riverSpeed=(pace,sign,timed=false)=>(timed?timedPace:tourPace)[pace]+1.9*sign;
 function handling(c,p,input,dt){
  const hard=input>=8, stopping=input>=5, slow=input>=2&&!stopping;
  input-=hard?9:stopping?6:slow?3:0;
@@ -262,8 +266,7 @@ function handling(c,p,input,dt){
  const pace=p.level?min(10,p.level-1)*.64:0;
  // Preserve the sightseeing crawl and the Cup schedule. Engine steps
  // apply only to races. All pilots share the same boost increment.
- const river=c.slalom||c.rapids?timedPace:tourPace;
- const cruise=(c.tour?river[p.pace]+1.9*c.sign:26.5+2.4*p.build.engine)+(p.boost>0?7:0)+pace;
+ const cruise=(c.tour?riverSpeed(p.pace,c.sign,c.slalom||c.rapids):raceSpeed(p.build.engine))+(p.boost>0?7:0)+pace;
  const drag=.125*abs(p.vel)+.035*abs(lateral)+1.55*abs(p.helm);
  const speed=slow?max(4,.52*cruise-drag):max(7,cruise-drag);
  if(stopping){

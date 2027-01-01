@@ -1,3 +1,4 @@
+import {riverSpeed} from './course.js';
 import {rescueRunway} from './life.js';
 import {offer,settle,trail,failedJob} from './delta.js';
 import {reach} from './reaches.js';
@@ -151,7 +152,9 @@ export function explorer({save,lang,persist,launch,translate}){
    if(!jobs.value)jobs.value='free';
    const selected=availableJob(jobs.value);
    const dest=selected?r.stops.find(s=>s.name===selected.name):sign===1?r.stops.at(-1):r.stops[0];
-   const mins=Math.max(1,Math.round(Math.abs(dest.f-f)*survey(r).meters/([9,16,24][save.pace??1]+sign*1.9)/60));
+   const saved=resumePoint();
+   const pace=saved?.fuel<=0?0:save.pace??1;
+   const mins=Math.max(1,Math.round(Math.abs(dest.f-f)*survey(r).meters/riverSpeed(pace,sign)/60));
    $('#destination').textContent=jobs.value==='cup'?t('Win in time with 60% of gates · 3 in a row boosts speed','Về nhất đúng giờ, qua 60% cổng · 3 cổng liên tiếp để tăng tốc'):t('To ','Đến ')+dest.name+'   ·   ~'+mins+t(' min',' phút');
    if(jobs.value==='rapids'){
      $('#through').hidden=true;
@@ -200,10 +203,13 @@ export function explorer({save,lang,persist,launch,translate}){
  pier.onchange=()=>{f=+pier.value;draw()};
  for(const b of atlas.querySelectorAll('[data-sign]'))b.onclick=()=>{sign=Number(b.dataset.sign);draw()};
  $('#closeChart').onclick=()=>atlas.close();
+ function resumePoint(){
+   const saved=save.charts[r.id];
+   return pier.selectedIndex===0&&saved?.f===f&&midstream(f)?saved:null;
+ }
  $('#sail').onclick=()=>{
    atlas.close();
-   const resume=pier.selectedIndex===0&&save.charts[r.id]?.f===f&&midstream(f);
-   launch(r,f,sign,resume?save.charts[r.id]:null,{
+   launch(r,f,sign,resumePoint(),{
      village:draftVillage,
      rapids:$('#job').value==='rapids',
      auto:$('#job').value!=='rapids'&&$('#voyage').checked&&trail.includes(r.id),

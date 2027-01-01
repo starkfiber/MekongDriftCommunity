@@ -1,4 +1,4 @@
-import {hulls,engines} from './course.js';
+import {hulls,engines,raceSpeed} from './course.js';
 
 const paint=['#f24f29','#11bd9c','#ffb108','#477ae1','#c554b2'];
 const kits=['#ff7c24','#48d7ab','#eb4152'];
@@ -52,7 +52,11 @@ export function garage(save,lang,onBuild,onDriver){
          }
        }
        b.onclick=()=>{
-         if(spec[key]===j)return;
+         if(spec[key]===j){
+           hint.classList.remove('locked');
+           hint.textContent=caption;
+           return;
+         }
          if(key==='engine'&&j>save.engine){
            if(j>save.engine+1||save.credits<cost[j]){
              hint.textContent=j>save.engine+1?t('Upgrade to Tuned first.','Nâng lên máy độ trước.'):t('Earn '+(cost[j]-save.credits)+' more credits.','Cần thêm '+(cost[j]-save.credits)+' xu.');
@@ -69,7 +73,7 @@ export function garage(save,lang,onBuild,onDriver){
    if(!pilot){
      const names=t(['Coral','Jade','Saffron','Cobalt','Orchid'],['San hô','Ngọc','Vàng','Xanh lam','Tím']);
      row(t('Hull','Thân thuyền'),'hull',hulls.map(h=>h.name),t(hulls[spec.hull].desc,['Cân bằng','Drift dài','Bám nước'][spec.hull]));
-     row(t('Engine','Động cơ'),'engine',t(engines,['Nguyên bản','Máy độ','Máy đua']),Math.round((22+spec.engine*2.4)*3.6)+' km/h');
+     row(t('Engine','Động cơ'),'engine',t(engines,['Nguyên bản','Máy độ','Máy đua']),Math.round(raceSpeed(spec.engine)*3.6)+' km/h');
      row(t('Paint','Màu sơn'),'livery',names,names[spec.livery]);
      row(t('Trim','Viền'),'trim',t(['Classic','Gold','Carbon'],['Cổ điển','Vàng kim','Carbon']),t('Drag to spin','Kéo để xoay'));
    }else{

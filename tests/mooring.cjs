@@ -27,6 +27,7 @@ const base='http://127.0.0.1:8696/mekongdrift';
    assert.equal(serviced.charts.hau.f,start.charts.hau.f);
    await tap('#castLine');await tap('#fishCancel');await tap('#weigh');await p.waitForTimeout(360);
    await tap('#pause');const paused=await save();
+   assert.equal(p.url(),base+'#river=hau');
    await p.reload();assert.equal(+(await p.inputValue('#pier')),paused.charts.hau.f);
    await tap('#sail');await p.waitForSelector('#anchorBoat');await tap('#pause');
    assert((await save()).charts.hau.fuel<=paused.charts.hau.fuel);

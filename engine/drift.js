@@ -558,7 +558,9 @@ function setMode(s){
 }
 function dock(){
  const previous=mode;
- if(phase==='lesson'&&location.hash==='#lesson')history.replaceState(null,'',location.pathname+location.search);
+ if((phase==='lesson'&&location.hash==='#lesson')||/^#(race|watch)$/.test(location.hash)){
+   updateRoomAddress(location.pathname+location.search);
+ }
  together.leave();
  personal=null;focusPilot=undefined;angle=-1;
  clips.cancel();filmId++;film=null;show('#broadcast',false);shot=shots[save.camera]?save.camera:0;
@@ -629,6 +631,13 @@ function daylight(c,d){
  return Math.sin(Math.PI*c.fraction(d))**2;
 }
 const atlas=explorer({save,lang,persist,launch:castOff,translate:t});
+// Closing a linked chart returns to the dock. A launch also closes the
+// chart but owns a new resume link, so leave that address intact.
+$('#atlas').addEventListener('close',()=>{
+ if(mode==='dock'&&!$('#atlas').open&&/^#(river|village)=/.test(location.hash)){
+   updateRoomAddress(location.pathname+location.search);
+ }
+});
 const together=crewLink({scene,t,onAnchor:anchor,notify:msg=>{
  player.msg=msg;player.flash=2;
  if(mode==='moored')write('#pierNews',msg);
@@ -1707,6 +1716,10 @@ const initialRoom=readInvitation(location.href) ??
 courseLink();
 apply();boat();
 window.addEventListener('hashchange',()=>{
+ // Following a second game link in an open tab does not reload the page.
+ if(mode==='dock'&&!document.querySelector('dialog[open]')&&/^#(river=|village=|lesson$|race$|watch$)/.test(location.hash)){
+   settings(false);arrive(atlas);return;
+ }
  if(mode==='dock'&&courseLink()){duel=false;choose(save.index);localize(tracks,lang);return}
  if(/^#(room|duel|film)=/.test(location.hash)||guest||film)location.reload();
 });

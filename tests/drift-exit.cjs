@@ -17,10 +17,13 @@ const base='http://127.0.0.1:'+Number(process.env.PORT||8696);
   await p.waitForSelector('#driftGauge.ready');
   await p.waitForFunction(()=>document.querySelector('#message').innerText.includes('Drift'));
   console.log('Gate',await p.innerText('#message'),await p.innerText('#guide'));
+  assert.match(await p.innerText('#message'),/Drift \+180/);
   assert.match(await p.innerText('#guide'),/Straighten/);
   await shot('release');
   await p.waitForFunction(()=>document.querySelector('#message').innerText.includes('Clean exit'));
   console.log('Exit',await p.innerText('#message'),await p.innerText('#score'));
+  assert.match(await p.innerText('#message'),/Clean exit \+40/);
+  assert.equal(Number(await p.innerText('#score')),220);
   await shot('exit');
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
