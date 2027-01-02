@@ -14,13 +14,13 @@ const crews = createCrews();
 const files = new Map([['/','hub/index.html'],['/world','hub/world.html'],['/mekongdrift','engine/index.html'],['/studio/','studio/index.html']]);
 for (const folder of ['engine','game/vendor','studio','media','hub']) {
   for (const name of await readdir(join(root,folder))) {
-    if (/\.(js|css|png|svg|jpg|mp4|mp3)$/.test(name) || ['preview.mjs','paint.mjs','hub.mjs','receipts.mjs'].includes(name)) {
+    if (/\.(js|css|webp|png|svg|jpg|mp4|mp3)$/.test(name) || ['preview.mjs','paint.mjs','hub.mjs','receipts.mjs'].includes(name)) {
       files.set('/'+folder+'/'+name,folder+'/'+name);
     }
   }
 }
 files.set('/tests/pace-overlay.js','tests/pace-overlay.js');
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript',
+const mime = {".webp":"image/webp",'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript',
   '.svg':'image/svg+xml','.png':'image/png','.mp3':'audio/mpeg','.jpg':'image/jpeg','.mp4':'video/mp4','.css':'text/css'};
 
 function start(number, reviewer) {

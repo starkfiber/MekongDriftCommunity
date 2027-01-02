@@ -1,3 +1,5 @@
+import {intro} from "./intro.js";
+let opening;
 import {journeyView} from './journey-ui.js';
 import {school,trainingCourse} from './school.js';
 import {launchText,schoolView,readOption,remember} from './launch.js';
@@ -538,7 +540,7 @@ function setMode(s){
  dirty=true;
  radio.sync(course,s);
  show('#wave',false);show('#trade',false);
- mode=s;document.body.dataset.mode=mode;
+ mode=s;document.body.dataset.mode=mode;opening?.mode(s);
  const racing=s==='run'||s==='count';
  for(const id of ['#hud','#racing','#pause'])show(id,racing);
  show('#pedals',(phase!=='online'||room?.driveVersion===3)&&racing&&!film&&phase!=='film'&&!course.legacy);
@@ -934,6 +936,7 @@ window.onkeydown=e=>{
    if(e.code==='Escape'||e.code==='KeyF')closeSettings();
    return;
  }
+ if(opening?.key(e))return;
  if(e.code==='Escape'&&document.body.classList.contains('moreTools')){
    fold();extras.focus({preventScroll:true});return;
  }
@@ -1666,6 +1669,7 @@ function playFrame(dt){
 }
 let lastHud=-Infinity;
 function frame(now){
+ if(opening?.draw(now)){last=now;requestAnimationFrame(frame);return}
  const dt=min(.1,max(0,(now-(last??now))/1000));last=now;
  if(phase==='online'&&mode==='count')count=(startClock-performance.now())/1000;
  if(mode==='count'){if(phase!=='online')count-=dt;if(count<=0)setMode('run')}
@@ -1740,7 +1744,7 @@ function courseLink(){
 // this tab can restore a room without a code. Respect other deep links.
 const initialRoom=readInvitation(location.href) ??
  (!location.hash&&!location.search ? pendingRoom() : null);
-courseLink();
+const enteringCourse=courseLink();
 apply();boat();
 window.addEventListener('hashchange',()=>{
  // Following a second game link in an open tab does not reload the page.
@@ -1762,3 +1766,4 @@ if(location.hash.startsWith('#film=')&&challenge(location.hash.replace('#film=',
 }
 localize(document,lang);$('#loading').hidden=true;requestAnimationFrame(frame);
 if(initialRoom===null)arrive(atlas);
+opening=intro({enteringCourse,language,atlas,save,reduced:()=>reduced});

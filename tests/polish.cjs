@@ -26,7 +26,7 @@ async function run(){
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(code=>localStorage.setItem('mekong.lang',code),lang);
-   await page.goto(url);
+   await page.goto(url);await page.click('#intro-race');
    await page.waitForSelector('#loading',{state:'hidden'});
    const key=k=>page.keyboard.press(k),focus=id=>page.focus('#'+id);
    const active=async id=>assert.equal(await page.evaluate(()=>document.activeElement.id),id);

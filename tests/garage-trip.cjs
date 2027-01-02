@@ -11,9 +11,9 @@ const url='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
   const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
   const snap=name=>process.env.CAPTURE&&p.screenshot({path:process.env.CAPTURE+'/'+name+'.jpg'});
   await p.addInitScript(()=>localStorage.setItem('mekong.lang','en'));
-  await p.goto(url);await p.waitForSelector('#go');
+  await p.goto(url);await p.click('#intro-race');await p.waitForSelector('#go');
   await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({index:0,build:{hull:0,engine:0,livery:1},engine:0,credits:450,best:{market:423},other:'keep'})),key);
-  await p.reload();await p.tap('#garage');
+  await p.reload();await p.click('#intro-race');await p.tap('#garage');
   const engine=i=>p.tap('#engineOptions button:nth-child('+(i+1)+')');
   await engine(2);
   assert.equal((await save()).credits,450);
@@ -25,7 +25,7 @@ const url='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
     if(i===1)await snap('tuned');
     assert.equal((await save()).build.engine,i);
   }
-  await p.tap('#back');await p.reload();await p.tap('#garage');
+  await p.tap('#back');await p.reload();await p.click('#intro-race');await p.tap('#garage');
   const s=await save();
   assert.deepEqual([s.credits,s.engine,s.build.engine,s.other,s.best.market],[0,2,2,'keep',423]);
   console.log('PASS purchase order, reselect without charge, reload, old fields',speeds);
@@ -41,7 +41,7 @@ const url='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
     rec.charts.hau={f:.8,sign:-1,fuel:0,taken:[],hp:100,coins:0,points:0};
     localStorage.setItem(k,JSON.stringify(rec));
   },key);
-  await p.tap('#closeChart');await p.goto(url);await p.reload();
+  await p.tap('#closeChart');await p.goto(url);await p.reload();await p.click('#intro-race');
   await p.waitForSelector('#go');await p.goto(url+'#river=hau');
   await p.waitForSelector('#atlas[open]');
   assert.equal(await p.inputValue('#pier'),'0.8');
@@ -56,7 +56,7 @@ const url='http://127.0.0.1:'+Number(process.env.PORT||8696)+'/mekongdrift';
     for(let n=0;n<2;n++){
       await p.goto(url+link);await p.waitForSelector(exit);
       await p.tap(exit);await p.waitForURL(url);await p.waitForSelector('#go');
-      await p.reload();await p.waitForSelector('#go');
+      await p.reload();await p.click('#intro-race');await p.waitForSelector('#go');
       assert.equal(p.url(),url);
       assert.equal(await p.locator('#atlas[open]').count(),0);
     }

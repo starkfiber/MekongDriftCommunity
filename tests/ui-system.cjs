@@ -54,7 +54,7 @@ async function run(){
       p.setDefaultTimeout(12000);
       p.on('pageerror',e=>errors.push(e.message));
       await p.addInitScript(code=>localStorage.setItem('mekong.lang',code),lang);
-      await p.goto(base);
+      await p.goto(base);await p.click('#intro-race');
       await p.waitForSelector('#loading',{state:'hidden'});
       assert.equal(await p.getAttribute('html','lang'),lang);
       const focus=selector=>p.locator(selector).evaluate(el=>document.activeElement===el);

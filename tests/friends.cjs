@@ -12,7 +12,7 @@ async function friends() {
     await host.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {value: {writeText: async link => {window.sent = link;}}});
     });
-    await host.goto(base);
+    await host.goto(base);await host.click('#intro-race');
     await host.click('#passCourse');
     await host.click('#raceFriend');
     await host.click('#invite');

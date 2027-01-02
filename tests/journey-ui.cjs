@@ -18,12 +18,12 @@ async function run(){
    const shot=async name=>{
      if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE+'/'+name+'.jpg',quality:90});
    };
-   await page.goto(url);
+   await page.goto(url);await page.click('#intro-race');
    await page.waitForSelector('#go');
    const old={index:0,credits:55,xp:480,best:{market:2200,monsoon:100,night:100},
      marks:{market:2},build:{hull:0,engine:0,livery:1},futureField:'keep'};
    await page.evaluate(([k,data])=>localStorage.setItem(k,JSON.stringify(data)),[key,old]);
-   await page.reload();
+   await page.reload();await page.click('#intro-race');
    await click('inspectCourse');
    assert.equal(await page.locator('#circuitRoutes .stamped').count(),3);
    assert.equal(await page.getAttribute('#circuitRoutes button:nth-child(2) .medals','aria-label'),'Stars 1/3');
@@ -69,7 +69,7 @@ async function run(){
    await click('pause');
    assert(await page.isHidden('#splitTimes'));
    assert(await page.isHidden('#soloGain'));
-   await click('home');await page.reload();
+   await click('home');await page.reload();await page.click('#intro-race');
    await click('rank');
    assert.equal(await page.innerText('#recordTitle'),'Floating Market');
    assert.equal((await save()).credits,504);

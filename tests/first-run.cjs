@@ -34,6 +34,7 @@ async function run(browser,width,height,language,touch){
   };
   try{
     await page.goto(base+'/mekongdrift');
+    await focus("intro-race");await key.press("Enter");
     await page.waitForSelector('#loading',{state:'hidden'});
     await page.waitForTimeout(290);
     await shot('start');
@@ -54,7 +55,7 @@ async function run(browser,width,height,language,touch){
     assert.equal(await page.getAttribute('#engineAudio','aria-pressed'),'false');
     await page.goto(base+'/mekongdrift#course=market');
     await page.waitForSelector('#routes [data-scene=market][aria-pressed=true]');
-    await page.reload();
+    await page.reload();await page.click('#intro-race');
     await page.waitForSelector('#loading',{state:'hidden'});
     assert.equal(await page.getAttribute('html','data-reduced'),'true');
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.launch')).animationName),'none');

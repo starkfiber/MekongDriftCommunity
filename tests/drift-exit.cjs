@@ -6,7 +6,7 @@ const base='http://127.0.0.1:'+Number(process.env.PORT||8696);
  try{
   const p=await b.newPage({viewport:{width:1280,height:720}});
   p.setDefaultTimeout(14000);
-  await p.goto(base+'/mekongdrift');
+  await p.goto(base+'/mekongdrift');await p.click('#intro-race');
   const shot=name=>process.env.CAPTURE&&p.screenshot({path:process.env.CAPTURE+'/'+name+'.jpg',quality:90});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.click('#go');await p.waitForSelector('body[data-mode=run]');

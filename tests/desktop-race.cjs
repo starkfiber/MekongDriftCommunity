@@ -33,6 +33,7 @@ async function run(){
    const focused=async(p,id)=>assert.equal(await p.evaluate(()=>document.activeElement.id),id);
    await host.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('Clipboard blocked')}}}));
    await host.goto(url);
+   await host.click("#intro-race");
    await host.click('#online');
    await focused(host,'create');
    await host.keyboard.press('Tab');

@@ -8,7 +8,7 @@ async function check(){
    const page=await browser.newPage({viewport:{width:320,height:568}});
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(base);
+   await page.goto(base);await page.click('#intro-race');
    await page.waitForSelector('#rank');
    for(const [lang,marks,expected] of [
      ['en',[0],/3 to next/],['en',[7],/4 to next/],['en',[7,7,1],/5 to next/],
@@ -24,7 +24,7 @@ async function check(){
          best:Object.fromEntries(entries),marks:Object.fromEntries(entries)
        }));
      },{lang,marks});
-     await page.reload();
+     await page.reload();await page.click('#intro-race');
      await page.click('#rank');
      assert(await page.isVisible('#courseGoals'));
      assert(await page.isHidden('#circuit'));
@@ -54,7 +54,7 @@ async function check(){
    }
    // Simulated response only, no network or official championship entry.
    await page.route('**/rooms',r=>r.fulfill({json:{ok:true,board:[],best:[],weekly:[{alias:'Pilot',points:999}]}}));
-   await page.reload();
+   await page.reload();await page.click('#intro-race');
    await page.click('#rank');
    await page.click('#showBoards');
    await page.click('#week',{timeout:5000});

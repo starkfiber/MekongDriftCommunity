@@ -10,7 +10,7 @@ for(const touch of [false,true]){
  const p=await b.newPage({viewport:{width:1280,height:720},isMobile:touch,hasTouch:touch,reducedMotion:'reduce'});
  p.setDefaultTimeout(12000);
  p.on('pageerror',e=>faults.push(e.message));
- await p.goto('http://127.0.0.1:8696/mekongdrift');
+ await p.goto('http://127.0.0.1:8696/mekongdrift');await p.click('#intro-race');
  await p.waitForSelector('#loading',{state:'hidden'});
  async function check(stage,ids){
   for(const [width,height] of sizes.filter(([w])=>touch?w<=844:w>=768)){
