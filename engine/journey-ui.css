@@ -242,3 +242,49 @@
 @media(max-height:600px),(max-width:800px) {
  body:has(#dialog.finishPanel:not([hidden])) header {visibility:hidden}
 }
+
+/* A solo finish keeps the next race in reach. Expand for the full receipt. */
+#dialog.finishPanel:has(#raceDetails:not([hidden])) {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:min(92vw,490px);
+  gap:10px;
+  padding:clamp(14px,3vw,24px);
+  overflow-y:auto;
+  background:linear-gradient(to bottom,#081f32aa,#0c2232 105px),
+    var(--course-art) center top/100% auto no-repeat,#0c2232;
+}
+#dialog.finishPanel:has(#raceDetails:not([hidden])) > * {flex-shrink:0}
+#dialog.finishPanel #raceDetails {
+  order:1;
+  width:100%;
+  min-height:44px;
+  justify-content:space-between;
+  background:transparent;
+  border:0;
+  border-top:1px solid #ffffff30;
+  border-radius:0;
+  padding:8px 2px;
+  color:var(--foam);
+  font-size:14px;
+}
+#raceDetails svg {width:18px;height:18px;transform:rotate(90deg)}
+#raceDetails[aria-expanded=true] svg {transform:rotate(-90deg)}
+#raceDetails:not([hidden]) ~ :is(#film,#challenge,#info) {order:2}
+#raceDetails:not([hidden]) ~ #challenge {margin:0}
+#dialog.finishPanel #raceDetails:not([hidden]) ~ .row {position:static;padding:0}
+#dialog.finishPanel #raceDetails:not([hidden]) ~ #splitTimes {
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+#raceDetails:not([hidden]) ~ #splitTimes div:first-child {grid-column:span 2}
+#dialog.finishPanel #raceDetails:not([hidden])[aria-expanded=false] ~ #splitTimes {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#raceDetails:not([hidden])[aria-expanded=false] ~ #splitTimes div:first-child {grid-column:auto}
+#raceDetails:not([hidden])[aria-expanded=false] ~ #splitTimes div:nth-child(n+4),
+#raceDetails:not([hidden])[aria-expanded=false] ~ #soloGain :is(.level,.stamps,.extras),
+#dialog.finishPanel #raceDetails:not([hidden])[aria-expanded=false] ~ :is(#info,#film,#challenge) {display:none}
+#dialog.finishPanel #raceDetails:not([hidden]) ~ #soloGain {padding:10px 12px}
+#raceDetails:not([hidden]) ~ #soloGain .payout {display:flex;flex-wrap:wrap}
+#dialog.finishPanel #raceDetails:not([hidden]) ~ #advance {font-size:14px}

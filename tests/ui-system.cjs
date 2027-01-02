@@ -106,7 +106,11 @@ async function run(){
       await p.keyboard.press('Enter');
       assert(await focus('#boatTab'));
       await check('garage');
+      await p.click('#paintTab');
+      assert(await p.isVisible('#paint button'));
+      await check('paint');
       await p.click('#pilotTab');
+      assert(!await p.isVisible('#paint button'));
       await check('pilot');
       await p.keyboard.press('Escape');
       assert(await focus('#garage'));

@@ -48,3 +48,25 @@ body:not(.moreTools) .tools #extras {color:var(--paper)}
 #logPages :is(#courseGoals,#circuit,#onlineGoals):focus-visible {
   outline-width:2px!important;outline-offset:-2px!important;box-shadow:none!important
 }
+
+/* The dock shows one objective. Keep the switch-player instructions for duels. */
+#dock #pitch, #dock #courseKey, #dock #objective:not([hidden]) + #hint,
+#dock #learn small {display:none}
+#dock .launch .row #learn {display:flex;align-items:center;justify-content:center;gap:7px}
+#dock #detail {align-items:center;min-height:0}
+#shop #garageTabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+#shop #garageTabs button {justify-content:center;padding:5px;min-height:44px;font-size:14px}
+#shop #custom b {margin:14px 0 7px}
+#shop #custom button[aria-pressed=true]:not(#paint button) {background:#fceac2;color:#092029;border:1px solid #fceac2}
+#shop #custom #paint button {min-height:44px;border-radius:12px}
+#logbook #logPages > [hidden] {display:none}
+#logbook #logPages > div {border:0}
+#logbook #logPages {min-height:0}
+#lobby #joinPanel .or {font-size:13px;letter-spacing:0;text-transform:none}
+#lobby #publicHint {font-size:13px;line-height:1.4}
+#lobby #joinPanel h3 {text-transform:none;letter-spacing:0;font-size:16px}
+@media(max-width:700px){
+ #shop #garageTabs svg {display:none}
+ #shop #garageTabs button {font-size:13px}
+ #shop #custom b {margin:7px 0 4px}
+}

@@ -26,6 +26,9 @@ async function check(){
      },{lang,marks});
      await page.reload();
      await page.click('#rank');
+     assert(await page.isVisible('#courseGoals'));
+     assert(await page.isHidden('#circuit'));
+     await page.click('#showCircuit');
      await page.waitForSelector('#circuitRoutes button');
      assert.equal(await page.locator('#circuitRoutes .stamped').count(),marks.length);
      if(expected)assert.match(await page.innerText('#licence'),expected);
@@ -53,6 +56,7 @@ async function check(){
    await page.route('**/rooms',r=>r.fulfill({json:{ok:true,board:[],best:[],weekly:[{alias:'Pilot',points:999}]}}));
    await page.reload();
    await page.click('#rank');
+   await page.click('#showBoards');
    await page.click('#week',{timeout:5000});
    assert.match(await page.innerText('#ladder'),/999/);
    assert.deepEqual(errors,[]);

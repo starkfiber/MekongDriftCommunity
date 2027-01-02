@@ -90,6 +90,7 @@ async function run(){
  console.log('PASS public vote, countdown and second race with unchanged rewards');
  await guest.reload();
  await guest.click('#rank');
+ await guest.click('#showCircuit');
  await guest.waitForSelector('#circuitRoutes .stamped');
  assert.match(await guest.innerText('#circuitPrize'),/Finish all four/);
  assert.match(await guest.innerText('#licence'),/2 to next/);

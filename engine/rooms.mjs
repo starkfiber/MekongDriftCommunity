@@ -198,6 +198,21 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
      for(const [key,c] of clients)if(now-c.all.now>120e3)clients.delete(key);
      for(const [key,r] of rooms)if(now-r.last>idleTTL||now-r.created>sessionTTL)rooms.delete(key);
    }
+   // Only the local dispatcher may inspect availability. Never expose room
+   // codes, seats or pilot information in the placement response.
+   if(context.inspectMatch===true && op==='match'){
+     let best=null;
+     for(const r of rooms.values()){
+       if(!r.public||r.phase!=='lobby')continue;
+       if(r.course!==payload.course&&!payload.any&&!r.flexible)continue;
+       if(!active(r).some(s=>now-s.last<=12000))continue;
+       if(r.wait && now>=r.wait)continue;
+       const exact=r.course===payload.course;
+       if(!best||exact&&!best.exact)best={exact,created:r.created};
+       if(exact)break;
+     }
+     return {best,space:rooms.size<maxRooms};
+   }
    if(!admit(context,now,op))return limited();
    const today=Math.floor(now/86400000);
    if(today!==day){day=today;for(const list of boards)list.length=0}

@@ -31,6 +31,15 @@ async function run(){
    await click('logGo');
    await view('done');
    const first=await save();
+   assert(await page.isVisible('#raceDetails'));
+   assert(await page.isVisible('#soloGain .payout'));
+   assert(await page.isHidden('#splitTimes div:nth-child(4)'));
+   assert(await page.isHidden('#film'));
+   await page.focus('#raceDetails');
+   await page.keyboard.press('Space');
+   assert(await page.isVisible('#splitTimes div:nth-child(4)'));
+   assert(await page.isVisible('#film'));
+   await page.focus('#again');
    assert.equal(first.best.village,2035);
    assert.equal(first.best.market,2200);
    assert.equal(first.marks.market,2);
@@ -47,6 +56,7 @@ async function run(){
    await page.keyboard.press('Enter');
    await view('run');await view('done');
    const second=await save();
+   assert.equal(await page.getAttribute('#raceDetails','aria-expanded'),'false');
    assert.equal(second.credits-first.credits,112);
    assert.equal(second.xp-first.xp,55);
    assert.equal(second.best.village,2035);

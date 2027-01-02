@@ -587,7 +587,15 @@ function start(secondRun=false){
  turns=[];sound.wake();
  phase=guest?'second':duel?(secondRun?'second':'first'):'solo';record=[{x:course.center(0),d:0,steer:0}];count=2.6;reset();settings(false);setMode('count');hud();
 }
+const detailButton=$('#raceDetails');
+detailButton.onclick=()=>{
+ const open=detailButton.getAttribute('aria-expanded')!=='true';
+ detailButton.setAttribute('aria-expanded',String(open));
+ if(!open)$('#dialog').scrollTop=0;
+};
 function dialog(s,tag,h,info,action){
+ detailButton.hidden=true;
+ detailButton.setAttribute('aria-expanded','false');
  raceView.dialog(s==='pause'&&!course.tour&&phase!=='lesson',phase==='online',course);
  $('#dialog').classList.remove('finishPanel');
  show('#splitTimes',false);
@@ -874,6 +882,13 @@ function finish(){
        catch{$('#link').value=url;show('#link',true);$('#link').select();write('#share','Select and copy below')}
      };
    }
+ }
+ if(phase==='solo'){
+   detailButton.hidden=false;
+   detailButton.querySelector('span').textContent=({
+     en:'Race details',vi:'Chi tiết cuộc đua',km:'ព័ត៌មានលម្អិតនៃការប្រណាំង',
+     lo:'ລາຍລະອຽດການແຂ່ງຂັນ',th:'รายละเอียดการแข่งขัน'
+   })[language]||'Race details';
  }
  journey.splits(p,course);
  journey.receipt($('#soloGain'),save,course,win,win.credits);

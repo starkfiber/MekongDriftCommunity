@@ -29,7 +29,7 @@ export function paddock(language,translate){
   function searchHint(any){
     const scope=any?text('All four courses','Cả 4 chặng','ផ្លូវទាំង ៤','ທັງ 4 ສະໜາມ','ทั้ง 4 สนาม'):
       text('This course only','Chỉ chặng này','តែផ្លូវនេះ','ສະໜາມນີ້ເທົ່ານັ້ນ','เฉพาะสนามนี้');
-    el('publicHint').textContent=scope+' · '+text('Auto-start at 2+ pilots. Anyone can watch.','Tự đua từ 2 người. Ai cũng xem được.','ចាប់ផ្តើមពី ២ នាក់។ អ្នកណាក៏អាចមើលបាន។','ເລີ່ມອັດຕະໂນມັດຈາກ 2 ຄົນ. ທຸກຄົນເບິ່ງໄດ້','เริ่มอัตโนมัติเมื่อมี 2 คนขึ้นไป ทุกคนดูได้');
+    el('publicHint').textContent=scope+' · '+text('Starts at 2 pilots','Từ 2 tay đua','ចាប់ផ្តើមពី ២ នាក់','ເລີ່ມທີ່ 2 ຄົນ','เริ่มเมื่อมี 2 คน');
   }
   let restoreTimer,copyTimer,lastPing=0;
   function signal(level,lag){

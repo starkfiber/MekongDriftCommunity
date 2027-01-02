@@ -31,29 +31,19 @@ export function journeyView(language,t){
  }
  const jumps=['showGoals','showCircuit','showBoards'].map(el);
  const pages=el('logPages');
- let jump=null;
+ function openPage(index,focus){
+   jumps.forEach((button,i)=>{
+     const current=i===index;
+     button.setAttribute('aria-current',current?'location':'false');
+     el(button.getAttribute('aria-controls')).hidden=!current;
+   });
+   pages.scrollTop=0;
+   if(focus)el(jumps[index].getAttribute('aria-controls')).focus({preventScroll:true});
+ }
  jumps.forEach((button,i)=>{
    button.textContent=[goals,courses,online][i];
-   button.onclick=()=>{
-     const section=el(button.getAttribute('aria-controls'));
-     pages.scrollTop+=section.getBoundingClientRect().top-pages.getBoundingClientRect().top-8;
-     // Short sections can share the same final scroll position.
-     jump={index:i,at:pages.scrollTop};
-     trackPage();
-     section.focus({preventScroll:true});
-   };
+   button.onclick=()=>openPage(i,true);
  });
- function trackPage(){
-   if(jump&&Math.abs(pages.scrollTop-jump.at)>1)jump=null;
-   const start=pages.getBoundingClientRect().top+18;
-   const last=pages.scrollHeight-pages.scrollTop-pages.clientHeight<2;
-   let index=0;
-   if(el('circuit').getBoundingClientRect().top<=start)index=1;
-   if(el('onlineGoals').getBoundingClientRect().top<=start||(last&&pages.scrollTop>4))index=2;
-   if(jump)index=jump.index;
-   jumps.forEach((button,i)=>button.setAttribute('aria-current',i===index?'location':'false'));
- }
- pages.onscroll=trackPage;
  function book(course,save,n,month,alias){
    cover('logbook',course);
    el('progressXP').value=(save.xp||0)%500;
@@ -66,9 +56,7 @@ export function journeyView(language,t){
      track.append(stamp);
    }
    el('season').replaceChildren(title,track,node('span',alias));
-   jump=null;
-   pages.scrollTop=0;
-   trackPage();
+   openPage(0,false);
  }
  function splits(p,course){
    cover('dialog',course);

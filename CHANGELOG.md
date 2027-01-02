@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The dock shows one objective. Pick Boat, Paint or Pilot in the garage, browse trophies by tab and choose a public race or private invitation in the lobby.
+
+- Solo results lead with time, gates, drifts and earnings. Open Race details for the full breakdown, replay and challenge sharing.
+- Added a worker-only availability check for public matchmaking. Private invitations remain tied to the original room.
+
 ### Race feel 10 · Local review
 
 - Village Sprint eases into the first bend. Steering settles sooner on release, while a brake slide and countersteer keep their bite.
