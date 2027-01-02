@@ -54,7 +54,7 @@ export function fishing({scene,boat,region,t,round,rare,onCatch,side=1}){
  const heading=new T.Euler(0,boat.rotation.y,0);
  const rail=new T.Vector3(side*.68,.69,-.56).applyEuler(heading);
  const spot=new T.Vector3(side*2.62,0,-4.9).applyEuler(heading);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=document.documentElement.dataset.reduced==="true";
  const biteAt=2+Math.random()*2,windowLength=2.4;
  let time=0,phase='ready',hookedAt=0;
  const panel=document.createElement('div');

@@ -3,7 +3,7 @@
 // Only a steering and throttle choice is accepted; positions, finish times and scores never
 // come from the client. Room codes are invitations, member tokens are private.
 import {createHash,createHmac,randomBytes,randomInt} from 'node:crypto';
-import {makeCourse,pilot,simulate,step} from './course.js';
+import {handlingVersion,makeCourse,pilot,simulate,step} from './course.js';
 
 const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const codeRE=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/;
@@ -62,7 +62,8 @@ function depart(r,s){
 // elected to play again. Departures cannot block the next round.
 function checkRematch(r){
  if(r.phase!=='results'||r.host<0||!active(r).every(s=>s.rematch))return;
- r.round++;r.phase='lobby';r.tick=0;r.startAt=0;
+ r.round++;r.phase='lobby';r.tick=0;r.startAt=0;r.wait=0;
+ r.flexible=false;r.searchAt=null;
  for(const s of r.seats)if(s){
    if(s.left)r.seats[s.id]=null;
    else{ s.turns=[];s.overflow=false;s.p=pilot(r.track,s.p.build);s.ready=s.rematch=s.dnf=false;s.seq=-1;s.input=0;s.steered=0 }
@@ -71,7 +72,8 @@ function checkRematch(r){
 function autoStart(r,now){
  if(!r.public||r.phase!=='lobby')return;
  const n=active(r).length;
- if(n<2){r.wait=0;return}
+ if(n<2){r.wait=0;r.searchAt??=now;return}
+ r.flexible=false;r.searchAt=null;
  r.wait ||= now+4500;
  if(n===members||now>=r.wait){r.wait=0;r.phase='countdown';r.startAt=now+countdown}
 }
@@ -82,7 +84,7 @@ function advance(r,now){
  }
  if(!live||r.host<0){checkRematch(r);return}
  if(r.phase==='countdown'&&active(r).length<2){
-   r.phase='lobby';r.startAt=0;
+   r.phase='lobby';r.startAt=0;r.wait=0;
    for(const s of r.seats)if(s){if(s.left)r.seats[s.id]=null;else{s.ready=false;s.input=0}}
    return;
  }
@@ -114,7 +116,7 @@ function motionSummary(p){
  const short=n=>Math.round(n*1000)/1000;
  return {build,points,hp,gate,passed,drifts,hits,wrecks,bonus,done,
    x:short(p.x),d:short(p.d),v:short(p.v),vel:short(p.vel),time:short(p.time),
-   steer:short(p.steer),pitch:short(p.pitch),yaw:short(p.yaw),roll:short(p.roll),
+   current:short(p.current||0),steer:short(p.steer),pitch:short(p.pitch),yaw:short(p.yaw),roll:short(p.roll),
    heave:short(p.heave),wreck:short(p.wreck)};
 }
 function snapshot(r,me,now,issue=false,watch=false){
@@ -129,7 +131,8 @@ function snapshot(r,me,now,issue=false,watch=false){
    return {...p,id:s.id,name:s.alias.includes(' ')&&s.alias.length>10?s.alias:'Pilot '+(s.id+1),seq:s.seq,input:s.input,ready:s.ready,left:s.left,rematch:s.rematch,
      dnf:s.dnf,rank:order.indexOf(s)+1};
  });
- return {ok:true,status:200,driveVersion:3,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
+ return {ok:true,status:200,driveVersion:3,handlingVersion,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
+   ...(r.public&&r.phase==='lobby'?{flexible:!!r.flexible,searchAt:r.searchAt??now,launchAt:r.wait||0}:{}),
    course:r.course,round:r.round,phase:r.phase,rev:++r.revision,now,startAt:r.startAt,tick:r.tick,players};
 }
 
@@ -171,7 +174,7 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
  const watches=bucket(clock(),32,20),reads=bucket(clock(),120,50),burst=bucket(clock(),760,620),opens=bucket(clock(),32,2),joins=bucket(clock(),128,40);
  function admit(context,now,op){
    if(op==="watch"&&!allow(watches,now))return false;
-   if(op==="match")op="join";
+   if(op==="match"||op==="recover")op="join";
    if(!allow(op==='board'?reads:burst,now))return false;
    const client=context?.client;
    // Keep only a process-local keyed digest for the short-lived rate bucket.
@@ -195,6 +198,21 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
      for(const [key,c] of clients)if(now-c.all.now>120e3)clients.delete(key);
      for(const [key,r] of rooms)if(now-r.last>idleTTL||now-r.created>sessionTTL)rooms.delete(key);
    }
+   // Only the local dispatcher may inspect availability. Never expose room
+   // codes, seats or pilot information in the placement response.
+   if(context.inspectMatch===true && op==='match'){
+     let best=null;
+     for(const r of rooms.values()){
+       if(!r.public||r.phase!=='lobby')continue;
+       if(r.course!==payload.course&&!payload.any&&!r.flexible)continue;
+       if(!active(r).some(s=>now-s.last<=12000))continue;
+       if(r.wait && now>=r.wait)continue;
+       const exact=r.course===payload.course;
+       if(!best||exact&&!best.exact)best={exact,created:r.created};
+       if(exact)break;
+     }
+     return {best,space:rooms.size<maxRooms};
+   }
    if(!admit(context,now,op))return limited();
    const today=Math.floor(now/86400000);
    if(today!==day){day=today;for(const list of boards)list.length=0}
@@ -212,18 +230,31 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
      const focus=active(r).find(s=>s.id===payload.focus&&!s.p.done);
      return snapshot(r,focus||leader,now,false,true);
    }
-   if(!['match','create','join' ,'poll','ready','start','leave','rematch'].includes(op))return invalid();
+   if(!['match','create','join','recover','poll','ready','start','leave','rematch'].includes(op))return invalid();
    const b=payload.build;
    const identity=typeof payload.driverKey==='string'&&/^[a-f0-9]{32}$/.test(payload.driverKey)?payload.driverKey:null;
    if((op==='match'||op==='create'||op==='join')&&!validBuild(b))return invalid();
    if(op==='match'){
-     if(!between(payload.course,3))return invalid();
+     if(!between(payload.course,3)||('any' in payload&&typeof payload.any!=='boolean'))return invalid();
+     // First available on the requested course, then the oldest compatible
+     // public lobby. Only a solo pilot who opted in can change course.
+     let candidate;
      for(const r of rooms.values()){
-       if(!r.public||r.course!==payload.course||r.phase!=='lobby')continue;
+       if(!r.public||r.phase!=='lobby')continue;
+       if(r.course!==payload.course&&!payload.any&&!r.flexible)continue;
        settle(r,now);
        if(r.host<0){rooms.delete(r.code);continue}
-       const id=r.seats.indexOf(null);
-       if(id<0||r.phase!=='lobby')continue;
+       autoStart(r,now);
+       if(r.phase!=='lobby'||!r.seats.includes(null))continue;
+       if(r.course===payload.course){candidate=r;break}
+       candidate??=r;
+     }
+     if(candidate){
+       const r=candidate,id=r.seats.indexOf(null);
+       if(!payload.any&&r.course!==payload.course){
+         r.course=payload.course;r.track=makeCourse(r.course);
+         for(const s of active(r))s.p=pilot(r.track,s.p.build);
+       }
        const me=seat(r,id,b,now,identity);r.seats[id]=me;r.last=now;
        autoStart(r,now);return snapshot(r,me,now,true);
      }
@@ -233,7 +264,8 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
      if(!between(payload.course,3))return invalid();
      if(rooms.size>=maxRooms)return fail(503,'All docks busy. Try again shortly.');
      const code=codeFor(rooms,prefix);
-     const room={public:op==="match",code,course:payload.course,track:makeCourse(payload.course),spec:{hull:b.hull,engine:b.engine},
+     const room={public:op==="match",flexible:op==='match'&&payload.any===true,searchAt:now,
+       code,course:payload.course,track:makeCourse(payload.course),spec:{hull:b.hull,engine:b.engine},
        created:now,last:now,startAt:0,tick:0,round:1,revision:0,phase:'lobby',host:0,seats:Array(members).fill(null)};
      room.seats[0]=seat(room,0,b,now,identity);rooms.set(code,room);
      return snapshot(room,room.seats[0],now,true);
@@ -244,14 +276,30 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
    const r=rooms.get(code);
    if(!r)return missing();
    if(now-r.last>idleTTL||now-r.created>sessionTTL){rooms.delete(code);return expired()}
-   if(r.public&&op==='join')return missing();
-   if(op==='join'){
+   if(op==='join'||op==='recover'){
+     if(r.public)return missing();
+     // A random proof belongs only to one pending join in one private lobby.
+     // Never identify a returning seat by its alias, address or public code.
+     const proof=payload.joinProof;
+     if(proof!==undefined&&(typeof proof!=='string'||!tokenRE.test(proof)))return invalid();
+     if(op==='recover'&&!proof)return invalid();
      if(r.phase!=='lobby')return fail(409,'This race has already started.');
      settle(r,now);
      if(r.host<0){rooms.delete(code);return expired()}
+     const proofDigest=proof&&createHash('sha256').update(proof).digest('hex');
+     if(proofDigest){
+       const existing=active(r).find(s=>s.joinDigest===proofDigest);
+       if(existing){
+         if(existing.joinConfirmed)return missing();
+         existing.last=r.last=now;
+         return snapshot(r,existing,now,true);
+       }
+       if(op==='recover')return missing();
+     }
      const n=r.seats.indexOf(null);
      if(n===-1)return fail(409,'All four boats are taken.');
      const me=seat(r,n,b,now,identity);r.seats[n]=me;r.last=now;
+     if(proofDigest)me.joinDigest=proofDigest;
      return snapshot(r,me,now,true);
    }
    const token=payload.token;
@@ -266,6 +314,9 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
    settle(r,now);
    if(me.left){if(r.host<0)rooms.delete(code);return expired()}
    r.last=me.last=now;
+   // Acknowledge once. Keep the digest to reject delayed duplicate Joins
+   // without disclosing the seat token or allocating a second boat.
+   if(me.joinDigest)me.joinConfirmed=true;
    if(op==='leave'){
      depart(r,me);
      if(r.host<0)rooms.delete(code);else settle(r,now);

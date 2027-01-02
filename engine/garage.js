@@ -1,4 +1,4 @@
-import {hulls,engines} from './course.js';
+import {hulls,engines,raceSpeed} from './course.js';
 
 const paint=['#f24f29','#11bd9c','#ffb108','#477ae1','#c554b2'];
 const kits=['#ff7c24','#48d7ab','#eb4152'];
@@ -11,21 +11,22 @@ export function garage(save,lang,onBuild,onDriver){
  nav.id='garageTabs';
  nav.setAttribute('aria-label',t('Customize','Tùy chỉnh'));
  root.before(nav);
- let pilot=false;
+ let section=0;
+ const paintTab={en:'Paint',vi:'Màu sơn',km:'ពណ៌',lo:'ສີ',th:'สี'}[document.documentElement.lang]||'Paint';
  const spec=save.build;
- const tabs=[t('Boat','Thuyền'),t('Pilot','Tay lái')].map((label,i)=>{
+ const tabs=[t('Boat','Thuyền'),paintTab,t('Pilot','Tay lái')].map((label,i)=>{
    const b=document.createElement('button');
-   b.id=i?'pilotTab':'boatTab';
+   b.id=['boatTab','paintTab','pilotTab'][i];
    b.type='button';
    b.setAttribute('aria-controls','custom');
-   b.innerHTML='<svg aria-hidden="true"><use href="#'+(i?'person':'tool')+'"/></svg>'+label;
-   b.onclick=()=>select(!!i);
+   if(i===1)b.textContent=label;else b.innerHTML='<svg aria-hidden="true"><use href="#'+(i?'person':'tool')+'"/></svg>'+label;
+   b.onclick=()=>select(i);
    nav.append(b);return b;
  });
- function select(driver){
-   pilot=driver;
-   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===+driver));
-   onDriver(driver);render();root.parentNode.scrollTop=0;
+ function select(index){
+   section=index;
+   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===section));
+   onDriver(section===2);render();root.scrollTop=0;
  }
  function render(){
    credits.textContent=save.credits+t(' credits',' xu');
@@ -52,7 +53,11 @@ export function garage(save,lang,onBuild,onDriver){
          }
        }
        b.onclick=()=>{
-         if(spec[key]===j)return;
+         if(spec[key]===j){
+           hint.classList.remove('locked');
+           hint.textContent=caption;
+           return;
+         }
          if(key==='engine'&&j>save.engine){
            if(j>save.engine+1||save.credits<cost[j]){
              hint.textContent=j>save.engine+1?t('Upgrade to Tuned first.','Nâng lên máy độ trước.'):t('Earn '+(cost[j]-save.credits)+' more credits.','Cần thêm '+(cost[j]-save.credits)+' xu.');
@@ -66,10 +71,11 @@ export function garage(save,lang,onBuild,onDriver){
        options.append(b);
      });
    }
-   if(!pilot){
-     const names=t(['Coral','Jade','Saffron','Cobalt','Orchid'],['San hô','Ngọc','Vàng','Xanh lam','Tím']);
+   if(section===0){
      row(t('Hull','Thân thuyền'),'hull',hulls.map(h=>h.name),t(hulls[spec.hull].desc,['Cân bằng','Drift dài','Bám nước'][spec.hull]));
-     row(t('Engine','Động cơ'),'engine',t(engines,['Nguyên bản','Máy độ','Máy đua']),Math.round((22+spec.engine*2.4)*3.6)+' km/h');
+     row(t('Engine','Động cơ'),'engine',t(engines,['Nguyên bản','Máy độ','Máy đua']),Math.round(raceSpeed(spec.engine)*3.6)+' km/h');
+   }else if(section===1){
+     const names=t(['Coral','Jade','Saffron','Cobalt','Orchid'],['San hô','Ngọc','Vàng','Xanh lam','Tím']);
      row(t('Paint','Màu sơn'),'livery',names,names[spec.livery]);
      row(t('Trim','Viền'),'trim',t(['Classic','Gold','Carbon'],['Cổ điển','Vàng kim','Carbon']),t('Drag to spin','Kéo để xoay'));
    }else{
@@ -77,5 +83,5 @@ export function garage(save,lang,onBuild,onDriver){
      row(t('Helmet','Mũ bảo hiểm'),'helmet',['Sprint','Rally','Jet'],t(['Full visor','Sun peak','Goggles'],['Kính kín','Có vành','Kính đua'])[spec.helmet]);
    }
  }
- return ()=>select(false);
+ return ()=>select(0);
 }

@@ -1,0 +1,72 @@
+/* The inner rim survives clipped scroll panes. Dark and light edges keep
+   keyboard focus distinct from a gold selection, even over bright water. */
+body :is(button,a,input,select,[tabindex]):focus-visible {
+  outline:3px solid var(--foam) !important;
+  outline-offset:-4px !important;
+  box-shadow:inset 0 0 0 6px var(--deep),0 0 0 1px var(--deep) !important;
+  scroll-margin-block:6px
+}
+#settings.panel,#languageSheet,#logPages {scroll-padding-block:6px;overscroll-behavior:contain}
+#settings.panel {background:#0a2030;box-shadow:0 12px 36px #0008}
+#settings .preferences button {border-color:#638290}
+#settings .preferences button[aria-pressed=true] {border-color:var(--foam)}
+#settings .preferences button:focus-visible {padding-inline:12px}
+#atlas .fine {font-size:12px;line-height:1.55;color:var(--muted)}
+#atlas .fine a {
+  display:inline-flex;align-items:center;min-height:var(--hit);min-width:var(--hit);
+  text-underline-offset:3px;padding:0 4px;color:var(--foam)
+}
+#atlas .worldLink {text-underline-offset:3px;padding-inline:7px}
+#atlas #rivers button {height:auto;min-height:var(--hit);padding-block:4px}
+#atlas #rivers button span {opacity:1;font-size:12px;font-variant-numeric:tabular-nums}
+#atlas #rivers button:not([aria-pressed=true]) span {color:var(--muted)}
+#atlas #rivers button[aria-pressed=true] span {color:var(--deep)}
+#atlas #through {cursor:pointer}
+#atlas #through:has(:focus-visible) {outline:2px solid var(--foam);outline-offset:-2px;border-radius:8px}
+#atlas #through input:focus-visible {outline:none!important;box-shadow:none!important}
+#custom #paint button[aria-pressed=true] {
+  background:radial-gradient(circle at center,var(--deep) 12px,transparent 13px),var(--paint)
+}
+#custom #paint button:focus-visible {
+  outline-offset:-5px!important;
+  box-shadow:inset 0 0 0 7px var(--deep)!important
+}
+#custom .row:not(#paint) button[aria-pressed=true] {border-bottom:4px solid var(--gold)}
+#custom .row button:not(:disabled),#settings #presets button {height:auto;min-height:var(--hit)}
+@media (max-height:475px) and (min-width:540px) {
+  #atlas #rivers button {font-size:12px}
+  #atlas #rivers {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (forced-colors:active) {
+  body :is(button,a,input,select,[tabindex]):focus-visible {outline-color:Highlight!important}
+  button[aria-pressed=true] {border:3px solid Highlight!important}
+}
+/* The race toolbar overrides generic pressed backgrounds. Keep the three
+   dots visible against spray when the tools are unfolded. */
+body.moreTools .tools #extras[aria-expanded=true] {--tool-fill:var(--action);color:var(--deep)}
+body:not(.moreTools) .tools #extras {color:var(--paper)}
+#logPages :is(#courseGoals,#circuit,#onlineGoals):focus-visible {
+  outline-width:2px!important;outline-offset:-2px!important;box-shadow:none!important
+}
+
+/* The dock shows one objective. Keep the switch-player instructions for duels. */
+#dock #pitch, #dock #courseKey, #dock #objective:not([hidden]) + #hint,
+#dock #learn small {display:none}
+#dock .launch .row #learn {display:flex;align-items:center;justify-content:center;gap:7px}
+#dock #detail {align-items:center;min-height:0}
+#shop #garageTabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+#shop #garageTabs button {justify-content:center;padding:5px;min-height:44px;font-size:14px}
+#shop #custom b {margin:14px 0 7px}
+#shop #custom button[aria-pressed=true]:not(#paint button) {background:#fceac2;color:#092029;border:1px solid #fceac2}
+#shop #custom #paint button {min-height:44px;border-radius:12px}
+#logbook #logPages > [hidden] {display:none}
+#logbook #logPages > div {border:0}
+#logbook #logPages {min-height:0}
+#lobby #joinPanel .or {font-size:13px;letter-spacing:0;text-transform:none}
+#lobby #publicHint {font-size:13px;line-height:1.4}
+#lobby #joinPanel h3 {text-transform:none;letter-spacing:0;font-size:16px}
+@media(max-width:700px){
+ #shop #garageTabs svg {display:none}
+ #shop #garageTabs button {font-size:13px}
+ #shop #custom b {margin:7px 0 4px}
+}

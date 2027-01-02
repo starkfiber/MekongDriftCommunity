@@ -39,10 +39,23 @@ export function cupResult(save,region,points){
  save.credits+=reward;
  return {rank,reward};
 }
+// Leave the whole pickup window clear. Traffic moves ±3 m around its
+// base and hulls can touch within 6.1 m. Never move a shared obstacle.
+export const rescueRunway=60;
 export function rescuePoint(c){
- const dest=c.stops.find(s=>s.d>1);
- if(!dest)return;
- const d=Math.min(115,dest.d*.5);
+ const dest=c.stops.find(s=>s.d>=1);
+ if(!dest||dest.d<rescueRunway)return;
+ const start=Math.min(115,dest.d*.5);
+ const clear=d=>!c.traffic.some(o=>Math.abs(o.base-d)<22)&&
+   !c.items.some(o=>(o.kind==='rock'||o.kind==='island')&&Math.abs(o.d-d)<o.length*.5+15);
+ // Search nearest first. The last fallback lies inside makeTrip's
+ // protected launch stretch, even for a mid-stream checkpoint.
+ let d=start;
+ for(let offset=0;offset<100;offset+=4){
+   if(start-offset>=32&&clear(start-offset)){d=start-offset;break}
+   if(start+offset<=dest.d-24&&clear(start+offset)){d=start+offset;break}
+   d=25;
+ }
  return {d,x:c.center(d)+Math.min(5,c.width(d)*.42),picked:false};
 }
 export function rescueStep(c,p){

@@ -1,4 +1,6 @@
-import {offer,settle,trail} from './delta.js';
+import {riverSpeed} from './course.js';
+import {rescueRunway} from './life.js';
+import {offer,settle,trail,failedJob} from './delta.js';
 import {reach} from './reaches.js';
 import {rivers,links} from './vietnam.js';
 export {rivers};
@@ -91,20 +93,21 @@ export function makeTrip(r,f=0,sign=1,taken=new Set()){
 
 // Each river has its own bookmark. Save only at landmarks, pauses or on
 // leaving a page, never on every steering tick.
-export function explorer({save,lang,persist,launch}){
+export function explorer({save,lang,persist,launch,translate}){
  const $=s=>document.querySelector(s);
- const t=(en,vi)=>lang==='vi'?vi:en;
+ const t=translate??((en,vi)=>lang==='vi'?vi:en);
  const atlas=document.createElement('dialog');
  atlas.id='atlas';atlas.setAttribute('aria-labelledby','chartName');
  atlas.innerHTML=`<div class="row"><small>${t('Free ride','Du ngoạn')} &nbsp; / &nbsp; <span id="found"></span></small><button id="pageRivers" aria-label="${t('More rivers','Các sông khác')}"></button><button id="closeChart" class="round" aria-label="${t('Close map','Đóng bản đồ')}"><svg><use href="#close"/></svg></button></div>
- <div id="rivers"></div><div id="routeGrid"><div>
+ <div id="charts"><div id="rivers"></div><div id="routeGrid"><div>
  <h2 id="chartName"></h2><div id="routeChart"></div></div>
  <div id="plan"><label for="pier">${t('Cast off from','Điểm xuất phát')}</label>
  <select id="pier"></select><div class="row" id="way"><button data-sign="1">↓ ${t('Downriver','Xuôi dòng')}</button><button data-sign="-1">↑ ${t('Upriver','Ngược dòng')}</button></div>
  <select id="job" aria-label="${t('Pier job','Việc ở bến')}"></select>
  <label id="through"><input id="voyage" type="checkbox" checked> ${t('Keep sailing across regions','Tự đi tiếp qua các vùng')}</label>
- <p id="destination"></p><button id="sail" class="gold">${t('Cast off','Khởi hành')} <svg><use href="#arrow"/></svg></button></div></div>
- <a class="worldLink" href="/world">${t("River Passport","Hộ chiếu sông nước")} ↗</a><p class="fine">${t('Real river bends, shorter rides. Scenery is imagined.','Theo dòng sông thật. Lộ trình rút gọn, cảnh vật hư cấu.')}<br><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · ${t('Places adapted from','Địa danh theo')} <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">(CC BY 4.0)</a></p>`;
+ <p id="destination"></p></div></div>
+ <a class="worldLink" href="/world">${t("River Passport","Hộ chiếu sông nước")} ↗</a><p class="fine">${t('Real river bends, shorter rides. Scenery is imagined.','Theo dòng sông thật. Lộ trình rút gọn, cảnh vật hư cấu.')}<br><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · ${t('Places adapted from','Địa danh theo')} <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">(CC BY 4.0)</a></p></div>
+ <button id="sail" class="gold">${t('Cast off','Khởi hành')} <svg><use href="#arrow"/></svg></button>`;
  document.body.append(atlas);
  const options=$('#rivers'),pier=$('#pier'),chart=$('#routeChart');
  save.charts??={};save.found??=[];
@@ -119,6 +122,12 @@ export function explorer({save,lang,persist,launch}){
  const seen=(r,s)=>save.found.includes(key(r,s));
  const count=r=>r.stops.filter(s=>seen(r,s)).length;
  const total=places.size;
+ function availableJob(kind){
+   const job=offer(r,f,sign,kind,lang);
+   if(!job)return;
+   const distance=(r.stops.find(s=>s.name===job.name).f-f)*sign*survey(r).meters;
+   if(distance>=(kind==='rescue'?rescueRunway:1))return job;
+ }
  function draw(){
    if(!midstream(f))sign=f>.5?-1:1;
    for(const b of atlas.querySelectorAll('[data-sign]')){
@@ -134,16 +143,18 @@ export function explorer({save,lang,persist,launch}){
    jobs.hidden=r.id==='draft';
    $('#through').hidden=!trail.includes(r.id);
    for(const kind of ['rescue','freight','ferry','lights']){
-     const work=offer(r,f,sign,kind,lang);
+     const work=availableJob(kind);
      if(!work)continue;
      const pay=save.jobs?.includes(work.id)?'✓':'+'+work.reward;
      jobs.add(new Option(work.task+' · '+pay+(kind==='lights'?t(' · No hits',' · Không va chạm'):''),kind));
    }
    jobs.value=previous||'free';
    if(!jobs.value)jobs.value='free';
-   const selected=offer(r,f,sign,jobs.value,lang);
+   const selected=availableJob(jobs.value);
    const dest=selected?r.stops.find(s=>s.name===selected.name):sign===1?r.stops.at(-1):r.stops[0];
-   const mins=Math.max(1,Math.round(Math.abs(dest.f-f)*survey(r).meters/([9,16,24][save.pace??1]+sign*1.9)/60));
+   const saved=resumePoint();
+   const pace=saved?.fuel<=0?0:save.pace??1;
+   const mins=Math.max(1,Math.round(Math.abs(dest.f-f)*survey(r).meters/riverSpeed(pace,sign)/60));
    $('#destination').textContent=jobs.value==='cup'?t('Win in time with 60% of gates · 3 in a row boosts speed','Về nhất đúng giờ, qua 60% cổng · 3 cổng liên tiếp để tăng tốc'):t('To ','Đến ')+dest.name+'   ·   ~'+mins+t(' min',' phút');
    if(jobs.value==='rapids'){
      $('#through').hidden=true;
@@ -173,7 +184,10 @@ export function explorer({save,lang,persist,launch}){
    next.hidden=pages<2;
    next.textContent=t('More','Thêm')+'  '+(page+1)+'/'+pages+' ›';
    next.setAttribute('aria-label',t('More rivers','Các sông khác')+' '+(page+1)+' / '+pages);
-   next.onclick=()=>choose(rivers[((page+1)%pages)*6]);
+   next.onclick=()=>{
+     choose(rivers[((page+1)%pages)*6]);
+     $('#charts').scrollTop=0;
+   };
    const last=save.charts[r.id];
    $('#job').value='free';
    f=last?.f??0;sign=last?.sign||1;
@@ -189,15 +203,18 @@ export function explorer({save,lang,persist,launch}){
  pier.onchange=()=>{f=+pier.value;draw()};
  for(const b of atlas.querySelectorAll('[data-sign]'))b.onclick=()=>{sign=Number(b.dataset.sign);draw()};
  $('#closeChart').onclick=()=>atlas.close();
+ function resumePoint(){
+   const saved=save.charts[r.id];
+   return pier.selectedIndex===0&&saved?.f===f&&midstream(f)?saved:null;
+ }
  $('#sail').onclick=()=>{
    atlas.close();
-   const resume=pier.selectedIndex===0&&save.charts[r.id]?.f===f&&midstream(f);
-   launch(r,f,sign,resume?save.charts[r.id]:null,{
+   launch(r,f,sign,resumePoint(),{
      village:draftVillage,
      rapids:$('#job').value==='rapids',
      auto:$('#job').value!=='rapids'&&$('#voyage').checked&&trail.includes(r.id),
      cup:$('#job').value==='cup',
-     job:offer(r,f,sign,$('#job').value,lang)
+     job:availableJob($('#job').value)
    });
  };
  function open(initial,stop,village){
@@ -212,7 +229,7 @@ export function explorer({save,lang,persist,launch}){
      sign=-1;selectStop(stop);
    }
    draftVillage=village;
-   atlas.showModal();atlas.scrollTop=0;
+   atlas.showModal();$('#charts').scrollTop=0;
  }
  function mark(c,p){
    if(!c?.tour||c.rapids)return;
@@ -227,16 +244,34 @@ export function explorer({save,lang,persist,launch}){
      const s=c.stops[c.next++];
      if(s.d<1)continue;
      if(c.job?.name===s.name&&!c.job.complete){
+       // A retry starts at the departure pier, never an old save snapshot.
+       // For a midstream departure, use the last pier before this landing.
+       const missed=failedJob(c.job,p);
+       const origin=c.stops[c.next-2];
+       if(missed&&origin)c.retry={pier:c.river.stops.findIndex(o=>o.f===origin.f),sign:c.sign,kind:c.job.kind};
        const reward=settle(save,c.job,p);
-       p.msg=s.name+(reward?'  +'+reward:save.jobs?.includes(c.job.id)?' ✓':t(' · Try again',' · Thử lại'));
+       c.receipt=c.job.task+' · '+s.name+(missed?t(' · Try again',' · Thử lại'):reward?'  +'+reward:' ✓');
+       p.msg=c.receipt;
        p.flash=2.6;
        mark(c,p);
      }
      if(seen(c.river,s))continue;
      save.found.push(key(c.river,s));
      save.credits+=20;
-     p.msg=c.job?.name===s.name?p.msg+'  +20':s.name+'  +20';p.flash=1.8;mark(c,p);
+     const discovery='⚓ +20';
+     if(c.job?.name===s.name)c.receipt+='  ·  '+discovery;
+     p.msg=c.job?.name===s.name?c.receipt:s.name+'  +20';
+     p.flash=2.6;mark(c,p);
    }
  }
- return {open,visit,mark,count};
+ function retry(c){
+   const {pier,sign:direction,kind}=c.retry;
+   open(c.river.id,pier,c.village);
+   sign=direction;
+   draw();
+   $('#job').value=kind;
+   draw();
+   $('#job').focus();
+ }
+ return {open,visit,mark,count,retry};
 }

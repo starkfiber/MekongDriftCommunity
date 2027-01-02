@@ -45,3 +45,20 @@ h1{font-size:clamp(46px,13vw,70px);margin:10px 0 14px}.hero p{font-size:15px}.go
 #count{margin-top:18px}
 button:disabled{opacity:.52;cursor:default}
 [hidden]{display:none!important}
+
+/* Carry the racing colours through the community entrance. */
+nav .mark img{display:block}
+.hero .actions .gold{background:linear-gradient(150deg,#ffde85,#ffb431);color:#061420;box-shadow:0 3px #af681d;min-width:175px}
+.hero .actions a{font-weight:800}
+nav :focus-visible,main :focus-visible{outline:3px solid #70f1da;outline-offset:3px}
+@media(max-width:640px){
+ .hero .actions{display:grid;grid-template-columns:auto auto}
+ .hero .actions .gold{grid-column:1/-1}
+ .hero .actions .ghost{padding:0 7px;text-align:center;line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){a,button{transition:none}}
+
+/* Keep short translated links large enough to tap. */
+nav a:not(.mark),footer a {display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+footer a:focus-visible {outline:3px solid #76f2d5;outline-offset:2px}
+@media(max-width:720px){nav a:not(.mark){min-height:44px}}

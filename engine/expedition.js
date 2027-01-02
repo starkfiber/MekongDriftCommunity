@@ -39,7 +39,7 @@ export function scoreLine(c,p){
  const race=c.slalom,g=race?.gates[race.index];
  if(!g||p.d<g.d)return;
  race.index++;
- if(Math.abs(p.x-g.x)<=g.r){
+ if(!p.wreck&&Math.abs(p.x-g.x)<=g.r){
    race.clears++;race.streak++;
    if(race.streak%3===0)p.boost=Math.max(p.boost,1.6);
  }else race.streak=0;

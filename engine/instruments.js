@@ -57,7 +57,7 @@ export function instruments(){
    if(n!==coins){coins=n;count.textContent=n>9999?'9999+':String(n)}
    if(!ctx)return;
    const now=performance.now();
-   if(route===c&&now-last<(fx.rich?42:fx.economy?90:fx.wet?57:85))return;
+   if(route===c&&now-last<(fx.economy?90:fx.rich?42:fx.wet?57:85))return;
    last=now;route=c;
    const base=p.d;
    // A compressed downstream scale keeps roughly three gates on screen.

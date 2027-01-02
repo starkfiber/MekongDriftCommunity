@@ -2,25 +2,8 @@
 body:not([data-mode=dock]) #passCourse{display:none}
 body[data-mode=dock] header{right:max(var(--pad),env(safe-area-inset-right))}
 body[data-mode=dock] .tools{gap:8px}
-body[data-mode=dock] .tools button,#settings button,#ticket button,#lobby button,#logbook button,#dialog button,#shop button,.launch .row button,.launch nav button{
- border-radius:11px;min-height:44px;transition:background-color .16s,border-color .16s,transform .16s,box-shadow .16s
-}
-body[data-mode=dock] .tools button{min-width:44px;height:44px;background:#062428e6;border-color:#cfede74a;box-shadow:0 3px 9px #00141930}
-body[data-mode=dock] #sound[aria-pressed=true]{color:#76ffdc;border-color:#76ffdc}
 #fx[aria-expanded=true]{color:var(--gold);outline:2px solid}
-.launch nav,#presets{border-radius:15px;padding:4px;gap:4px;background:#031f23f5;box-shadow:0 5px 16px #001b1f36}
-.launch nav button[aria-pressed=true],#presets button[aria-pressed=true]{color:#052729;background:#ffca62;box-shadow:inset 0 1px #ffefb3,0 2px 4px #00171e55}
-.launch .row #go,#ticket .gold{background:linear-gradient(177deg,#ffcf65,#ffb334);color:#062629;box-shadow:inset 0 1px #ffe49c,0 3px #b96717,0 6px 15px #00171861;justify-content:center;padding-inline:20px;gap:20px}
-.launch .row :is(#garage,#learn){background:#082c30ed;border-color:#a3cdc762}
-.launch .row #go svg{transition:transform .18s}
-#routes{touch-action:none}
-#routes button[data-scene]{border-radius:12px;transition:transform .18s,border-color .18s;isolation:isolate}
-#routes button[data-scene] b{letter-spacing:-.02em;text-shadow:0 1px 4px #041315}
-#routes button[data-scene] svg{display:block;color:white;opacity:.88;filter:drop-shadow(0 1px 2px #00191c);pointer-events:none}
-#routes button[data-scene][aria-pressed=true] svg{color:var(--gold);opacity:1}
-#routes button[data-scene][aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--gold),0 4px 12px #00171966;border-color:var(--gold)}
-#detail{color:#f2f3df}
-#ticket,#settings,#lobby,#dialog,#logbook{background:linear-gradient(145deg,#103d3f,#041e23 75%);border:1px solid #c6e6dc4d;border-radius:20px;box-shadow:0 16px 65px #00131699}
+#ticket,#settings,#dialog,#logbook{background:linear-gradient(145deg,#103d3f,#041e23 75%);border:1px solid #c6e6dc4d;border-radius:20px;box-shadow:0 16px 65px #00131699}
 #settings{top:calc(max(3.5vh,env(safe-area-inset-top),16px) + 53px);max-height:calc(100dvh - 100px);overflow:auto;touch-action:pan-y;padding:16px}
 #presets{width:100%}#presets button{flex:1;padding:0 3px}
 #presetHint,#copyStatus{font-size:14px;color:#c2ddd7;margin:13px 0 2px}
@@ -31,25 +14,18 @@ body[data-mode=dock] #sound[aria-pressed=true]{color:#76ffdc;border-color:#76ffd
 #ticketURL{width:100%;margin:16px 0;padding:12px;font-size:16px;user-select:text;-webkit-user-select:text;border-radius:9px;color:#d6fff2;background:#021a1d;border:1px solid #85c4b777}
 #copyCourse,#nativeCourse{flex:1;min-width:0;font-size:15px}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(hover:hover){
- #routes button[data-scene]:hover,.launch .row button:hover,body[data-mode=dock] .tools button:hover{transform:translateY(-3px);border-color:#ffdc87}
- .launch .row #go:hover svg{transform:translateX(5px)}
-}
-body[data-mode=dock] .tools button:active,.launch button:active,.launch .row #go:active,#ticket button:active{transform:translateY(2px) scale(.98)}
 @media(prefers-reduced-motion:no-preference){
  @keyframes rise{from{opacity:.25;transform:translateY(9px)}}
- #ticket[open],#settings:not([hidden]),.launch,#routes button[aria-pressed=true] b{animation:rise .21s ease-out}
+ #ticket[open],#settings:not([hidden]){animation:rise .21s ease-out}
 }
-@media(prefers-reduced-motion:reduce){button:is(:hover,:active),button svg{transform:none!important;transition:none!important}#prev svg{transform:rotate(180deg)!important}}
+@media(prefers-reduced-motion:reduce){
+ button:is(:hover,:active),.launch .row #go:hover svg{transform:none!important}
+ button,button svg{transition:none!important}
+}
 @media(max-width:620px){
  body[data-mode=dock] #brand{font-size:0;gap:0}
  body[data-mode=dock] #brand svg{width:37px}
  body[data-mode=dock] #rank{padding-inline:11px}
- .launch nav button{padding:0 3px}
- .launch .row #go{padding-inline:6px;gap:6px}
- .launch .row{gap:7px}
- .browse{gap:8px}
- #prev,#next{border-radius:11px}
 }
 @media(max-width:390px){
  body[data-mode=dock] #rank span{display:none}
@@ -57,59 +33,11 @@ body[data-mode=dock] .tools button:active,.launch button:active,.launch .row #go
  body[data-mode=dock] #rank{padding:0;width:44px}
  body[data-mode=dock] .tools{gap:6px}
 }
-@media(max-width:365px),(max-height:560px){
- #routes button[data-scene] svg{display:none}
- .launch nav{gap:1px}
-}
-@media(max-height:560px) and (orientation:landscape){
- body[data-mode=dock] header{top:max(7px,env(safe-area-inset-top))}
- .launch nav button{padding-inline:4px}
- .launch .row #go{padding-inline:4px}
- .launch .row button{height:44px}
- #title{top:17vh}
-}
-#presets button,.launch nav button{transition:transform .16s}
-body[data-mode=dock] #rank{border-radius:11px}
-@media(max-height:360px) and (orientation:landscape){
- .launch .row button,.launch .row #go{font-size:12px}
- .launch nav button{font-size:11px}
-}
-@media(max-width:360px) and (orientation:portrait){#title{top:73px}}
-@media(max-width:480px) and (min-width:360px) and (orientation:portrait){
- .launch .row #go svg{display:block;width:17px}
- .launch .row #go{gap:8px}
-}
 #brand{color:inherit;text-decoration:none;min-height:44px}
 
 /* Private race and course sharing */
 #raceFriend{width:100%;margin-top:16px}
 #ticket .or{margin:16px 0 4px}
-/* Race room. Keep the boat in view on wide screens. */
-#lobby{
- --accent:#ffcb63;--edge:clamp(14px,4vw,24px);isolation:isolate;
- width:min(440px,94vw);padding:0 var(--edge) var(--edge);
- max-height:calc(100dvh - max(20px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));
- border:1px solid #a8e6db4a;background:linear-gradient(160deg,#103639fa,#031f25fa 74%);
- border-radius:22px;box-shadow:0 22px 80px #001315a6;overscroll-behavior:contain;
- scrollbar-width:thin
-}
-#lobby[data-track=night]{--accent:#ffd992}
-#lobby[data-track=monsoon]{--accent:#79e6d2}
-#raceHead{
- position:relative;z-index:0;margin:0 calc(-1 * var(--edge)) 17px;
- padding:12px var(--edge) 17px;border-bottom:1px solid #8cd6c534;
- background:linear-gradient(105deg,#133e3f,#1f5654aa),repeating-radial-gradient(ellipse 160px 70px at 118% 10%,#97f6d935 1px,transparent 2px,transparent 10px)
-}
-#lobby[data-track=night] #raceHead{background-color:#352358}
-#lobby #raceLabel{color:var(--accent);letter-spacing:.11em;font-size:10.5px;overflow-wrap:anywhere}
-#lobby #exitRoom{width:44px;height:44px;border-radius:50%;flex:none;background:#021a214d;border-color:#d4eae133}
-#lobby #exitRoom svg{width:16px}
-#raceHead>.row{gap:6px}
-#raceHead .raceHeading{display:flex;align-items:center;gap:12px;margin-top:6px}
-#lobby h2{font-size:clamp(23px,6.3vw,31px);line-height:1.12;letter-spacing:-.035em;font-weight:850;overflow-wrap:anywhere}
-#seatCount{font:750 14px system-ui;color:#c1f1df;white-space:nowrap;letter-spacing:.02em}
-#lobby #roomCourse{margin:4px 0 0;color:#cae3d9;font-weight:550;font-size:13px}
-#riverTrace{position:absolute;width:24%;height:auto;bottom:20px;right:var(--edge);z-index:-1;stroke:var(--accent);stroke-width:1.8;opacity:.88;filter:drop-shadow(0 4px 0 #071f2459)}
 #riverTrace:empty{display:none}
 #linkQuality{margin-left:auto;padding:5px 7px;font-size:12px;line-height:1.3;display:flex;align-items:center;gap:6px;color:#97fadb}
 #linkQuality i,#standings[data-level]:not([data-level=idle]):after{
@@ -123,66 +51,6 @@ body[data-mode=dock] #rank{border-radius:11px}
 #linkQuality:is([data-level=weak],[data-level=retry]),#standings:is([data-level=weak],[data-level=retry]):after{color:#ff9f82}
 #linkQuality[data-level=fair] i,#standings[data-level=fair]:after{clip-path:inset(0 4px 0 0)}
 #linkQuality:is([data-level=weak],[data-level=retry]) i,#standings:is([data-level=weak],[data-level=retry]):after{clip-path:inset(0 10px 0 0)}
-#lobby #netStatus{margin:0 0 12px;color:#ffd584;font-weight:600}
-#lobby.recovering #seats>.row:last-child{opacity:.55}
-#lobby #create,#lobby .gold{background:linear-gradient(#ffd475,#ffbd41);color:#102b2b;border:none;justify-content:center;gap:14px}
-#lobby #publicRace{margin-top:19px;border-top:1px solid #c5fff026;padding-top:16px}
-#lobby #publicHint{margin-bottom:0;color:#b2d1cc;font-weight:500}
-#lobby #joinForm input{min-width:0;font:700 16px ui-monospace,monospace;background:#031e23}
-#lobby #joinForm input::placeholder{font:500 15px system-ui}
-#lobby #join{background:#b4f8de;border:none;color:#08292a;flex-basis:26%}
-#lobby #invitation{padding:10px 12px;background:#031b20;border:1px solid #86e3ce38;gap:6px}
-#lobby #roomCode{display:block;line-height:1.35;font-size:clamp(18px,5.4vw,25px);user-select:all;-webkit-user-select:all}
-#codeLabel{font-size:9px;letter-spacing:.13em;color:#b3d5cc}
-#lobby #invite{margin-left:auto;padding:0 10px;font-size:13px;white-space:normal;height:auto;line-height:1.2;background:#144343}
-#lobby #invite svg{width:16px;flex:none}
-#lobby #sendRoom{width:44px}
-#lobby #names{margin:10px 0}
-#names .row{gap:10px;min-height:54px}
-#names i{background:#52939124;color:#cbe0da;border:1px solid #7bcaba40;border-radius:9px;font:italic 850 14px system-ui;padding:7px;min-width:34px;text-align:center}
-#names [data-mine=true] i{color:var(--gold);border-color:#ffc7546b;background:#ffc75412}
-#names .row span{flex:1;min-width:0;color:#fdf8ec;font-size:15px;font-weight:750;overflow-wrap:anywhere}
-#names em{display:block;color:#99c3bc;font:550 12px/1.35 system-ui}
-#names b{color:#bed8d4;font-size:12px;text-align:right}
-#names [data-ready=true] b{color:#71f5c8}
-#names [data-ready=true] b:before{content:"✓ ";font-weight:900}
-#lobby #roomRule{line-height:1.45;color:#c6ded7;margin:13px 0;font-weight:550}
-#lobby #ready[aria-pressed=true]{border-color:#71f5c85c;color:#a3ffe3}
-#lobby #seats>.row:last-child{position:sticky;bottom:0;background:#08292a;border-radius:12px}
-#lobby #seats>.row:last-child button{padding-inline:8px}
-#lobby button:not(.round){white-space:normal}
-@media(min-width:980px) and (min-height:520px){
- #lobby{left:clamp(40px,9vw,200px);transform:translateY(-50%)}
-}
-@media(max-width:415px), (max-height:490px){
- #lobby #invite svg{display:none}
- #lobby #invitation{padding:7px}
- #lobby #invite{padding:3px 6px;font-size:12px}
- #riverTrace{width:21%;opacity:.55}
- #lobby #raceLabel{font-size:10px;letter-spacing:.06em}
- #lobby #linkQuality{font-size:11px;padding:3px}
- #names .row{gap:7px;padding:7px 0}
-}
-@media(max-width:355px),(max-height:620px){
- #riverTrace{display:none}
- #lobby #raceHead{padding-block:6px 10px;margin-bottom:10px}
- #raceHead .raceHeading{margin-top:0}
- #lobby #names .row{padding:4px 0;min-height:43px}
- #lobby #roomRule{font-size:13px;margin:7px 0}
-}
-@media(orientation:landscape) and (max-height:490px){
- #lobby{width:min(740px,94vw);--edge:14px}
- #lobby #raceHead{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
- #lobby #raceHead>.row{width:100%}
- #lobby #raceHead h2{font-size:22px;margin:0}
- #lobby #roomCourse{margin:0;font-size:12px}
- #lobby #seats:not([hidden]),#lobby #joinPanel{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;align-items:center}
- #lobby #seats>*,#lobby #joinPanel>*{grid-column:1}
- #lobby #names,#lobby #publicRace{grid-column:2;grid-row:1 / span 4;margin:0;border:0;padding:0}
- #lobby #names .row{padding:3px 0}
- #lobby .or{margin:3px 0}
- #lobby #roomCode{font-size:18px}
-}
 @media(prefers-reduced-motion:no-preference){
  #lobby{animation:roomIn .24s ease-out}
  #riverLine{animation:traceIn .65s ease-out;stroke-dasharray:300}
@@ -191,7 +59,30 @@ body[data-mode=dock] #rank{border-radius:11px}
  @keyframes traceIn{from{stroke-dashoffset:300}}
  @keyframes searching{to{opacity:.35}}
 }
-#lobby #roomCourse{max-width:70%}
-#lobby #joinForm input::placeholder{font-size:14px;letter-spacing:0}
-@media(max-height:620px),(max-width:355px){#lobby #roomCourse{max-width:100%}}
-@media(max-height:470px){body[data-mode=lobby] header{visibility:hidden}}
+
+/* Public search controls and the four-course stamp card. */
+#anyCourse i:before{content:"";width:17px;height:17px;border-radius:50%;background:#fff9e9}
+#anyCourse[aria-pressed=true] i{background:#74f5cf}
+#anyCourse[aria-pressed=true] i:before{transform:translateX(16px);background:#063534}
+#searchRace,.riverGain>div{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#searchRace{font-size:14px;color:#f8cd7c;background:#001b22;padding:10px 12px;border-radius:11px}
+#searchRace time{font-variant-numeric:tabular-nums;color:#77ffda}
+#searchRace span:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin-right:8px}
+.riverGain,#circuit{background:#001d22;border-radius:13px;padding:12px 14px;margin:10px 0;font-size:13px;color:#f5f9e7;font-variant-numeric:tabular-nums}
+.riverGain strong,#circuitPrize{color:#7ff4cf}
+.riverGain progress{display:block;appearance:none;width:100%;height:5px;border:0;background:#305358;border-radius:4px;overflow:hidden;margin:8px 0}
+.riverGain progress::-webkit-progress-bar{background:#305358}
+.riverGain progress::-webkit-progress-value{background:linear-gradient(90deg,#38cebb,#94ffca)}
+.riverGain progress::-moz-progress-bar{background:#71efd3}
+.riverGain small{font:600 13px/1.35 system-ui;letter-spacing:normal;text-transform:none;color:#ffda8b}
+#circuitRoutes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+#circuit #circuitRoutes button{height:auto;min-height:44px;min-width:0;white-space:normal;padding:6px;font-size:12px;border-radius:9px;line-height:1.3}
+#circuitRoutes button.stamped{color:#8cffd9;background:#153f3c;border-color:#51ceb290}
+#circuit .row{flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+ #anyCourse i:before{transition:transform .16s ease}
+ #searchRace span:before{animation:searching 1s ease-in-out infinite alternate}
+}
+@media(max-height:540px){
+ #lobby .riverGain{margin:4px 0;padding:7px 10px}
+}

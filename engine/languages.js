@@ -15,13 +15,13 @@ export function languagePicker(button,code){
  picker.addEventListener('keydown',event=>event.stopPropagation());
  const title={en:'Language',vi:'Ngôn ngữ',km:'ភាសា',lo:'ພາສາ',th:'ภาษา'}[code];
  picker.setAttribute('aria-label',title);
- picker.style.cssText='width:min(340px,92vw);max-height:90dvh;overflow:auto;touch-action:pan-y;color:#fffbec;background:#082d33;border:1px solid #7fcbb977;border-radius:22px;padding:18px;box-shadow:0 14px 60px #001721bb;margin:auto';
+ picker.style.cssText='width:min(340px,92vw);max-height:90dvh;overflow:auto;touch-action:pan-y;color:#fffbec;background:var(--panel,#082d33);border:1px solid var(--line,#7fcbb977);border-radius:20px;padding:18px;box-shadow:0 14px 60px #001721bb;margin:auto';
  const style=document.createElement('style');
  style.textContent=`
  html:is(:lang(km),:lang(lo),:lang(th)) :is(h1,h2,h3){letter-spacing:normal;line-height:1.3;overflow-wrap:anywhere}
  #languageSheet::backdrop{background:#031a21a8}
- #languageSheet button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:47px;border:1px solid #85ccb440;border-radius:13px;background:#0a383c;color:#fcfaec;font:650 16px/1.55 system-ui;padding:7px 16px;margin:6px 0;cursor:pointer}
- #languageSheet button[aria-pressed=true]{background:#ffca59;color:#072830}
+ #languageSheet button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:47px;border:1px solid #85ccb440;border-radius:var(--corner,13px);background:var(--plate,#0a383c);color:#fcfaec;font:650 16px/1.55 system-ui;padding:7px 16px;margin:6px 0;cursor:pointer}
+ #languageSheet button[aria-pressed=true]{background:var(--action,#ffca59);color:var(--deep,#072830)}
  #languageSheet button:focus-visible{outline:2px solid #91ffdc;outline-offset:2px}
  #languageSheet form{padding:0;border:none;background:none;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:700 19px/1.5 system-ui}
  #languageSheet form button{width:44px;min-height:44px;margin:0;justify-content:center}
@@ -78,6 +78,7 @@ Land 3 clean exits|ចេញស្អាត៣ដង|ອອກງາມ 3 ຄັ
 Land 4 clean exits|ចេញស្អាត៤ដង|ອອກງາມ 4 ຄັ້ງ|ออกโค้งสวย 4 ครั้ง
 Skim past 2 boats|កៀកទូក២គ្រឿង|ແລ່ນສຽດເຮືອ 2 ລຳ|เฉียดเรือ 2 ลำ
 Drift|បត់អូស|ດຣິຟ|ดริฟต์
+No-hit star · Next run|ផ្កាយមិនបុក · ជុំក្រោយ|ດາວບໍ່ຕຳ · ຮອບໜ້າ|ดาวไร้การชน · รอบหน้า
 Finish without a hit|បញ្ចប់ដោយមិនបុក|ຈົບໂດຍບໍ່ຕຳ|จบโดยไม่ชน
 Beat a level|ឆ្លងមួយកម្រិត|ຜ່ານ 1 ດ່ານ|ผ่าน 1 ด่าน
 Beat 5 levels|ឆ្លង៥កម្រិត|ຜ່ານ 5 ດ່ານ|ผ่าน 5 ด่าน
@@ -182,6 +183,9 @@ Floating Market|ផ្សារទឹក|ຕະຫຼາດນ້ຳ|ตลา�
 Monsoon Madness|ព្យុះមូសុង|ພາຍຸມໍລະສຸມ|ฝ่ามรสุม
 Lantern Run|រាត្រីគោម|ຄືນໂຄມໄຟ|คืนโคมไฟ
 Endless River|ទន្លេឥតចុង|ແມ່ນ້ຳບໍ່ມີທ້າຍ|สายน้ำไร้ปลายทาง
+Finish cruise & collect credits|បញ្ចប់ និងទទួលកាក់|ຈົບແລະຮັບຫຼຽນ|จบการเดินทางและรับเหรียญ
+Lv|វគ្គ|ດ່ານ|ด่าน
+Level|វគ្គ|ດ່ານ|ด่าน
 gates per level|ច្រកក្នុងមួយកម្រិត|ປະຕູຕໍ່ດ່ານ|ประตูต่อด่าน
 gates|ច្រក|ປະຕູ|ประตู
 Drift through the flags, then straighten up.|បត់អូសកាត់ទង់ រួចតម្រង់ទូក។|ດຣິຟຜ່ານທຸງ ແລ້ວຕັ້ງເຮືອໃຫ້ຊື່|ดริฟต์ผ่านธงแล้วตั้งลำให้ตรง
@@ -259,6 +263,10 @@ Pause to turn back or change speed|ផ្អាកដើម្បីបត់ក
 Next|បន្ទាប់|ຕໍ່ໄປ|ถัดไป
 Transfer|ប្ដូរផ្លូវ|ປ່ຽນເສັ້ນທາງ|เปลี่ยนเส้นทาง
 Pause|ផ្អាក|ຢຸດ|พัก
+Steer with A / D, the arrow keys or either thumb.|បញ្ជាទូកដោយប្រើ A / D គ្រាប់ចុចព្រួញ ឬមេដៃ។|ບັງຄັບເຮືອດ້ວຍ A / D, ປຸ່ມລູກສອນ ຫຼື ນິ້ວໂປ້.|บังคับด้วย A / D ปุ่มลูกศร หรือนิ้วโป้ง
+Slow / Fast change speed. Hold Brake and turn to drift.|យឺត / លឿន ដើម្បីប្ដូរល្បឿន។ ចុចហ្វ្រាំងជាប់ ហើយបត់ដើម្បីអូសទូក។|ຊ້າ / ໄວ ປ່ຽນຄວາມໄວ. ກົດເບຣກຄ້າງໄວ້ແລ້ວລ້ຽວເພື່ອດຣິຟ.|แตะช้า / เร็วเพื่อปรับความเร็ว กดเบรกค้างแล้วเลี้ยวเพื่อดริฟต์
+Chain three gates for a boost. Hits cost points and damage the hull.|ឆ្លងច្រកបីជាប់គ្នាដើម្បីបង្កើនល្បឿន។ បុកនឹងបាត់ពិន្ទុ និងខូចតួទូក។|ຜ່ານສາມປະຕູຕິດກັນເພື່ອເພີ່ມຄວາມໄວ. ການຕຳເຮັດໃຫ້ເສຍຄະແນນ ແລະ ລຳເຮືອເສຍຫາຍ.|ผ่านสามประตูติดกันเพื่อเร่งความเร็ว การชนทำให้เสียคะแนนและตัวเรือเสียหาย
+Gold coins earn 25 points and 1 credit. Blue arrows give a boost.|កាក់មាសមួយផ្ដល់ 25 ពិន្ទុ និង 1 ក្រេឌីត។ ព្រួញខៀវបង្កើនល្បឿន។|ຫຼຽນຄຳໃຫ້ 25 ຄະແນນ ແລະ 1 ເຄຣດິດ. ລູກສອນສີຟ້າຊ່ວຍເລັ່ງຄວາມໄວ.|เหรียญทองให้ 25 คะแนนและ 1 เครดิต ลูกศรสีฟ้าช่วยเร่งความเร็ว
 Paused|បានផ្អាក|ຢຸດຊົ່ວຄາວ|หยุดชั่วคราว
 Resume|បន្ត|ຫຼິ້ນຕໍ່|เล่นต่อ
 Dock|កំពង់ផែ|ທ່າເຮືອ|ท่าเรือ
@@ -268,6 +276,25 @@ Exit|ចេញ|ອອກ|ออก
 Steer left|បត់ឆ្វេង|ລ້ຽວຊ້າຍ|เลี้ยวซ้าย
 Steer right|បត់ស្តាំ|ລ້ຽວຂວາ|เลี้ยวขวา
 Score|ពិន្ទុ|ຄະແນນ|คะแนน
+◀  Left|◀ ឆ្វេង|◀ ຊ້າຍ|◀ ซ้าย
+Right  ▶|ស្តាំ ▶|ຂວາ ▶|ขวา ▶
+◆  On line|◆ ត្រូវផ្លូវ|◆ ຖືກທາງ|◆ ตรงแนว
+Clean exit|ចេញបានល្អ|ອອກໂຄ້ງດີ|ออกโค้งสวย
+Clean|ឆ្លងបានល្អ|ຜ່ານງາມ|ผ่านสวย
+Close pass|ឆ្លងកាត់ជិត|ຜ່ານໃກ້|เฉียดเรือ
+Missed gate|ខកច្រក|ພາດປະຕູ|พลาดประตู
+Bank hit|បុកច្រាំង|ຕຳຝັ່ງ|ชนฝั่ง
+Rock hit|បុកថ្ម|ຕຳຫີນ|ชนหิน
+Traffic hit|បុកទូក|ຕຳເຮືອ|ชนเรือ
+Hull broken!|ទូកបែក!|ເຮືອແຕກ!|เรือพัง!
+Back afloat|បន្តដំណើរ|ໄປຕໍ່|ไปต่อ
+Repairing|កំពុងជួសជុល|ກຳລັງສ້ອມ|กำลังซ่อม
+Relaunching…|កំពុងចេញទូក…|ກຳລັງອອກເຮືອ…|กำลังออกเรือ…
+Straighten!|តម្រង់ទូក!|ຕັ້ງລຳ!|ตั้งลำ!
+Drift ready|ត្រៀមបត់អូស|ພ້ອມດຣິຟ|พร้อมดริฟต์
+drifts|ដងបត់អូស|ດຣິຟ|ดริฟต์
+Current|ចរន្តទឹក|ກະແສນ້ຳ|กระแสน้ำ
+Waiting for other pilots|រង់ចាំអ្នកផ្សេង|ລໍຖ້າຄົນອື່ນ|รอผู้เล่นคนอื่น
 Finish|បញ្ចប់|ຈົບ|จบ
 GO|ទៅ|ໄປ|ไป
 Hull|តួទូក|ລຳເຮືອ|ตัวเรือ
@@ -319,6 +346,33 @@ Reel in|ទាញខ្សែ|ດຶງເບັດ|ดึงเบ็ด
 Caught!|ស្ទូចបានហើយ!|ໄດ້ປາແລ້ວ!|ได้ปลาแล้ว!
 Watch the float…|មើលពោង…|ເບິ່ງທຸ່ນ…|มองทุ่น…
 A bite! Reel now!|ត្រីស៊ីហើយ! ទាញឥឡូវ!|ປາກິນແລ້ວ! ດຶງເລີຍ!|ปลากินเบ็ดแล้ว! ดึงเลย!
+Drag to spin|អូសដើម្បីបង្វិល|ລາກເພື່ອໝຸນ|ลากเพื่อหมุน
+Full visor|កញ្ចក់ពេញមុខ|ແວ່ນເຕັມໜ້າ|กระบังเต็มหน้า
+Sun peak|របាំងថ្ងៃ|ບັງແດດ|บังแดด
+Goggles|វ៉ែនតា|ແວ່ນຕາ|แว่นกันลม
+Balanced handling|មានលំនឹង|ສົມດຸນ|สมดุล
+Long slides|អូសវែង|ດຣິຟຍາວ|ดริฟต์ไกล
+Extra grip|កាន់ទឹកល្អ|ເກາະນ້ຳດີ|เกาะน้ำดี
+Classic|បុរាណ|ຄລາສສິກ|คลาสสิก
+Gold|មាស|ທອງ|ทอง
+Carbon|កាបូន|ຄາບອນ|คาร์บอน
+Coral|ផ្កាថ្ម|ປະກາລັງ|ปะการัง
+Jade|ត្បូងបៃតង|ຢົກ|หยก
+Saffron|លឿងទុំ|ເຫຼືອງເຂັ້ມ|เหลืองทอง
+Cobalt|ខៀវចាស់|ຟ້າເຂັ້ມ|น้ำเงิน
+Orchid|ស្វាយ|ມ່ວງ|ม่วง
+Customize|កែតម្រូវ|ປັບແຕ່ງ|ปรับแต่ง
+Upgrade to Tuned first.|ដំឡើងម៉ាស៊ីនកែសិន។|ອັບເກຣດຂັ້ນປັບແຕ່ງກ່ອນ|อัปเกรดเป็นเครื่องแต่งก่อน
+Earn|រកបន្ថែម|ຫາອີກ|หาเพิ่มอีก
+more credits.|កាក់។|ຫຼຽນ|เหรียญ
+Course link|តំណផ្លូវប្រណាំង|ລິ້ງສະໜາມແຂ່ງ|ลิงก์สนาม
+Copy link|ចម្លងតំណ|ສຳເນົາລິ້ງ|คัดลอกลิงก์
+Link copied|ចម្លងតំណរួច|ສຳເນົາລິ້ງແລ້ວ|คัดลอกลิงก์แล้ว
+Select Copy on your device.|ជ្រើស ចម្លង លើឧបករណ៍របស់អ្នក។|ເລືອກ ສຳເນົາ ໃນອຸປະກອນ|เลือกคัดลอกบนอุปกรณ์
+Local preview · This link works on this device only.|សាកល្បង · តំណនេះប្រើបានតែលើឧបករណ៍នេះ។|ທົດລອງ · ລິ້ງນີ້ໃຊ້ໄດ້ໃນເຄື່ອງນີ້ເທົ່ານັ້ນ|ทดลองเล่น · ลิงก์นี้ใช้ได้เฉพาะเครื่องนี้
+Opens this course in Solo.|បើកផ្លូវនេះសម្រាប់លេងម្នាក់ឯង។|ເປີດສະໜາມນີ້ເພື່ອຫຼິ້ນຄົນດຽວ|เปิดสนามนี้ในโหมดเล่นคนเดียว
+Ride quality|គុណភាពរូបភាព|ຄຸນນະພາບພາບ|คุณภาพภาพ
+Close map|បិទផែនទី|ປິດແຜນທີ່|ปิดแผนที่
 Boat garage|យានដ្ឋានទូក|ອູ່ເຮືອ|อู่เรือ
 Make it yours.|តុបតែងតាមចិត្ត|ແຕ່ງຕາມໃຈ|แต่งในแบบคุณ
 Boat|ទូក|ເຮືອ|เรือ
@@ -352,6 +406,11 @@ Each pilot must tap Ready.|ម្នាក់ៗត្រូវចុច រួ�
 Your crew is ready.|ក្រុមរបស់អ្នករួចរាល់ហើយ។|ທີມພ້ອມແລ້ວ|ทุกคนพร้อมแล้ว
 Waiting for the host.|កំពុងរង់ចាំម្ចាស់បន្ទប់។|ລໍຖ້າເຈົ້າຂອງຫ້ອງ|กำลังรอเจ้าของห้อง
 Online race|ប្រណាំងអនឡាញ|ແຂ່ງອອນລາຍ|แข่งออนไลน์
+Online · clock running|អនឡាញ · ពេលវេលាបន្ត|ອອນລາຍ · ເວລາຍັງເດີນ|ออนไลน์ · เวลายังเดินอยู่
+Leave the race?|ចាកចេញពីការប្រណាំង?|ອອກຈາກການແຂ່ງຂັນບໍ?|ออกจากการแข่งขันไหม?
+Keep racing|បន្តប្រណាំង|ແຂ່ງຕໍ່|แข่งต่อ
+Braking. The race continues. Tap Go after returning to move again.|កំពុងហ្វ្រាំង។ ការប្រណាំងនៅតែបន្ត។ ពេលត្រឡប់មកវិញ ចុច ទៅ ដើម្បីបន្ត។|ກຳລັງເບຣກ. ການແຂ່ງຍັງສືບຕໍ່. ເມື່ອກັບມາ ແຕະ ໄປ ເພື່ອໄປຕໍ່.|กำลังเบรก การแข่งขันยังดำเนินต่อ เมื่อกลับมาให้แตะ ไป เพื่อขับต่อ
+Could not reach the room. Check your connection.|មិនអាចចូលបន្ទប់បានទេ។ ពិនិត្យអ៊ីនធឺណិត។|ຕິດຕໍ່ຫ້ອງບໍ່ໄດ້. ກວດເບິ່ງອິນເຕີເນັດ.|เชื่อมต่อห้องไม่ได้ ตรวจสอบอินเทอร์เน็ต
 Create room|បង្កើតបន្ទប់|ສ້າງຫ້ອງ|สร้างห้อง
 or join a friend|ឬចូលជាមួយមិត្ត|ຫຼື ເຂົ້າກັບໝູ່|หรือเข้าร่วมกับเพื่อน
 Join|ចូល|ເຂົ້າ|เข้าร่วม
@@ -359,10 +418,58 @@ Room code|លេខកូដបន្ទប់|ລະຫັດຫ້ອງ|ร�
 Share|ចែករំលែក|ແບ່ງປັນ|แชร์
 Ready|រួចរាល់|ພ້ອມ|พร้อม
 Rematch|ប្រកួតឡើងវិញ|ແຂ່ງອີກ|แข่งอีกครั้ง
+Any course|គ្រប់ផ្លូវប្រណាំង|ທຸກສະໜາມ|ทุกสนาม
+Countdown in|រាប់ថយក្រោយក្នុង|ນັບຖອຍຫຼັງໃນ|นับถอยหลังใน
+Finish all four|បញ្ចប់ទាំង ៤ វគ្គ|ແຂ່ງໃຫ້ຈົບທັງ 4 ສະໜາມ|แข่งให้จบทั้ง 4 สนาม
+Next finish|ពេលដល់ទីលើកក្រោយ|ເຂົ້າເສັ້ນໄຊຄັ້ງໜ້າ|เข้าเส้นชัยครั้งถัดไป
+River circuit|ជុំប្រណាំងតាមទន្លេ|ແຂ່ງຂັນຕາມແມ່ນ້ຳ|ทัวร์สายน้ำ
+Race results|លទ្ធផលប្រណាំង|ຜົນການແຂ່ງ|ผลการแข่งขัน
+Time is up|អស់ពេលហើយ|ໝົດເວລາ|หมดเวลา
+You win!|អ្នកឈ្នះហើយ!|ເຈົ້າຊະນະແລ້ວ!|คุณชนะ!
+Waiting for votes…|កំពុងរង់ចាំអ្នកផ្សេង…|ລໍຖ້າຄົນອື່ນ…|รอผู้เล่นคนอื่น…
+Everyone still here must vote for a rematch.|អ្នកដែលនៅក្នុងបន្ទប់ទាំងអស់ត្រូវជ្រើសប្រកួតឡើងវិញ។|ທຸກຄົນໃນຫ້ອງຕ້ອງເລືອກແຂ່ງອີກ.|ทุกคนที่อยู่ในห้องต้องกดแข่งอีกครั้ง
+Leave & watch replay|ចាកចេញ ហើយមើលឡើងវិញ|ອອກຈາກຫ້ອງແລ້ວເບິ່ງຄືນ|ออกจากห้องแล้วดูย้อนหลัง
+Invitation link|តំណអញ្ជើញ|ລິ້ງເຊີນ|ลิงก์เชิญ
 Leave room|ចេញពីបន្ទប់|ອອກຈາກຫ້ອງ|ออกจากห้อง
 Copy invite|ចម្លងការអញ្ជើញ|ສຳເນົາຄຳເຊີນ|คัดลอกคำเชิญ
 Replay|មើលឡើងវិញ|ເບິ່ງຄືນ|ดูย้อนหลัง
 Highlights|ពេលពិសេស|ຈຸດເດັ່ນ|ไฮไลต์
+Pilot licence|បណ្ណអ្នកបើក|ໃບຂັບເຮືອ|ใบขับเรือ
+Rookie|អ្នកចាប់ផ្ដើម|ມືໃໝ່|มือใหม่
+Navigator|អ្នកនាំផ្លូវ|ຜູ້ນຳທາງ|นักนำทาง
+Captain|ប្រធានក្រុម|ກັບຕັນ|กัปตัน
+River ace|ជើងខ្លាំងទន្លេ|ເຈົ້າແມ່ນ້ຳ|เจ้าแห่งสายน้ำ
+to next|ទៀតដើម្បីឡើងកម្រិត|ອີກກ່ອນຂຶ້ນຂັ້ນ|ก่อนเลื่อนขั้น
+Race solo best|ប្រណាំងនឹងកំណត់ត្រាខ្លួនឯង|ແຂ່ງກັບສະຖິຕິຕົນເອງ|แข่งกับสถิติของตัวเอง
+Race online to get a call sign|ប្រណាំងអនឡាញដើម្បីទទួលឈ្មោះ|ແຂ່ງອອນລາຍເພື່ອຮັບຊື່|แข่งออนไลน์เพื่อรับชื่อประจำตัว
+Race online|ប្រណាំងអនឡាញ|ແຂ່ງອອນລາຍ|แข่งออนไลน์
+Enter cup|ចូលប្រកួតពាន|ເຂົ້າແຂ່ງຂັນ|ลงแข่งชิงถ้วย
+Slide through a gate, then straighten up for a clean exit.|អូសទូកឆ្លងច្រក រួចតម្រង់ទូកឱ្យត្រង់។|ດຣິຟຜ່ານປະຕູ ແລ້ວຕັ້ງເຮືອຊື່.|ดริฟต์ผ่านประตูแล้วตั้งเรือให้ตรงเพื่อออกโค้งได้สวย
+Each new star earns 25 credits and 75 XP.|ផ្កាយថ្មីមួយបាន 25 កាក់ និង 75 XP។|ແຕ່ລະດາວໃໝ່ໄດ້ 25 ຫຼຽນ ແລະ 75 XP.|ดาวดวงใหม่ให้ 25 เหรียญและ 75 XP
+Finish online to claim a spot|បញ្ចប់ការប្រណាំងអនឡាញដើម្បីចូលតារាង|ແຂ່ງອອນລາຍໃຫ້ຈົບເພື່ອຂຶ້ນອັນດັບ|แข่งออนไลน์ให้จบเพื่อติดอันดับ
+Finish an online race to set the first score.|ប្រណាំងអនឡាញដើម្បីដាក់ពិន្ទុដំបូង។|ແຂ່ງອອນລາຍເພື່ອສ້າງຄະແນນທຳອິດ.|แข่งออนไลน์เพื่อทำคะแนนแรก
+Beat the cut|ពិន្ទុគោលដៅ|ຄະແນນເປົ້າໝາຍ|คะแนนเป้าหมาย
+Checking scores…|កំពុងពិនិត្យពិន្ទុ…|ກຳລັງເບິ່ງຄະແນນ…|กำลังตรวจคะแนน…
+Scores unavailable. Try again later.|មិនអាចមើលពិន្ទុបាន។ សូមសាកម្ដងទៀត។|ບໍ່ພົບຄະແນນ ລອງໃໝ່ພາຍຫຼັງ.|ดูคะแนนไม่ได้ ลองอีกครั้งภายหลัง
+Top 10 · Resets at midnight UTC|កំពូល 10 · កំណត់ឡើងវិញនៅម៉ោង 00:00 UTC|10 ອັນດັບ · ເລີ່ມໃໝ່ 00:00 UTC|10 อันดับ · รีเซ็ตเวลา 00:00 UTC
+Top 10 · Best per driver|កំពូល 10 · ល្អបំផុតតាមអ្នកបើក|10 ອັນດັບ · ດີສຸດຂອງແຕ່ລະຄົນ|10 อันดับ · สถิติสูงสุดของแต่ละคน
+Close race log|បិទកំណត់ត្រា|ປິດບັນທຶກ|ปิดบันทึกการแข่งขัน
+Next star|ផ្កាយបន្ទាប់|ດາວຕໍ່ໄປ|ดาวถัดไป
+Course mastered|ឈ្នះផ្កាយទាំងអស់|ໄດ້ດາວຄົບແລ້ວ|เก็บดาวครบแล้ว
+New solo ghost · Race it in Trophies|គូប្រកួតថ្មី · ប្រណាំងក្នុងពានរង្វាន់|ເງົາໃໝ່ · ແຂ່ງໃນເມນູລາງວັນ|เงาสถิติใหม่ · แข่งได้ในเมนูถ้วยรางวัล
+Race again|ប្រណាំងម្ដងទៀត|ແຂ່ງອີກ|แข่งอีกครั้ง
+New river|ទន្លេថ្មី|ແມ່ນ້ຳໃໝ່|แม่น้ำใหม่
+Watch replay|មើលម្ដងទៀត|ເບິ່ງຄືນ|ดูรีเพลย์
+Copy ghost challenge link|ចម្លងតំណប្រកួត|ຄັດລອກລິ້ງທ້າແຂ່ງ|คัดลอกลิงก์ท้าแข่ง
+Share your challenge|ចែករំលែកការប្រកួត|ແບ່ງປັນຄຳທ້າ|แชร์คำท้า
+Select and copy below|ជ្រើសរើសហើយចម្លងខាងក្រោម|ເລືອກແລ້ວຄັດລອກຂ້າງລຸ່ມ|เลือกและคัดลอกด้านล่าง
+Copied · send to a friend|ចម្លងរួច · ផ្ញើទៅមិត្ត|ຄັດລອກແລ້ວ · ສົ່ງໃຫ້ໝູ່|คัดลอกแล้ว · ส่งให้เพื่อน
+Start Pilot 2|ចាប់ផ្ដើមអ្នកបើកទី ២|ເລີ່ມຄົນທີ 2|เริ่มผู้เล่น 2
+Dead heat|ស្មើគ្នា|ສະເໝີກັນ|เสมอกัน
+Pilot 1 wins!|អ្នកបើកទី ១ ឈ្នះ!|ຄົນທີ 1 ຊະນະ!|ผู้เล่น 1 ชนะ!
+Pilot 2 wins!|អ្នកបើកទី ២ ឈ្នះ!|ຄົນທີ 2 ຊະນະ!|ผู้เล่น 2 ชนะ!
+Ghost wins|ស្រមោលឈ្នះ|ເງົາຊະນະ|เรือเงาชนะ
+Pass the controls to Pilot 2. Chase the blue ghost on the same course. Highest score wins.|ប្រគល់ឱ្យអ្នកបើកទី ២។ តាមទូកស្រមោលពណ៌ខៀវ។ ពិន្ទុខ្ពស់ជាងគេឈ្នះ។|ສົ່ງໃຫ້ຄົນທີ 2 ໄລ່ຕາມເຮືອເງົາສີຟ້າ. ຄະແນນສູງກວ່າຊະນະ.|ส่งให้ผู้เล่น 2 ไล่ตามเรือเงาสีฟ้าในสนามเดิม ผู้ได้คะแนนสูงกว่าชนะ
 Today|ថ្ងៃនេះ|ມື້ນີ້|วันนี้
 Weekly cup|ពានប្រចាំសប្ដាហ៍|ຂັນປະຈຳອາທິດ|ถ้วยประจำสัปดาห์
 All time|គ្រប់ពេល|ທຸກເວລາ|ตลอดกาล

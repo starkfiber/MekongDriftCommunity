@@ -38,3 +38,15 @@ footer{padding:12px 0 22px;font-size:12px}
 #honours{font-size:14px;font-weight:800;color:var(--gold);margin:5px 0}
 
 #fallsRun:not([hidden]){display:block;text-align:center;padding:12px;border-radius:13px;border:1px solid #82e5db77;color:#a9ffec;font-size:14px}
+
+header a,footer a {display:inline-flex;align-items:center;min-height:44px}
+header #language,button,select {min-width:44px}
+button span {opacity:1}
+#journey button,#ports button,#countries button {overflow-wrap:anywhere}
+button:focus-visible,select:focus-visible,a:focus-visible {
+  outline:3px solid #76f2d5;outline-offset:2px;box-shadow:0 0 0 2px #061420
+}
+#ports,#countries,#journey {gap:8px}
+#countries button {line-height:1.45}
+footer a {color:#bdeee6;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){#countries{gap:4px}}

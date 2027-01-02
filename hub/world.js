@@ -47,6 +47,10 @@ $('#routes').onchange=e=>pick(rivers.find(r=>r.id===e.target.value));
 $('#routes').ariaLabel=t('River','Sông');
 $('#zoom').onclick=()=>{detail=!detail;draw()};
 function draw(){
+ // Rebuilding the river's lists must not send keyboard users back to the header.
+ const active=document.activeElement;
+ const list=active?.parentElement;
+ const index=list?.matches('#countries,#ports,#journey')?[...list.children].indexOf(active):-1;
  const country=region(river),theme=themes[country];
  document.body.style.setProperty('--gold',theme.accent);
  $('#countries').replaceChildren(...Object.entries(themes).map(([id,style])=>{
@@ -90,6 +94,7 @@ function draw(){
  $('#note').textContent=t('Shortened rides with imagined scenery. Switch sections at Khone Falls and between Pakse and the Mun. For play only.','Hành trình rút ngắn, phong cảnh hư cấu. Đổi tuyến tại thác Khone và giữa Pakse với sông Mun. Chỉ dùng trong trò chơi.');
  $('#zoom').textContent=detail?t('Overview','Toàn cảnh'):t('Zoom in','Phóng to');
  radio();chart();
+ if(index>=0)list.children[index]?.focus({preventScroll:true});
 }
 function chart(){
  const shown=detail?[river]:[...new Set([...tour,river])];

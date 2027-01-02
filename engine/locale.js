@@ -35,6 +35,7 @@ const words=new Map(Object.entries({
  'Take turns on this device. Chase the first pilot’s ghost and beat their score.':'Luân phiên trên máy này. Đuổi theo bóng thuyền trước và vượt điểm.',
  'Online · clock running':'Online · Vẫn tính giờ','Leave the race?':'Rời cuộc đua?',
  'Your boat will coast while the race continues. Returning to the dock gives up your seat.':'Cuộc đua tiếp tục và thuyền sẽ trôi. Về bến là bỏ cuộc.',
+ 'Braking. The race continues. Tap Go after returning to move again.':'Đang phanh. Cuộc đua vẫn tiếp tục. Khi quay lại, bấm Đi để chạy tiếp.',
  'Keep racing':'Đua tiếp','Paused':'Tạm dừng',
  'Steer with A / D, ← / → or hold either side. Brake to stop, Go to resume. Slow and Fast change speed. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.':'Giữ bên trái hoặc phải, dùng A/D hoặc ←/→ để lái. Nhấn Phanh để dừng, Đi để chạy tiếp. Chọn Chậm hoặc Nhanh để đổi tốc độ. Drift cho đầy thanh, lướt qua cờ rồi trả lái. Qua 3 cổng liền để tăng tốc. Va chạm mất điểm và hỏng thuyền.',
  'Resume':'Tiếp tục','New river':'Đổi sông','Start Pilot 2':'Tay lái 2 · Đua','Dead heat':'Hòa!',
@@ -85,7 +86,7 @@ const fragments={
  'Pass 10 gates':'Qua 10 cổng','Pass 12 gates':'Qua 12 cổng','Pass 14 gates':'Qua 14 cổng',
  'Pass 16 gates':'Qua 16 cổng','Chain 4 gates':'Qua liền 4 cổng','Chain 5 gates':'Qua liền 5 cổng',
  'Land 3 clean exits':'Thoát cua đẹp 3 lần','Land 4 clean exits':'Thoát cua đẹp 4 lần',
- 'Skim past 2 boats':'Lướt sát 2 ghe','Drift 5 gates':'Drift qua 5 cổng','Finish without a hit':'Về đích không va chạm',
+ 'Skim past 2 boats':'Lướt sát 2 ghe','Drift 5 gates':'Drift qua 5 cổng','No-hit star · Next run':'Sao không va chạm · Lượt sau','Finish without a hit':'Về đích không va chạm',
  'Beat a level':'Qua 1 màn','Ride 1.500 m':'Chạy 1.500 m','Beat 5 levels':'Qua 5 màn',
  'All stars won':'Đã đủ sao','Finish to claim stars':'Về đích nhận sao',
  'Next star':'Sao kế tiếp','Course mastered':'Chinh phục chặng đua','Next':'Chặng sau',
@@ -126,10 +127,6 @@ function caption(text){
  if(/^Score ×/.test(text))return 'Điểm '+text.slice(6);
  if(/^Hull \d+$/.test(text))return 'Thân '+text.slice(5);
  if(/^Earn \d+ more credits by racing\.$/.test(text))return 'Đua thêm để kiếm '+text.split(' ')[1]+' xu nữa.';
- if(/^Race me on .+ in MekongDrift\. Join room /.test(text)){
-   const [,track,code]=text.match(/^Race me on (.+) in MekongDrift\. Join room (.+)\.$/)||[];
-   if(code)return 'Đua cùng mình ở '+caption(track)+' trong MekongDrift. Vào phòng '+code+'.';
- }
  if(/^Beat my .+ in MekongDrift!$/.test(text)){
    const [,points,track]=text.match(/^Beat my (.+) on (.+) in MekongDrift!$/)||[];
    if(track)return 'Thử vượt '+caption(points)+' điểm của mình ở '+caption(track)+' trong MekongDrift!';

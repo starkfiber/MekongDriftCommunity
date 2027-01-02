@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><link rel="icon" href="/engine/favicon.png" sizes="32x32"><link rel="icon" href="/engine/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/engine/mark.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MekongDrift • Boatyard</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#041d21;color:#fff6df;font:500 16px system-ui}
@@ -15,6 +15,22 @@ form{display:grid;gap:16px;margin:24px 0}form[hidden]{display:none}form input{fo
 fieldset label{display:grid;gap:7px;color:#bed7d2;font-size:14px;flex:1}
 select{border:1px solid #41676a;background:#12383b;color:inherit;font:600 16px system-ui;border-radius:9px;padding:10px}
 fieldset input{width:100%;min-width:94px}
+header a,form a,form label {display:flex;align-items:center;min-height:44px}
+button,select,#turn,#bow {min-height:44px}
+form label {gap:8px;cursor:pointer}
+form input[type=checkbox] {flex-shrink:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #76f2d5;outline-offset:2px}
+fieldset,fieldset label,section label,fieldset select,form input {min-width:0}
+fieldset input#bow {min-width:0;margin:0}
+fieldset label,section label {overflow-wrap:anywhere;grid-template-rows:1fr auto}
+header span {text-align:right}
+html:is(:lang(km),:lang(lo),:lang(th)) :is(header,h1,button,label) {line-height:1.55;letter-spacing:normal}
+@media(max-width:420px) {
+ fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ fieldset label:last-child {grid-column:1/-1;display:flex;align-items:center}
+ #bow {flex:1}
+ footer button {flex:1 1 auto}
+}
 </style>
 <main><header><a href="/" style="color:inherit">← MEKONGDRIFT</a><span>SWIFT　/　LOCAL</span></header>
 <h1>Boatyard</h1>

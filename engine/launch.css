@@ -1,0 +1,106 @@
+/* Launch deck. The two race formats share a selector. Separate destinations
+   use a compass colour, leaving the gold action for the selected race. */
+#loading {inset:0;z-index:40;display:grid;justify-items:center;align-content:center;gap:14px;background:var(--deep)}
+#loading img {width:74px;height:74px}
+#brand img {width:42px;height:42px;display:block}
+#brand {min-width:44px}
+#title h1 img {display:block;width:100%;height:auto}
+#title h1 {filter:drop-shadow(0 4px 7px #02152655)}
+#pitch {max-width:min(35vw,42ch);color:#fff7e5;text-wrap:pretty}
+.launch nav #solo {border-radius:var(--corner) 3px 3px var(--corner)}
+.launch nav #king {border-radius:3px var(--corner) var(--corner) 3px;margin-left:-2px}
+.launch nav #online {margin-left:12px}
+.launch nav :is(#explore,#online) svg {color:var(--foam)}
+.launch nav :is(#explore,#online)::after {
+  content:'';width:11px;height:11px;background:var(--foam);
+  clip-path:polygon(0 86%,68% 18%,15% 18%,15% 0,100% 0,100% 85%,82% 85%,82% 32%,14% 100%);
+  margin-left:4px;align-self:flex-start;margin-top:12px
+}
+.launch .row #learn {display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;
+  align-content:center;gap:0 10px;text-align:left;background:linear-gradient(125deg,#12404b,#0a2735);
+  border-color:#7af1db88;line-height:1.26}
+.launch .row #learn svg {grid-row:1/3;width:23px;height:23px;color:var(--foam)}
+#learn small {font-size:11px;letter-spacing:.09em;color:var(--foam);line-height:1.36}
+#learn.trained {border-color:var(--line)}
+#go:focus-visible {outline-color:white}
+#go svg {transition:translate var(--snap)}
+@media(hover:hover) {
+  #go:hover svg {translate:4px 0}
+  .launch .row #learn:hover {border-color:var(--foam)}
+}
+#settings .preferences {margin-top:14px;display:grid;gap:6px}
+#settings .preferences button {width:100%;justify-content:space-between;padding:0 12px;font-size:15px}
+.preferences b {color:#c0d2d8;display:flex;align-items:center;gap:10px;font-size:13px}
+.preferences b:after {
+  content:'';width:36px;height:20px;border-radius:16px;box-shadow:inset 0 0 0 1px #c0d2d888;
+  background:radial-gradient(circle at 10px center,#eef8ff 6px,transparent 7px) #081a25
+}
+.preferences [aria-pressed=true] b {color:var(--foam)}
+.preferences [aria-pressed=true] b:after {
+  background:radial-gradient(circle at 26px center,#071c2a 6px,transparent 7px) var(--foam)
+}
+body.practising :is(#message,#chart,#lead,#guide,#driftGauge,#condition) {display:none!important}
+#schoolBar {display:flex;align-items:center;gap:14px}
+#schoolBar #skipSchool {background:#061723ed;border:1px solid var(--line);min-height:44px;padding:0 14px;font-size:14px;pointer-events:auto}
+#coach {
+  text-align:left;color:var(--paper);background:var(--panel);border:1px solid var(--line);
+  width:min(42vw,420px);box-shadow:var(--shadow);border-radius:var(--corner);padding:10px 15px 12px
+}
+#coach small {font-size:12px;letter-spacing:.1em;color:var(--foam)}
+#coach strong {display:block;font-size:clamp(16px,1.42vw,22px);line-height:1.34;margin:2px 0 8px}
+#coach div {display:flex;gap:5px}
+#coach i {height:3px;flex:1;background:#657882;border-radius:2px}
+#coach .lit {background:var(--gold)}
+.practising #racing button.prompt {
+  outline:3px solid var(--foam);outline-offset:2px;filter:drop-shadow(0 0 7px #25d9c9a1)
+}
+.practising #racing button.prompt:focus-visible {outline-color:white}
+@media(max-width:999px),(max-height:560px) {
+  .launch nav #online {margin-left:6px}
+  .launch nav :is(#online,#explore)::after {display:none}
+  .launch .row #learn {grid-template-columns:auto;justify-items:center;gap:0;white-space:normal;text-align:center}
+  .launch .row #learn svg {display:none}
+  #learn small {font-size:10px;letter-spacing:.035em}
+}
+@media(max-width:840px) and (min-height:476px) {
+  #coach {position:absolute;top:calc(100% + 12px);width:min(100%,410px);left:0}
+  .practising header {align-items:start}
+}
+@media(max-width:540px) {
+  #brand img {width:37px;height:37px}
+  #title h1 {width:min(76vw,34dvh)}
+  #learn small {font-size:10px}
+  #schoolBar #skipSchool {padding:0 10px;font-size:13px}
+  #coach strong {font-size:16px}
+}
+@media(max-height:475px) {
+  #brand img {width:34px;height:34px}
+  #settings.panel {top:58px;max-height:calc(100dvh - 65px);padding:9px 12px}
+  #settings #presets {margin-top:4px}
+  #settings #presetHint {margin:5px 0;font-size:13px}
+  #settings .preferences {margin-top:6px;gap:4px}
+  #schoolBar {gap:6px}
+  #schoolBar #skipSchool {padding:0 7px;font-size:12px}
+  #coach {width:min(45vw,390px);padding:5px 10px}
+  #coach small {font-size:10px}
+  #coach strong {font-size:14px;margin:0 0 3px}
+  .practising header {align-items:start}
+}
+html[data-reduced=true] *,html[data-reduced=true] *::before,html[data-reduced=true] *::after {
+  animation:none!important;transition:none!important;scroll-behavior:auto!important
+}
+html[data-reduced=true] :is(.launch,.panel,.tools) button:is(:hover,:active),
+html[data-reduced=true] #go:hover svg {transform:none;translate:none}
+
+/* Don't shrink the contact area underneath a held thumb. */
+#racing:has(#pedals:not([hidden])) footer>button:is(.on,:active),
+#racing #pedals button:active {transform:none}
+#racing #pedals button:active {filter:brightness(1.22)}
+body[data-mode=run]:not(.practising) #message:not(:empty) {
+  background:#031624e6;padding:4px 12px;border-radius:9px;max-width:94vw;
+  line-height:1.22;white-space:normal;text-wrap:balance
+}
+#jumpRace {position:fixed;top:10px;left:var(--pad);z-index:60;
+  display:none;background:var(--deep);color:var(--paper);min-height:44px}
+body[data-mode=dock] #jumpRace {display:grid;align-items:center;text-decoration:none;border-radius:8px;padding:0 16px;clip-path:inset(50%);pointer-events:none}
+body[data-mode=dock] #jumpRace:focus {clip-path:none;pointer-events:auto}

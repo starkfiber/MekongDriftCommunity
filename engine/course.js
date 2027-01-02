@@ -4,6 +4,7 @@ import {reach,collectOrHit} from './reaches.js';
 import * as original from './legacy.js';
 const {sin,cos,abs,atan,tanh,min,max,exp,floor}=Math;
 const clamp=(v,lo,hi)=>min(hi,max(lo,v));
+export const handlingVersion=3;
 export const step=1/120, wreckTime=1.65;
 export const engines=original.engines;
 export const hulls=[
@@ -68,7 +69,7 @@ function gate(c,j){
 }
 export function makeCourse(i,seed,legacy=false){
  if(legacy===true&&i<3)return {...original.makeCourse(i),legacy:true,firstGate:0};
- const c={...courses[i],firstGate:0,gates:[],traffic:[],legacy:false,v2:legacy===2,v3:legacy===3,items:[]};
+ const c={...courses[i],firstGate:0,gates:[],traffic:[],legacy:false,prior:!!legacy,classic:!!legacy&&legacy<=5,precision:!legacy,v2:legacy===2,v3:legacy===3,items:[]};
  if(i===4&&Number.isInteger(seed)){c.seed=seed|0;Object.assign(c,river(c.seed))}
  c.slope=d=>(c.center(d+2)-c.center(d-2))/4;
  if(i===4){extendCourse(c,0);return c}
@@ -191,7 +192,8 @@ function trafficStep(c,p){
    }
  }
 }
-function motion(c,p,input,dt){
+// Keep recorded challenges on their original input-to-motion curve.
+function classicMotion(c,p,input,dt){
  const hard=input>=8, stopping=input>=5, slow=input>=2&&!stopping;
  input-=hard?9:stopping?6:slow?3:0;
  const h=hulls[p.build.hull],storm=c.id==='monsoon';
@@ -231,19 +233,97 @@ function motion(c,p,input,dt){
  p.current=c.tour?c.sign*(1.45+1.75*(c.flood||0))*sin(p.d*.061):storm?4.3*sin(.052*p.d+1.1)+1.6*cos(.132*p.d):
    c.id==='endless'?(2.1+.44*pace)*(channel(c.seed+33,p.d,42)-.5):0;
  if(stopping)p.current*=min(1,p.v/4);
+ return lateral;
+}
+const timedPace=[9,16,24],tourPace=[9,19,28];
+// UI estimates and the simulation share the same unboosted speeds in m/s.
+// Leave the historical challenge equations above frozen.
+export const raceSpeed=engine=>26.5+2.4*engine;
+export const riverSpeed=(pace,sign,timed=false)=>(timed?timedPace:tourPace)[pace]+1.9*sign;
+function handling(c,p,input,dt){
+ const hard=input>=8, stopping=input>=5, slow=input>=2&&!stopping;
+ input-=hard?9:stopping?6:slow?3:0;
+ const h=hulls[p.build.hull],storm=c.id==='monsoon';
+ // A quick helm moves the bow first. Let the stern catch up more
+ // gradually, especially with the brake held or a light hull fitted.
+ const turn=clamp(input,-1,1)*clamp((.88-p.lock)*3.2,.18,1);
+ p.steer+=(turn-p.steer)*(1-exp(-dt*(input===0?25:24)));
+ const frequency=22/h.inertia;
+ p.rate+=(frequency*frequency*(p.steer-p.helm)-1.8*frequency*p.rate)*dt;
+ p.helm=clamp(p.helm+p.rate*dt,-1,1);
+ const skid=hard&&input!==0?clamp((p.v-5)/8,0,1):0;
+ p.skid=(p.skid||0)+(skid-(p.skid||0))*(1-exp(-dt*(skid?16:6)));
+ const opposite=p.vel*p.steer<0;
+ const plane=clamp((p.v-10)/16,0,1)*clamp(abs(p.vel)/9,0,1);
+ const grip=(h.grip-(storm?.45:0))*(1-.34*p.skid);
+ // Countersteer bites quickly. A neutral tiller sheds ordinary corner
+ // slip sooner, without snapping a drifting boat back onto its line.
+ // Keep the original collision impulse and coast during lockout.
+ const release=c.precision&&p.lock<=0?1.68-.66*p.skid:1.25-.23*p.skid;
+ const bite=opposite?1.56:!input?release:1.08-.16*plane;
+ const thrust=clamp(.53+p.v*.022,.53,1.15);
+ let target=(1+.25*p.skid)*p.helm*h.turn*thrust*(stopping?clamp(p.v/9,0,1):1);
+ // Ease outward helm as available water runs out. Never steer for the
+ // player. Preserve brake slides, reversals and steering away from a hit.
+ const recovering=p.lock>0&&(!input||p.impact?.side===Math.sign(input));
+ if(c.precision&&target&&!stopping&&!opposite&&!recovering){
+   const mid=c.center(p.d);
+   const outward=Math.sign(p.helm)*(p.x-mid+.24*p.vel-.23*(c.center(p.d+20)-mid));
+   // The split channels in Endless need more travel past the centre line.
+   const edge=clamp((outward-.15)/3.65,0,1);
+   const low=clamp((20-p.v)/8,0,1);
+   const gain=c.id==='endless'?.81+.07*low-.14*edge:.97+.03*low-.77*edge;
+   // The opening bend in Village Sprint loads the boat against the
+   // left rail before the first flags. Blend in full travel by 35 m.
+   const launch=c.id==='village' ? 1-.58*clamp((35-p.d)/10,0,1) : 1;
+   const response=gain*launch;
+   target*=response+(1-response)*p.skid;
+ }
+ const lateral=(target-p.vel)*grip*bite;
+ p.vel+=lateral*dt;
+ const pace=p.level?min(10,p.level-1)*.64:0;
+ // Preserve the sightseeing crawl and the Cup schedule. Engine steps
+ // apply only to races. All pilots share the same boost increment.
+ const cruise=(c.tour?riverSpeed(p.pace,c.sign,c.slalom||c.rapids):raceSpeed(p.build.engine))+(p.boost>0?7:0)+pace;
+ const drag=.125*abs(p.vel)+.035*abs(lateral)+1.55*abs(p.helm);
+ const speed=slow?max(4,.52*cruise-drag):max(7,cruise-drag);
+ if(stopping){
+   // Keep steering authority during a short brake tap. Straight braking
+   // engages full reverse thrust to limit stopping distance at higher speed.
+   const decel=hard?21-7*p.skid:11;
+   p.v=max(0,p.v-(decel+.029*p.v*p.v)/h.inertia*dt);
+   if(!p.v)p.vel=0;
+ }else{
+   const response=p.v<speed?1.28:1.03;
+   p.v+=(speed*speed-p.v*p.v)/speed*(response/h.inertia)*dt;
+ }
+ p.current=c.tour?c.sign*(1.45+1.75*(c.flood||0))*sin(p.d*.061):storm?4.3*sin(.052*p.d+1.1)+1.6*cos(.132*p.d):
+   c.id==='endless'?(2.1+.44*pace)*(channel(c.seed+33,p.d,42)-.5):0;
+ if(stopping)p.current*=min(1,p.v/4);
+ return lateral;
+}
+function motion(c,p,input,dt){
+ // Local feedback reads the last simulated control, including in replays.
+ p.input=input;
+ const lateral=c.classic?classicMotion(c,p,input,dt):handling(c,p,input,dt);
+ const h=hulls[p.build.hull],storm=c.id==='monsoon';
  const next=min(c.length,p.d+p.v*dt);
  p.x+=(c.center(next)-c.center(p.d))*.77+(p.vel+p.current)*dt;
  p.d=next;
  // Look downstream of the tangent so the bow leads the stern.
  // Limit angular velocity through tight bends, including on impact.
  const tangent=atan((c.center(p.d+6)-c.center(p.d-2))/8);
- const yawGoal=clamp(-tangent-(.63+.24*p.skid)*p.helm-.18*p.kick,-1.38,1.38);
+ // Ordinary bow angle follows the actual track. Load the bow sooner
+ // under braking so a deliberate slide can still charge at the flags.
+ const rake=.22+.40*p.skid+(input>=5?.22*(1-p.skid):0);
+ const bow=c.precision?rake*p.helm+.3*atan(p.vel/max(12,p.v)):(.63+.24*p.skid)*p.helm;
+ const yawGoal=clamp(-tangent-bow-.18*p.kick,-1.38,1.38);
  const maxYaw=dt*3.3/h.inertia;
  p.yaw+=clamp((yawGoal-p.yaw)*(1-exp(-dt*17)),-maxYaw,maxYaw);
  p.slip=-p.yaw-tangent-atan(p.vel/max(p.v,5));
  const wave=sin(p.d*.64+p.time*2.4)+.55*cos(p.d*1.51-p.time*4);
  const chop=(storm?1.5:1)*(.35+min(1,p.v/28));
- const roll=(.14+.12*p.skid)*p.helm+.0022*lateral+.025*wave*chop-.16*p.kick;
+ const roll=(c.precision?.09+.17*p.skid:.14+.12*p.skid)*p.helm+.0022*lateral+.025*wave*chop-.16*p.kick;
  p.roll+=(clamp(roll,-.36,.36)-p.roll)*(1-exp(-dt*8));
  p.pitch+=(.002*p.v+.013*wave*chop+.06*abs(p.kick)-p.pitch)*(1-exp(-dt*11));
  p.heave=.03*wave*chop+.018*min(1,p.v/24);

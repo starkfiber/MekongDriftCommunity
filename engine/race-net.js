@@ -4,6 +4,7 @@ export function client(notify,disconnected,steer,signal=()=>{}){
  let timer,control=false,inflight=0,lastPoll=-Infinity,lastInput=0,tap=null;
  let requestID=0,ack=0;
  let parked=false,lastReply=0,lag=0,resuming=false,retryAt=0;
+ let pendingJoin=null;
  const url='/mekongdrift/rooms';
  const live=()=>latest?.phase==='racing'||latest?.phase==='countdown';
  async function request(data){
@@ -42,6 +43,30 @@ export function client(notify,disconnected,steer,signal=()=>{}){
  function retire(seat){
    if(seat)fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',keepalive:true,body:JSON.stringify({op:'leave',...seat})}).catch(()=>{});
  }
+ // The referee may have accepted Join just as the network disappeared.
+ // Look for that exact seat once. A lookup can never allocate a seat.
+ async function join(data,id){
+   if(pendingJoin?.code!==data.code||pendingJoin.until<=Date.now()){
+     const bytes=crypto.getRandomValues(new Uint8Array(24));
+     const proof=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_');
+     pendingJoin={code:data.code,proof,until:Date.now()+lifetime('lobby',false)};
+   }
+   const joinProof=pendingJoin.proof;
+   try{
+     return await request({...data,joinProof});
+   }catch(error){
+     if(id!==stamp||error.status<500)throw error;
+     signal('retry');
+     disconnected('Reconnecting…',false);
+     try{
+       return await request({op:'recover',code:data.code,joinProof});
+     }catch{
+       // A failed lookup cannot distinguish a missing seat from an old
+       // referee. Keep the invitation for a deliberate retry.
+       throw error;
+     }
+   }
+ }
  async function action(op,extra={}){
    const poll=op==='poll',opening=op==='match'||op==='create'||op==='join';
    if(parked||control||(opening?!!session:!session)||(poll&&inflight>=(live()?2:1)))return;
@@ -71,14 +96,17 @@ export function client(notify,disconnected,steer,signal=()=>{}){
    if(!poll)control=true;
    schedule();
    try{
-     const value=await request(data);
+     const value=await (op==='join'?join(data,id):request(data));
      if(id!==stamp){
        if(value.token)retire({code:value.code,token:value.token});
        return;
      }
      // Server revision orders concurrent replies even within the same ms.
      if(latest&&value.rev<=latest.rev)return;
-     if(value.token)session={code:value.code,token:value.token};
+     if(value.token){
+       session={code:value.code,token:value.token};
+       pendingJoin=null;
+     }
      const elapsed=performance.now()-t0;
      // A cold join can include a much slower initial handshake.
      lag=lag&&!errors&&!latest?.token ? lag*.75+elapsed*.25 : elapsed;
@@ -90,14 +118,16 @@ export function client(notify,disconnected,steer,signal=()=>{}){
      if(restored)sequence=Math.max(0,value.players.find(p=>p.id===value.you).seq);
      resuming=false;
      latest=value;
-     signal(lag<200?'good':lag<550?'fair':'weak');
+     signal(lag<200?'good':lag<550?'fair':'weak',lag);
      notify(value,elapsed,restored);
    }catch(err){
      if(id!==stamp||serial<ack)return;
      // Never replay a create, join, Ready or Start after a lost response.
      // A poll reconciles the actual seat, round and permissions.
      if(!session||[400,401,404,410].includes(err.status)){
+       const retry=op==='join'&&(!err.status||err.status>=500)?pendingJoin:null;
        leave();disconnected(err.status?err.message:'Could not reach the room. Check your connection.',true);
+       pendingJoin=retry;
      }else if(err.status===409||err.status===403){
        disconnected(err.message,false);
      }else{
@@ -123,7 +153,7 @@ export function client(notify,disconnected,steer,signal=()=>{}){
     clearTimeout(timer);stamp++;control=false;latest=null;sequence=errors=inflight=lastInput=0;
     tap=null;lastPoll=-Infinity;
     parked=resuming=false;lag=retryAt=lastReply=0;
-    forgetSeat();signal('idle');
+    pendingJoin=null;forgetSeat();signal('idle');
     retire(session);session=null;
  }
  // A refreshed tab first asks for its existing seat, without steering.

@@ -67,12 +67,14 @@ Choose a stop, select **Free roam**, then **Cast off**. To try co-op, open the s
 
 ## Chạy trên máy · Play locally
 
+**Alpha 7 local review** · Open two browser profiles. In one, select Floating Market and choose **Online → Any course → Find race**. In the other, choose Village Sprint and **Online → Find race**. Both should enter Village Sprint. Finish to earn a stamp, then open **Trophies → River circuit** to pick the next course. All four stamps earn 200 credits once per local save.
+
 For the optional moderation demo, stop the regular server and run `node server.mjs --review` from this directory. No npm install, SFE account, production server or build step is required. The source modules run directly. The optional review console is for a single trusted local operator only.
 
 | Local page | What to try |
 |---|---|
 | [Bến sông](http://127.0.0.1:8680/) | Choose EN to change language. Start a race or watch the 15-second prerecorded clip. |
-| [Vào đua](http://127.0.0.1:8680/mekongdrift) | Try Drift school. Steer with A/D or hold a side. Release after the flags. |
+| [Vào đua](http://127.0.0.1:8680/mekongdrift) | Start racing or try [Drift school](http://127.0.0.1:8680/mekongdrift#lesson). Steer with A/D, brake with Space and resume with W. Hold Brake and turn to drift. |
 | [Xem trực tiếp](http://127.0.0.1:8680/mekongdrift#watch) | Open two tabs on the same machine and pick the same course. Choose Online and Find race in each. Once racing, watch from a third tab. Switch pilots or angles. |
 | [Tuyến sông](http://127.0.0.1:8680/#river) | Pick a section, then a starting pier. River bends are compressed and scenery is imagined. |
 | [Tự vẽ dòng sông](http://127.0.0.1:8680/#builder) | Open the editor, choose terrain, tap 3–36 points, save the file and ride it. Try a new river without changing the regular save. |

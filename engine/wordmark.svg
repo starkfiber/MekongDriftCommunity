@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 485 209">
+  <title>MekongDrift</title>
+  <defs>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#ffedc8"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffdf75"/><stop offset=".52" stop-color="#ffb526"/><stop offset="1" stop-color="#ff8133"/>
+    </linearGradient>
+    <g id="mekong" fill-rule="evenodd">
+      <path d="M0 0H30L43 46 56 0H86V86H64V39L49 86H36L22 39V86H0Z"/>
+      <path d="M93 0H156L152 19H117V33H149V51H117V67H156L152 86H93Z"/>
+      <path d="M162 0H186V33L207 0H233L204 41 233 86H205L186 52V86H162Z"/>
+      <path d="M236 14L251 0H292L306 13V72L291 86H250L236 73ZM260 23V66H278L282 62V20H264Z"/>
+      <path d="M313 0H337L360 44V0H382V86H359L335 41V86H313Z"/>
+      <path d="M389 14L404 0H459L455 20H417L413 24V66H435V53H425V36H459V72L444 86H402L389 73Z"/>
+    </g>
+    <g id="drift" fill-rule="evenodd">
+      <path d="M0 94H61L79 111V172L60 190H0ZM27 116V168H46L52 162V121L47 116Z"/>
+      <path d="M87 94H152L166 108V146L152 157 173 190H142L123 159H114V190H87ZM114 115V139H136L140 135V115Z"/>
+      <path d="M178 94H205V190H178Z"/>
+      <path d="M213 94H283V116H240V135H276V156H240V190H213Z"/>
+      <path d="M290 94H371L366 116H341V190H314V116H290Z"/>
+    </g>
+  </defs>
+  <g transform="matrix(.97 -.026 -.185 1 37 13)">
+    <g fill="#062133" stroke="#062133" stroke-width="3" transform="translate(0 4)">
+      <use href="#mekong"/><use href="#drift"/>
+    </g>
+    <use href="#mekong" fill="url(#light)"/><use href="#drift" fill="url(#gold)"/>
+    <path fill="url(#gold)" d="M380 131a38 38 0 0 1 76-2l-19 4-15-12-18 3-6 10-18 2Z"/>
+    <path fill="#fff6db" d="M350 145l55-8 6-9 10-1 9 8 37-6-23 22c-35 15-48-9-94-6Z"/>
+    <path fill="#56ead0" d="M349 165c48-24 63 21 112-14-29 43-68 4-112 14Z"/>
+    <path fill="#fff6db" d="M361 176c30-12 55 15 78-1-22 25-53-2-78 1Z"/>
+  </g>
+</svg>
