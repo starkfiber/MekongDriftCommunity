@@ -88,7 +88,7 @@ async function run(){
  assert.deepEqual(await both(save),before);
  await both(async p=>{await p.click('#pause');await p.click('#home');await p.waitForSelector('#go')});
  console.log('PASS public vote, countdown and second race with unchanged rewards');
- await guest.reload();
+ await guest.reload();await guest.click('#intro-race');
  await guest.click('#rank');
  await guest.click('#showCircuit');
  await guest.waitForSelector('#circuitRoutes .stamped');

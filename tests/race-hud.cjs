@@ -38,7 +38,7 @@ async function drive(browser,[width,height,lang]){
   const inspect=async label=>{await snap(label);await layout(p,lang+' '+label)};
   try{
     await p.addInitScript(code=>localStorage.setItem('mekong.lang',code),lang);
-    await p.goto(url);
+    await p.goto(url);await p.click('#intro-race');
     await p.click('#go');
     await wait('.racingHud[data-mode=count] #clock');
     await inspect('count');

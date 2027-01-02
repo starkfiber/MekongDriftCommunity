@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The new opening follows boats 07 and 08. Choose Vietnam, Cambodia, Laos or Thailand to hear its theme and set your Free roam starting region. Race invitations still open directly.
+
 - The dock shows one objective. Pick Boat, Paint or Pilot in the garage, browse trophies by tab and choose a public race or private invitation in the lobby.
 
 - Solo results lead with time, gates, drifts and earnings. Open Race details for the full breakdown, replay and challenge sharing.
